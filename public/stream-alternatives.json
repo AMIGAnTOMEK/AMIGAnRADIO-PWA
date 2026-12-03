@@ -48,5 +48,26 @@
   ],
   "https://n05-eu3.rcs.revma.com/uwey4ye0gfcwv?rj-ttl=5&rj-tok=AAABohKHLLUAtso1eAP2GGaJ7w&n=81edfcdf728f0d808210": [
     "https://stream.rcs.revma.com/uwey4ye0gfcwv"
+  ],
+  "http://online.jard.pl:8744/jard1": [
+    "https://stream4.nadaje.com:8745/jard1"
+  ],
+  "http://stream.v4.radiovictoria.pl:8176/;": [
+    "https://stream.v4.radiovictoria.pl:8076/;?"
+  ],
+  "http://stream.trendyradio.pl:8000/h": [
+    "https://stream.trendyradio.pl/h"
+  ],
+  "http://stream.super.fm:8000/superfm.mp3": [
+    "https://stream.super.fm:8443/superfm.mp3"
+  ],
+  "http://streaming.inten.pl:8022/bonton.mp3": [
+    "https://streaming.inten.pl:8020/bonton.mp3"
+  ],
+  "http://streams.radio90.pl:8000/jura_128kbps_stereo.mp3": [
+    "https://srv1.streamradiowy.eu/radiojura"
+  ],
+  "http://stream3.nadaje.com:8028/radiooko": [
+    "https://stream3.nadaje.com:8029/radiooko"
   ]
 }
