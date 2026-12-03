@@ -40,3 +40,5 @@ body{height:100vh;height:100dvh;overflow:hidden}
  .eqControls button{min-height:20px}
  .playlist input{padding:4px}
 }
+
+#logText{display:block;width:100%;resize:vertical;font:11px monospace;background:#101010;color:#ffbd58;margin:8px 0;max-height:48dvh}#logDialog{max-width:min(94vw,640px)}.tabs button{min-width:0;padding:3px 1px;font-size:clamp(9px,2.7vw,12px)}
