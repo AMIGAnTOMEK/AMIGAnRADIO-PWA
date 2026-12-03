@@ -90,5 +90,8 @@
   ],
   "http://65.ip-51-77-59.eu:8100/stream.mp3": [
     "https://a.tunzilla.com/http://65.ip-51-77-59.eu:8100/stream.mp3"
+  ],
+  "http://62.133.128.22:8000/;": [
+    "https://a.tunzilla.com/http://62.133.128.22:8000/relay"
   ]
 }
