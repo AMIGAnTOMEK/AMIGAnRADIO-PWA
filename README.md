@@ -1,6 +1,6 @@
 # AMIGAnRADIO-PWA
 
-Testowa wersja 0.1.6. Instalowalna aplikacja radiowa dla Androida, iOS i komputerów.
+Testowa wersja 0.1.7. Instalowalna aplikacja radiowa dla Androida, iOS i komputerów.
 [Uruchom AMIGAnRADIO](https://amigantomek.github.io/AMIGAnRADIO-PWA/).
 
 127 stacji, 21 domyślnych ulubionych, oryginalne picony i zaakceptowana grafika z Androida. 10 pasm Web Audio, preamp, presety i rzeczywiste mierniki RMS. Tryb bez DSP dla serwerów bez CORS. Stacje korzystają z mapy kandydatów HTTPS, automatycznego przełączania i zapamiętywania ostatniego działającego adresu. Oryginalny adres jest kluczem ulubionych; mapa aktualizuje się niezależnie od lokalnej playlisty. HLS.js 1.7.4 dołączany lokalnie w buildzie, Safari może używać natywnego HLS. Osobny audyt GitHub Actions sprawdza odpowiedzi wszystkich stacji (nie zastępuje testu odtwarzania). Belka playlisty pozostaje widoczna przy dopasowaniu do wysokości ekranu. Dane użytkownika są przechowywane lokalnie. PWA nie podaje niepotwierdzonych parametrów źródłowych strumienia (częstotliwość PCM to częstotliwość kontekstu audio). Odtwarzanie w tle i obsługę iOS należy przetestować na urządzeniach. Brak natywnej integracji CarPlay.
@@ -18,3 +18,5 @@ Instalacja: Chrome na Androidzie → Dodaj do ekranu głównego / Zainstaluj; Sa
 0.1.5: cache aktualizacji pobierany z identyfikatorem kompilacji, weryfikacja spójności plików, automatyczna aktywacja nowego service workera i poprawione oczekiwanie na instalację w opcjach. Nie czyści danych użytkownika.
 
 0.1.6: TEST (6). Radio Hit i Anioł Beskidów potwierdzone na urządzeniu w DSP, adresy zapisano w mapie źródłowej. Pozostałe sześć: test kandydatów HTTPS poprzez publiczny pośrednik Tunzilla (zewnętrzna usługa, dostępność i warunki użycia niepotwierdzone; brak własnego proxy). Do publikowanej mapy trafiają jedynie odpowiedzi rozpoznane jako audio/HLS przez resolver. Nie próbujemy ponownie automatycznie podmieniać HTTP na HTTPS dla testowanych stacji bez potwierdzonego adresu; log BLOCKED oznacza brak takiego adresu. Logi zawierają wersję aplikacji.
+
+0.1.7: TEST (4). Wnet (bez DSP) i eM (DSP) potwierdzone na urządzeniu, adresy utrwalone. PiK, Centrum Kalisz, Fara i Twoje Radio: 12 s na próbę, najpierw bez DSP, nowe kandydatury Centrum (shot2.inten.pl:8888/rcfm.mp3) oraz Fara (/relay i /), przez dotychczasowy zewnętrzny pośrednik. Weryfikacja przed publikacją; brak gwarancji odtwarzania lub ciągłości usługi. Zwykłe stacje zachowują krótkie limity.
