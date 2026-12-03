@@ -1,18 +1,15 @@
 {
-  "Radio Wnet": [
-    "https://a.tunzilla.com/http://audio.radiownet.pl:8000/stream"
-  ],
   "Polskie Radio PiK": [
     "https://a.tunzilla.com/http://stream1.radiopik.pl:9004/;",
     "https://a.tunzilla.com/http://stream.radiopik.pl:9004/;"
   ],
-  "Radio eM": [
-    "https://a.tunzilla.com/http://sn500.wiara.pl:8000/;"
-  ],
   "Radio Centrum": [
+    "https://a.tunzilla.com/http://shot2.inten.pl:8888/rcfm.mp3",
     "https://a.tunzilla.com/http://shot4.inten.pl:8888/rcfm.mp3"
   ],
   "Radio Fara": [
+    "https://a.tunzilla.com/http://62.133.128.22:8000/relay",
+    "https://a.tunzilla.com/http://62.133.128.22:8000/",
     "https://a.tunzilla.com/http://62.133.128.22:8000/;"
   ],
   "Twoje Radio": [
