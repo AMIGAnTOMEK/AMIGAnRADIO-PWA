@@ -1,5 +1,5 @@
 const CACHE='amiganradio-__BUILD_SHA__';
-const SHELL=['./','index.html','style.css','app.js','manifest.webmanifest','default_playlist.csv','icon.png','icon-192.png','icon-512.png'];
+const SHELL=['./','index.html','style.css','app.js','hls.min.js','manifest.webmanifest','default_playlist.csv','stream-alternatives.json','icon.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('amiganradio-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
