@@ -29,7 +29,8 @@ with Image.open(dist/'icon.png') as im:
 rows=[line.split('\t') for line in (dist/'default_playlist.csv').read_text().split('#FAVORITES')[0].splitlines() if line and not line.startswith('#')]
 assert all(len(row)==4 and (out/row[3]).is_file() for row in rows),'Missing station artwork'
 assert len(rows)==len(expected), 'Station count mismatch'
-sw=dist/'sw.js'
-sw.write_text(sw.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
-(dist/'version.json').write_text(json.dumps({'version':'0.1.4','commit':os.environ.get('GITHUB_SHA','local')}))
+for filename in ('sw.js','app.js','index.html'):
+    file=dist/filename
+    file.write_text(file.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
+(dist/'version.json').write_text(json.dumps({'version':'0.1.5','commit':os.environ.get('GITHUB_SHA','local')}))
 print(f'Validated {len(rows)} stations and {len(actual)} exact picons')
