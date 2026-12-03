@@ -1,6 +1,6 @@
 # AMIGAnRADIO-PWA
 
-Testowa wersja 0.1.4. Instalowalna aplikacja radiowa dla Androida, iOS i komputerów.
+Testowa wersja 0.1.5. Instalowalna aplikacja radiowa dla Androida, iOS i komputerów.
 [Uruchom AMIGAnRADIO](https://amigantomek.github.io/AMIGAnRADIO-PWA/).
 
 127 stacji, 21 domyślnych ulubionych, oryginalne picony i zaakceptowana grafika z Androida. 10 pasm Web Audio, preamp, presety i rzeczywiste mierniki RMS. Tryb bez DSP dla serwerów bez CORS. Stacje korzystają z mapy kandydatów HTTPS, automatycznego przełączania i zapamiętywania ostatniego działającego adresu. Oryginalny adres jest kluczem ulubionych; mapa aktualizuje się niezależnie od lokalnej playlisty. HLS.js 1.7.4 dołączany lokalnie w buildzie, Safari może używać natywnego HLS. Osobny audyt GitHub Actions sprawdza odpowiedzi wszystkich stacji (nie zastępuje testu odtwarzania). Belka playlisty pozostaje widoczna przy dopasowaniu do wysokości ekranu. Dane użytkownika są przechowywane lokalnie. PWA nie podaje niepotwierdzonych parametrów źródłowych strumienia (częstotliwość PCM to częstotliwość kontekstu audio). Odtwarzanie w tle i obsługę iOS należy przetestować na urządzeniach. Brak natywnej integracji CarPlay.
@@ -14,3 +14,5 @@ Instalacja: Chrome na Androidzie → Dodaj do ekranu głównego / Zainstaluj; Sa
 0.1.3: domyślny widok TEST (9) zawiera wyłącznie nadal niedziałające stacje; WSZYSTKIE i ULUBIONE pozostają dostępne. Siedem potwierdzonych alternatyw zapisano w źródłowej mapie. Krótsze próby MP3, pamięć działającego trybu DSP, logi lokalne z numerem próby, adresem, czasem i wynikiem; Opcje → Logi odtwarzania → Kopiuj lub Zapisz TXT. PLAYING oznacza rozruch przeglądarki, nie gwarantuje słyszalnego dźwięku.
 
 0.1.4: TEST (8), Nasze Radio potwierdzone na urządzeniu (HTTPS, bez DSP, 2,114 s), teraz tylko bez DSP. Nowe kandydatury Radio Hit (mpc.my-control-panel.eu) i Radio Anioł Beskidów (publiczny pośrednik Tunzilla, nie własna infrastruktura), weryfikowane przed publikacją. Jeżeli istnieje zweryfikowana alternatywa HTTPS dla stacji testowej, pomijamy nieskuteczną automatyczną zamianę HTTP na HTTPS. Nie wyłączamy walidacji TLS.
+
+0.1.5: cache aktualizacji pobierany z identyfikatorem kompilacji, weryfikacja spójności plików, automatyczna aktywacja nowego service workera i poprawione oczekiwanie na instalację w opcjach. Nie czyści danych użytkownika.
