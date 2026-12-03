@@ -9,7 +9,7 @@ out=dist/'picons';out.mkdir(exist_ok=True)
 expected=json.loads((root/'assets/picon-sha.json').read_text())
 actual={}
 for archive in sorted((root/'assets').glob('picons-*.zip')):
-    with zipfile.ZipFile(archive) as z:
+    with zipfile.ZipFile(archive, metadata_encoding='utf-8') as z:
         for entry in z.infolist():
             name=Path(entry.filename).name
             if name not in expected or name in actual:
@@ -20,6 +20,8 @@ for archive in sorted((root/'assets').glob('picons-*.zip')):
             actual[name]=sha
             (out/name).write_bytes(data)
 assert actual==expected, 'Missing picons'
+icon_data=(dist/'icon.png').read_bytes()
+assert hashlib.sha1(f'blob {len(icon_data)}\0'.encode()+icon_data).hexdigest()=='616632da6b54312d87f31672e1aeb5da1d64fe96','Icon SHA mismatch'
 with Image.open(dist/'icon.png') as im:
     im=im.convert('RGBA')
     for size in (192,512):
