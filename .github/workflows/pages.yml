@@ -25,8 +25,10 @@ jobs:
           node --check public/sw.js
           python3 -m pip install --user Pillow
           python3 scripts/prepare.py
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
-      - uses: actions/deploy-pages@v4
+      - name: Allow artifact indexing
+        run: sleep 15
+      - uses: actions/deploy-pages@v5
         id: deployment
