@@ -26,9 +26,9 @@ function stationMode(s){
  if(state?.failed)return 'failed';
  if(state?.confirmed)return 'dsp';
  if(state?.started)return 'dsp';
- if(state?.needs)return 'direct';
  const remembered=goodModes[s.url];
  if(typeof remembered?.cors==='boolean')return remembered.cors?'dsp':'direct';
+ if(state?.needs)return 'direct';
  return SEED_MODES[s.url]||'unknown';
 }
 function needsDSP(s){return ['direct','failed'].includes(stationMode(s))}
