@@ -81,5 +81,14 @@
   ],
   "http://sn500.wiara.pl:8000/;": [
     "https://a.tunzilla.com/http://sn500.wiara.pl:8000/;"
+  ],
+  "http://stream1.radiopik.pl:9004/;": [
+    "https://a.tunzilla.com/http://stream1.radiopik.pl:9004/;"
+  ],
+  "http://shot4.inten.pl:8888/rcfm.mp3": [
+    "https://a.tunzilla.com/http://shot2.inten.pl:8888/rcfm.mp3"
+  ],
+  "http://65.ip-51-77-59.eu:8100/stream.mp3": [
+    "https://a.tunzilla.com/http://65.ip-51-77-59.eu:8100/stream.mp3"
   ]
 }
