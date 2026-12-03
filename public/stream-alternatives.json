@@ -69,5 +69,11 @@
   ],
   "http://stream3.nadaje.com:8028/radiooko": [
     "https://stream3.nadaje.com:8029/radiooko"
+  ],
+  "http://media.aniolbeskidow.pl:22000/aniolbeskidow": [
+    "https://a.tunzilla.com/http://streaming.shoutcast.com/aniol-beskidow"
+  ],
+  "http://oxr85.internetdsl.tpnet.pl:8000/;": [
+    "https://mpc.my-control-panel.eu/stream/radiohit"
   ]
 }
