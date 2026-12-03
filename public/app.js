@@ -1,4 +1,5 @@
 'use strict';
+const APP_BUILD='__BUILD_SHA__';
 const $=id=>document.getElementById(id);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('amiganradio.'+k))??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem('amiganradio.'+k,JSON.stringify(v))}catch{}};
@@ -106,7 +107,21 @@ $('add').onclick=()=>editStation(null);$('edit').onclick=()=>current?editStation
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error();let p=parsePlaylist(await f.text());if(!p.list.length)throw Error();if(confirm('Zastąpić playlistę? '+p.list.length+' stacji.')){stop();stations=p.list;fav=new Set(p.favorites);current=null;$('stationName').textContent='AMIGAnRADIO';$('stationIcon').src='icon.png';saveList();updateList()}}catch{notify('Nieprawidłowy plik playlisty.')}e.target.value=''};$('export').onclick=exportList;$('options').onclick=()=>$('settings').showModal();
 if('mediaSession' in navigator){for(const [action,handler] of Object.entries({play,pause,stop,previoustrack:()=>step(-1),nexttrack:()=>step(1)})){try{navigator.mediaSession.setActionHandler(action,handler)}catch{}}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else notify('W menu przeglądarki wybierz Dodaj do ekranu głównego / Zainstaluj.');};
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{updateReg=r;r.addEventListener('updatefound',()=>{let w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)notify('Nowa wersja gotowa. Otwórz Opcje → Sprawdź aktualizacje.')})})}).catch(e=>console.warn(e));}
-let reloading=false;navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(reloading)location.reload()});$('checkUpdate').onclick=async()=>{try{if(!updateReg)throw Error();await updateReg.update();if(updateReg.waiting){if(confirm('Zainstalować aktualizację? Odtwarzanie zostanie przerwane.')){reloading=true;updateReg.waiting.postMessage('SKIP_WAITING')}}else $('updateStatus').textContent=updateReg.installing?'Pobieranie aktualizacji…':'Brak gotowej aktualizacji.'}catch{$('updateStatus').textContent='Nie można sprawdzić aktualizacji.'}};
+let reloading=false,controllerAtLoad=navigator.serviceWorker?.controller||null,refreshNeeded=false;
+function reloadVersion(){if(reloading)return;reloading=true;location.reload()}
+function newController(){if(!controllerAtLoad){controllerAtLoad=navigator.serviceWorker.controller;return}if(navigator.serviceWorker.controller===controllerAtLoad)return;refreshNeeded=true;$('updateStatus').textContent='Aktualizacja gotowa. Odświeżanie…';if(mode==='play'||mode==='loading'){if(confirm('Nowa wersja jest gotowa. Przerwać odtwarzanie i odświeżyć?'))reloadVersion();else $('updateStatus').textContent='Aktualizacja gotowa. Wybierz Sprawdź aktualizacje, aby odświeżyć.'}else reloadVersion()}
+navigator.serviceWorker?.addEventListener('controllerchange',newController);
+const registrationPromise='serviceWorker' in navigator?navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{updateReg=r;return r}).catch(e=>{console.warn(e);return null}):Promise.resolve(null);
+function awaitInstall(worker){return new Promise(resolve=>{if(!worker||['installed','activated','redundant'].includes(worker.state)){resolve(worker?.state);return}let timer;const finish=()=>{clearTimeout(timer);worker.removeEventListener('statechange',changed);resolve(worker.state)};const changed=()=>{if(['installed','activated','redundant'].includes(worker.state))finish()};worker.addEventListener('statechange',changed);timer=setTimeout(finish,20000);changed()})}
+$('checkUpdate').onclick=async()=>{const status=$('updateStatus'),button=$('checkUpdate');if(refreshNeeded){reloadVersion();return}button.disabled=true;status.textContent='Sprawdzanie serwera…';try{
+ const r=await registrationPromise;if(!r)throw Error('Brak service workera');
+ let remote=null;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(v.ok)remote=await v.json()}catch{}
+ if(r.waiting){r.waiting.postMessage('SKIP_WAITING');status.textContent='Aktywowanie aktualizacji…';return}
+ await r.update();
+ if(r.installing){status.textContent='Pobieranie aktualizacji…';await awaitInstall(r.installing)}
+ if(r.waiting){r.waiting.postMessage('SKIP_WAITING');status.textContent='Aktywowanie aktualizacji…';return}
+ if(refreshNeeded){reloadVersion();return}
+ status.textContent=remote?.commit&&remote.commit!==APP_BUILD?'Serwer ma wersję '+remote.version+'. Aktualizacja nie jest jeszcze gotowa; spróbuj ponownie.':remote?'Masz aktualną wersję '+remote.version+'.':'Nie udało się potwierdzić wersji serwera.';
+ }catch(e){status.textContent='Błąd aktualizacji: '+e.message}finally{button.disabled=false}};
 $('showLogs').onclick=()=>{$('logText').value=playbackLog.map(x=>JSON.stringify(x)).join('\n');$('logDialog').showModal()};$('copyLogs').onclick=async()=>{const t=$('logText');try{await navigator.clipboard.writeText(t.value);notify('Skopiowano logi')}catch{t.focus();t.select();notify('Zaznaczono logi — skopiuj ręcznie')}};$('downloadLogs').onclick=()=>{const u=URL.createObjectURL(new Blob([$('logText').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='AMIGAnRADIO-log.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('clearLogs').onclick=()=>{if(confirm('Wyczyścić logi?')){playbackLog=[];write('playbackLog',playbackLog);$('logText').value=''}};
 init();
