@@ -20,11 +20,10 @@
     "https://65.ip-51-77-59.eu:8101/stream.mp3",
     "https://65.ip-51-77-59.eu:8443/stream.mp3"
   ],
-  "Nasze Radio": [
-    "https://online.nasze.fm/stream"
-  ],
   "Radio Anioł Beskidów": [
-    "https://media.aniolbeskidow.pl:22001/aniolbeskidow"
+    "https://a.tunzilla.com/http://streaming.shoutcast.com/aniol-beskidow"
   ],
-  "Radio Hit": []
+  "Radio Hit": [
+    "https://mpc.my-control-panel.eu/stream/radiohit"
+  ]
 }
