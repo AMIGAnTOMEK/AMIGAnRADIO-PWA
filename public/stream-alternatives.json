@@ -1,0 +1,52 @@
+{
+  "http://195.150.20.5:8000/rmf_70s": [
+    "https://rs6-krk2.rmfstream.pl/rmf_70s",
+    "https://rs203-krk.rmfstream.pl/rmf_70s"
+  ],
+  "http://31.192.216.5:8000/rmf_90s": [
+    "https://rs6-krk2.rmfstream.pl/rmf_90s",
+    "https://rs203-krk.rmfstream.pl/rmf_90s"
+  ],
+  "http://195.150.20.242:8000/rmf_fitness": [
+    "https://rs6-krk2.rmfstream.pl/rmf_fitness",
+    "https://rs203-krk.rmfstream.pl/rmf_fitness"
+  ],
+  "http://rmfstream2.interia.pl:8000/rmf_hard_heavy": [
+    "https://rs6-krk2.rmfstream.pl/rmf_hard_heavy",
+    "https://rs203-krk.rmfstream.pl/rmf_hard_heavy"
+  ],
+  "http://rmfstream1.interia.pl:8000/rmf_hip_hop": [
+    "https://rs6-krk2.rmfstream.pl/rmf_hip_hop",
+    "https://rs203-krk.rmfstream.pl/rmf_hip_hop"
+  ],
+  "http://rmfstream2.interia.pl:8000/rmf_hot_new": [
+    "https://rs6-krk2.rmfstream.pl/rmf_hot_new",
+    "https://rs203-krk.rmfstream.pl/rmf_hot_new"
+  ],
+  "http://195.150.20.5:8000/rmf_koledy": [
+    "https://rs6-krk2.rmfstream.pl/rmf_koledy",
+    "https://rs203-krk.rmfstream.pl/rmf_koledy"
+  ],
+  "http://rmfstream1.interia.pl:8000/rmf_polskie_przeboje": [
+    "https://rs6-krk2.rmfstream.pl/rmf_polskie_przeboje",
+    "https://rs203-krk.rmfstream.pl/rmf_polskie_przeboje"
+  ],
+  "http://stream3.polskieradio.pl:8900/;": [
+    "https://stream11.polskieradio.pl/pr1/pr1.sdp/playlist.m3u8"
+  ],
+  "http://mp3.polskieradio.pl:8902/;": [
+    "https://stream12.polskieradio.pl/pr2/pr2.sdp/playlist.m3u8"
+  ],
+  "http://mp3.polskieradio.pl:8904/;": [
+    "https://stream13.polskieradio.pl/pr3/pr3.sdp/playlist.m3u8"
+  ],
+  "http://mp3.polskieradio.pl:8906/;": [
+    "https://stream14.polskieradio.pl/pr4/pr4.sdp/playlist.m3u8"
+  ],
+  "http://stream3.polskieradio.pl:8918/;": [
+    "https://stream10.polskieradio.pl/prk/rdk.sdp/playlist.m3u8"
+  ],
+  "https://n05-eu3.rcs.revma.com/uwey4ye0gfcwv?rj-ttl=5&rj-tok=AAABohKHLLUAtso1eAP2GGaJ7w&n=81edfcdf728f0d808210": [
+    "https://stream.rcs.revma.com/uwey4ye0gfcwv"
+  ]
+}
