@@ -11,12 +11,6 @@
     "https://sn500.wiara.pl:8001/;",
     "https://sn500.wiara.pl/;"
   ],
-  "Radio Victoria": [
-    "https://stream.v4.radiovictoria.pl:8076/;?"
-  ],
-  "Radio Jard": [
-    "https://stream4.nadaje.com:8745/jard1"
-  ],
   "Radio Centrum": [
     "https://shot4.inten.pl:8889/rcfm.mp3",
     "https://shot2.inten.pl:8889/rcfm.mp3"
@@ -26,29 +20,11 @@
     "https://65.ip-51-77-59.eu:8101/stream.mp3",
     "https://65.ip-51-77-59.eu:8443/stream.mp3"
   ],
-  "Trendy Radio": [
-    "https://stream.trendyradio.pl/mi",
-    "https://stream.trendyradio.pl/h"
-  ],
   "Nasze Radio": [
     "https://online.nasze.fm/stream"
-  ],
-  "Super FM": [
-    "https://stream.super.fm:8443/superfm.mp3"
-  ],
-  "Radio Bon Ton": [
-    "https://streaming.inten.pl:8020/bonton.mp3"
-  ],
-  "Radio Jura": [
-    "http://streams2.radiojura.com.pl:8000/jura_128kbps_stereo.mp3",
-    "https://streams.radio90.pl/jura_128kbps_stereo.mp3",
-    "https://streams.radiojura.com.pl/jura_128kbps_stereo.mp3"
   ],
   "Radio Anioł Beskidów": [
     "https://media.aniolbeskidow.pl:22001/aniolbeskidow"
   ],
-  "Radio Hit": [],
-  "Radio Oko": [
-    "https://stream3.nadaje.com:8029/radiooko"
-  ]
+  "Radio Hit": []
 }
