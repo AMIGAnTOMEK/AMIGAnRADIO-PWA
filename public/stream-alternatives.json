@@ -75,5 +75,11 @@
   ],
   "http://oxr85.internetdsl.tpnet.pl:8000/;": [
     "https://mpc.my-control-panel.eu/stream/radiohit"
+  ],
+  "http://audio.radiownet.pl:8000/stream": [
+    "https://a.tunzilla.com/http://audio.radiownet.pl:8000/stream"
+  ],
+  "http://sn500.wiara.pl:8000/;": [
+    "https://a.tunzilla.com/http://sn500.wiara.pl:8000/;"
   ]
 }
