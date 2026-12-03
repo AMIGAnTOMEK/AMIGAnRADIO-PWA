@@ -5,7 +5,7 @@ const write=(k,v)=>{try{localStorage.setItem('amiganradio.'+k,JSON.stringify(v))
 const FREQ=[31,62,125,250,500,1000,2000,4000,8000,16000], LABELS=['PRE','31','62','125','250','500','1k','2k','4k','8k','16k'];
 const PRESETS={'Neutralny':[0,0,0,0,0,0,0,0,0,0],'Rock':[5,4,2,0,-2,-1,2,4,5,4],'Pop':[-1,1,3,4,2,0,-1,-1,1,2],'Jazz':[3,2,1,2,-1,-1,0,2,3,4],'Klasyka':[4,3,2,1,0,0,1,2,3,4],'Dance':[6,5,2,0,0,-2,-1,2,4,5],'Elektroniczna':[5,4,1,-1,-2,1,2,3,4,4],'Wzmocnienie basów':[6,6,4,2,0,0,0,0,0,0],'Wysokie tony':[0,0,0,0,0,0,2,4,5,6],'Wokal':[-3,-2,-1,2,4,4,3,1,0,-1],'Loudness':[6,5,3,1,0,0,1,3,5,6]};
 const flat=()=>({enabled:false,preamp:0,bands:Array(10).fill(0),preset:'Neutralny'});
-const TEST_NAMES=new Set(["Radio Wnet","Polskie Radio PiK","Radio eM","Radio Centrum","Radio Fara","Twoje Radio","Nasze Radio","Radio Anioł Beskidów","Radio Hit"]);
+const TEST_NAMES=new Set(["Radio Wnet","Polskie Radio PiK","Radio eM","Radio Centrum","Radio Fara","Twoje Radio","Radio Anioł Beskidów","Radio Hit"]);
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
 function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-250);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='test',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
@@ -37,6 +37,7 @@ function streamCandidates(s){
   if(/^\d+\.\d+\.\d+\.\d+$/.test(original.hostname)||original.hostname.startsWith('['))primary=null;
   else{original.protocol='https:';primary=original.href}
  }
+ if(TEST_NAMES.has(s.name)&&s.url.startsWith('http:')&&known.length)primary=null;
  const sources=[...(s.url.startsWith('http:')?known:[]),primary,...known].filter(u=>u&&safeUrl(u)&&(location.protocol!=='https:'||u.startsWith('https:')));
  const last=Object.prototype.hasOwnProperty.call(goodStreams,s.url)?goodStreams[s.url]:null;
  return [...new Set([...(sources.includes(last)?[last]:[]),...sources])];
@@ -59,7 +60,7 @@ async function start(s,forceDirect=false,plan=null,index=0){
  $('stationName').textContent=s.name;$('stationIcon').src=icon(s);$('stationIcon').onerror=()=>{$('stationIcon').onerror=null;$('stationIcon').src='icon.png'};
  updateList();media(s);
  const directFirst=s.url==='https://online.nasze.fm:8443/stream';
- const sources=streamCandidates(s),tries=plan||sources.flatMap(url=>{const remembered=goodModes[s.url];const modes=forceDirect?[false]:remembered?.url===url&&typeof remembered.cors==='boolean'?[remembered.cors,!remembered.cors]:directFirst?[false,true]:[true,false];return modes.map(cors=>({url,cors}))});
+ const sources=streamCandidates(s),tries=plan||sources.flatMap(url=>{const remembered=goodModes[s.url];const modes=directFirst?[false]:forceDirect?[false]:remembered?.url===url&&typeof remembered.cors==='boolean'?[remembered.cors,!remembered.cors]:[true,false];return modes.map(cors=>({url,cors}))});
  if(!tries.length){logAttempt(s,s.url,false,0,performance.now(),'BLOCKED','Brak bezpiecznego HTTPS');setStatus('Brak bezpiecznego adresu HTTPS','stop');setDsp('DSP niedostępne.');notify('Stacja wymaga adresu HTTPS.');return}
  let lastError=null;
  for(let i=index;i<tries.length;i++){
