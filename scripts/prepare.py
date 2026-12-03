@@ -1,0 +1,33 @@
+from pathlib import Path
+import hashlib, json, shutil, zipfile, os
+from PIL import Image
+root=Path(__file__).resolve().parents[1]
+dist=root/'dist'
+if dist.exists(): shutil.rmtree(dist)
+shutil.copytree(root/'public',dist)
+out=dist/'picons';out.mkdir(exist_ok=True)
+expected=json.loads((root/'assets/picon-sha.json').read_text())
+actual={}
+for archive in sorted((root/'assets').glob('picons-*.zip')):
+    with zipfile.ZipFile(archive) as z:
+        for entry in z.infolist():
+            name=Path(entry.filename).name
+            if name not in expected or name in actual:
+                raise ValueError(f'Unexpected picon: {name}')
+            data=z.read(entry)
+            sha=hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
+            if sha!=expected[name]: raise ValueError(f'Picon SHA mismatch: {name}')
+            actual[name]=sha
+            (out/name).write_bytes(data)
+assert actual==expected, 'Missing picons'
+with Image.open(dist/'icon.png') as im:
+    im=im.convert('RGBA')
+    for size in (192,512):
+        im.resize((size,size),Image.Resampling.LANCZOS).save(dist/f'icon-{size}.png')
+rows=[line.split('\t') for line in (dist/'default_playlist.csv').read_text().split('#FAVORITES')[0].splitlines() if line and not line.startswith('#')]
+assert all(len(row)==4 and (out/row[3]).is_file() for row in rows),'Missing station artwork'
+assert len(rows)==len(expected), 'Station count mismatch'
+sw=dist/'sw.js'
+sw.write_text(sw.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
+(dist/'version.json').write_text(json.dumps({'version':'0.1.0','commit':os.environ.get('GITHUB_SHA','local')}))
+print(f'Validated {len(rows)} stations and {len(actual)} exact picons')
