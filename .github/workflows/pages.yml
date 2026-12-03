@@ -27,6 +27,7 @@ jobs:
           tar -xOf "$RUNNER_TEMP/hls.js-1.7.4.tgz" package/dist/hls.min.js > public/hls.min.js
           tar -xOf "$RUNNER_TEMP/hls.js-1.7.4.tgz" package/LICENSE > public/hls.LICENSE
           python3 -m pip install --user Pillow
+          python3 scripts/resolve_regional.py
           python3 scripts/prepare.py
       - uses: actions/upload-pages-artifact@v5
         with:
