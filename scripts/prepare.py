@@ -31,5 +31,5 @@ assert all(len(row)==4 and (out/row[3]).is_file() for row in rows),'Missing stat
 assert len(rows)==len(expected), 'Station count mismatch'
 sw=dist/'sw.js'
 sw.write_text(sw.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
-(dist/'version.json').write_text(json.dumps({'version':'0.1.0','commit':os.environ.get('GITHUB_SHA','local')}))
+(dist/'version.json').write_text(json.dumps({'version':'0.1.1','commit':os.environ.get('GITHUB_SHA','local')}))
 print(f'Validated {len(rows)} stations and {len(actual)} exact picons')
