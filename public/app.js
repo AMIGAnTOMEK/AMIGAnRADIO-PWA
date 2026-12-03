@@ -54,7 +54,8 @@ async function start(s,forceDirect=false,plan=null,index=0){
  const id=++seq;retryDirect=false;retryPlan=null;dispose();current=s;write('last',s.url);
  $('stationName').textContent=s.name;$('stationIcon').src=icon(s);$('stationIcon').onerror=()=>{$('stationIcon').onerror=null;$('stationIcon').src='icon.png'};
  updateList();media(s);
- const sources=streamCandidates(s),tries=plan||sources.flatMap(url=>(forceDirect?[false]:[true,false]).map(cors=>({url,cors})));
+ const directFirst=s.url==='https://online.nasze.fm:8443/stream';
+ const sources=streamCandidates(s),tries=plan||sources.flatMap(url=>(forceDirect?[false]:directFirst?[false,true]:[true,false]).map(cors=>({url,cors})));
  if(!tries.length){setStatus('Brak bezpiecznego adresu HTTPS','stop');setDsp('DSP niedostępne.');notify('Stacja wymaga adresu HTTPS.');return}
  let lastError=null;
  for(let i=index;i<tries.length;i++){
