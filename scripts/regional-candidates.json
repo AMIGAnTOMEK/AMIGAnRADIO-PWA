@@ -1,29 +1,22 @@
 {
   "Radio Wnet": [
-    "https://audio.radiownet.pl/stream",
-    "https://audio.radiownet.pl/stream64"
+    "https://a.tunzilla.com/http://audio.radiownet.pl:8000/stream"
   ],
   "Polskie Radio PiK": [
-    "https://stream1.radiopik.pl:9005/;",
-    "https://stream.radiopik.pl:9005/;"
+    "https://a.tunzilla.com/http://stream1.radiopik.pl:9004/;",
+    "https://a.tunzilla.com/http://stream.radiopik.pl:9004/;"
   ],
   "Radio eM": [
-    "https://sn500.wiara.pl:8001/;",
-    "https://sn500.wiara.pl/;"
+    "https://a.tunzilla.com/http://sn500.wiara.pl:8000/;"
   ],
   "Radio Centrum": [
-    "https://shot4.inten.pl:8889/rcfm.mp3",
-    "https://shot2.inten.pl:8889/rcfm.mp3"
+    "https://a.tunzilla.com/http://shot4.inten.pl:8888/rcfm.mp3"
   ],
-  "Radio Fara": [],
+  "Radio Fara": [
+    "https://a.tunzilla.com/http://62.133.128.22:8000/;"
+  ],
   "Twoje Radio": [
-    "https://65.ip-51-77-59.eu:8101/stream.mp3",
-    "https://65.ip-51-77-59.eu:8443/stream.mp3"
-  ],
-  "Radio Anioł Beskidów": [
-    "https://a.tunzilla.com/http://streaming.shoutcast.com/aniol-beskidow"
-  ],
-  "Radio Hit": [
-    "https://mpc.my-control-panel.eu/stream/radiohit"
+    "https://a.tunzilla.com/http://65.ip-51-77-59.eu:8100/stream.mp3",
+    "https://a.tunzilla.com/http://51.77.59.65:8100/stream.mp3"
   ]
 }
