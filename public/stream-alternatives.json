@@ -185,6 +185,7 @@
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk"
   ],
   "https://rs201-krk-cyfronet.rmfstream.pl/rmf_party": [
+    "https://rs6-krk2.rmfstream.pl/rmf_party",
     "https://rs101-krk.rmfstream.pl/rmf_party",
     "https://rs203-krk.rmfstream.pl/rmf_party",
     "https://rs103-krk.rmfstream.pl/rmf_party",
@@ -215,11 +216,13 @@
     "https://rs103-krk-cyfronet.rmfstream.pl/radio_gra"
   ],
   "https://rs101-krk-cyfronet.rmfstream.pl/rmf_nostalgia": [
+    "https://rs101-krk.rmfstream.pl/rmf_nostalgia",
     "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_nostalgia",
     "https://rs203-krk.rmfstream.pl/rmf_nostalgia",
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_nostalgia"
   ],
   "https://rs101-krk-cyfronet.rmfstream.pl/rmf_latino": [
+    "https://rs101-krk.rmfstream.pl/rmf_latino",
     "https://rs203-krk.rmfstream.pl/rmf_latino",
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_latino"
   ],
