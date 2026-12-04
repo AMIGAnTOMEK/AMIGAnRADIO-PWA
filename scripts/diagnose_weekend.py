@@ -6,7 +6,7 @@ import json
 
 ORIGIN = "https://amigantomek.github.io"
 BASE = "https://stream.weekendfm.pl/"
-URLS = [BASE+p for p in ("weekendfm_najlepsza","weekendfm_najlepsza?amigan_dsp=1","weekendfm_dobra","weekendfm_najlepsza.aac","weekendfm_dobra.aac")] + ["http://stream.weekendfm.pl:8000/weekendfm_najlepsza.aac"]
+URLS = ["https://stream.rcs.revma.com/vw8w2zwpsy3vv", "https://stream.rcs.revma.com/01yp5zusp42vv", BASE+"weekendfm_najlepsza"]
 
 class Trace(HTTPRedirectHandler):
     def __init__(self):
