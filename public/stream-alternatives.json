@@ -125,5 +125,8 @@
   ],
   "https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01": [
     "https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5"
+  ],
+  "https://stream2.nadaje.com:11141/rdc": [
+    "https://a.tunzilla.com/http://stream2.nadaje.com:11140/rdc"
   ]
 }
