@@ -128,5 +128,8 @@
   ],
   "https://stream2.nadaje.com:11141/rdc": [
     "https://a.tunzilla.com/http://stream2.nadaje.com:11140/rdc"
+  ],
+  "https://www.radioexpress.pl/stream1": [
+    "https://stream.rcs.revma.com/yx6cub73kwzuv"
   ]
 }
