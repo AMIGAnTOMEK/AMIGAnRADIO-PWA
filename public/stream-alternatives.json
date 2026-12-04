@@ -159,6 +159,7 @@
     "https://rs203-krk.rmfstream.pl/rmf_classic"
   ],
   "https://rs202-krk-cyfronet.rmfstream.pl/rmf_80s_disco": [
+    "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_80s_disco",
     "https://rs6-krk2.rmfstream.pl/rmf_80s_disco",
     "https://rs202-krk-cyfronet.rmfstream.pl/rmf_80s_disco"
   ],
@@ -195,6 +196,7 @@
     "https://rs103-krk-cyfronet.rmfstream.pl/rmf_piosenka_filmowa"
   ],
   "https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka": [
+    "https://rs6-krk2.rmfstream.pl/rmf_piosenka_literacka",
     "https://rs103-krk.rmfstream.pl/rmf_piosenka_literacka",
     "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_piosenka_literacka",
     "https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka"
@@ -222,6 +224,7 @@
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_latino"
   ],
   "https://rs9-krk2-cyfronet.rmfstream.pl/NIEZAPOMNIANEMELODIE": [
+    "https://rs6-krk2.rmfstream.pl/NIEZAPOMNIANEMELODIE",
     "https://rs101-krk.rmfstream.pl/NIEZAPOMNIANEMELODIE",
     "https://rs9-krk2-cyfronet.rmfstream.pl/NIEZAPOMNIANEMELODIE"
   ],
@@ -235,11 +238,13 @@
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_szanty"
   ],
   "https://rs6-krk2.rmfstream.pl/rmf_w_pracy": [
+    "https://rs203-krk.rmfstream.pl/rmf_w_pracy",
     "https://rs101-krk.rmfstream.pl/rmf_w_pracy",
     "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_w_pracy",
     "https://rs6-krk2.rmfstream.pl/rmf_w_pracy"
   ],
   "https://rs6-krk2.rmfstream.pl/rmf_gamemusic": [
+    "https://rs203-krk.rmfstream.pl/rmf_gamemusic",
     "https://rs101-krk.rmfstream.pl/rmf_gamemusic",
     "https://rs6-krk2.rmfstream.pl/rmf_gamemusic"
   ]
