@@ -44,3 +44,11 @@ jobs:
       - uses: actions/checkout@v6
       - name: Probe all stations and HTTPS alternatives
         run: python3 scripts/audit_streams.py
+
+  weekend-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v6
+      - name: Inspect Weekend FM audio and CORS headers
+        run: python3 scripts/diagnose_weekend.py
