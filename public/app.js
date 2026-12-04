@@ -18,7 +18,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.23',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.24',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -48,7 +48,6 @@ function startupMs(s){
  return Number.isFinite(local)&&local>=0?local:(SEED_STARTUP_MS[s.url]??null);
 }
 function needsTest(s){const ms=startupMs(s);return stationMode(s)!=='dsp'||ms===null||ms>STARTUP_LIMIT_MS;}
-function testRank(s){return stationMode(s)!=='dsp'||startupMs(s)===null?Infinity:startupMs(s);}
 function recordStartup(s,url,ms,mediaMs,pcmMs){
  startupStats={...startupStats,[s.url]:{url,ms,mediaMs,pcmMs,time:new Date().toISOString()}};
  write('startupStats',startupStats);
@@ -62,7 +61,7 @@ function recordDSP(s,url,confirmed,started=false,failed=false){
  dspChecks={...dspChecks,[s.url]:{url,confirmed,started,failed,needs:!confirmed&&!started&&!failed,preferred:PREFERRED_DSP[s.url]||null}};
  write('dspChecks',dspChecks);
 }
-function visibleStations(){return tab==='test'?stations.filter(needsTest).sort((a,b)=>{const x=testRank(a),y=testRank(b);return x===y?a.name.localeCompare(b.name,'pl'):x>y?-1:1}):stations.filter(s=>tab==='fav'?fav.has(s.url):true)}
+function visibleStations(){return stations.filter(s=>tab==='test'?needsTest(s):tab==='fav'?fav.has(s.url):true)}
 function updateList(){let q=$('search').value.toLocaleLowerCase('pl'),out=document.createDocumentFragment();$('all').textContent='WSZYSTKIE ('+stations.length+')';$('favorites').textContent='★ ULUBIONE ('+fav.size+')';$('all').setAttribute('aria-pressed',tab==='all');$('favorites').setAttribute('aria-pressed',tab==='fav');$('test').textContent='TESTY ('+stations.filter(needsTest).length+')';$('test').setAttribute('aria-pressed',tab==='test');for(const s of visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q))){let row=document.createElement('div');row.className='station'+(current?.url===s.url?' selected':'');row.setAttribute('role','listitem');let tune=document.createElement('button');tune.className='tune';let image=document.createElement('img');image.src=icon(s);image.alt='';image.loading='lazy';image.onerror=()=>{image.onerror=null;image.src='icon.png'};let label=document.createElement('span');label.textContent=s.name;label.title=s.name;tune.append(image,label);if(tab==='test'){const timing=document.createElement('small');timing.className='startupTime';timing.textContent=testLabel(s);tune.append(timing);}tune.onclick=()=>start(s,false,null,0,tab==='test');let star=document.createElement('button');star.className='star';star.textContent=fav.has(s.url)?'★':'☆';star.setAttribute('aria-label','Ulubione: '+s.name);star.setAttribute('aria-pressed',fav.has(s.url));star.onclick=()=>{fav.has(s.url)?fav.delete(s.url):fav.add(s.url);saveList();updateList()};row.append(tune,star);out.append(row)}$('stations').replaceChildren(out)}
 function setStatus(message,state){$('status').textContent=message;mode=state;$('live').textContent=state==='play'?'LIVE':state==='loading'?'BUFOROWANIE':state==='pause'?'PAUZA':'STOP';$('play').classList.toggle('active',state==='play');$('pause').classList.toggle('active',state==='pause');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=state==='play'?'playing':state==='pause'?'paused':'none'}catch{}}}
 function dispose(){if(audio)audio.onplaying=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;if(hls){const instance=hls;hls=null;try{instance.destroy()}catch{}}if(audio){audio.onplaying=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio.removeAttribute('src');audio.load();audio.remove();audio=null}if(graph){for(const node of graph.nodes){try{node.disconnect()}catch{}}graph=null}}
