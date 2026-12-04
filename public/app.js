@@ -18,7 +18,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.24',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.25',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -70,7 +70,7 @@ function ensureContext(){if(!ctx){let C=window.AudioContext||window.webkitAudioC
 function createGraph(a){const source=ctx.createMediaElementSource(a),pre=ctx.createGain(),filters=FREQ.map(f=>{let b=ctx.createBiquadFilter();b.type='peaking';b.frequency.value=Math.min(f,ctx.sampleRate*.48);b.Q.value=Math.SQRT2;return b}),lim=ctx.createDynamicsCompressor(),master=ctx.createGain(),split=ctx.createChannelSplitter(2),an=[ctx.createAnalyser(),ctx.createAnalyser()];let p=source;p.connect(pre);p=pre;for(const f of filters){p.connect(f);p=f}p.connect(lim);lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.15;lim.connect(master);master.connect(ctx.destination);lim.connect(split);for(let i=0;i<2;i++){split.connect(an[i],i);an[i].fftSize=1024}graph={nodes:[source,pre,...filters,lim,master,split,...an],pre,filters,master,an,buffers:an.map(x=>new Float32Array(x.fftSize))};applyEq();applyVolume()}
 function applyEq(){if(graph){const t=ctx.currentTime;graph.pre.gain.setTargetAtTime(eq.enabled?10**(eq.preamp/20):1,t,.02);graph.filters.forEach((f,i)=>f.gain.setTargetAtTime(eq.enabled&&FREQ[i]<ctx.sampleRate*.48?eq.bands[i]:0,t,.02))}write('eq',eq);$('eqEnabled').textContent=eq.enabled?'WŁ.':'WYŁ.';$('eqEnabled').setAttribute('aria-pressed',eq.enabled);$('presetLabel').textContent=eq.preset;document.querySelectorAll('.fader').forEach((el,i)=>{const v=i===0?eq.preamp:eq.bands[i-1];el.querySelector('input').value=v;el.querySelector('output').textContent=v>0?'+'+v:String(v)})}
 function applyVolume(){volume=clamp(Number(volume)||0,0,100);$('volume').value=volume;$('volValue').textContent=volume+'%';$('knobPointer').style.transform='rotate('+(-135+volume*2.7)+'deg)';if(graph)graph.master.gain.setTargetAtTime(volume/100,ctx.currentTime,.02);else if(audio){try{audio.volume=volume/100}catch{}}write('volume',volume)}
-function setDsp(text){$('dspStatus').textContent=text;$('format').textContent=graph?'— kbps · PCM '+(ctx.sampleRate/1000).toFixed(1)+' kHz · L/R':'— kbps · — kHz · —'}
+function setDsp(text){$('dspStatus').textContent=text;$('format').textContent=graph?'PCM '+(ctx.sampleRate/1000).toFixed(1)+' kHz · L/R':'— kHz · —'}
 function media(s){if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'AMIGAnRADIO',artwork:[{src:new URL(icon(s),location.href).href}]})}catch{}}}
 // Preserve the original URL as the stable station and favourites key.
 function streamCandidates(s,testDSP=false){
@@ -104,19 +104,27 @@ function playWithTimeout(a,timeout){
  return Promise.race([Promise.resolve().then(()=>a.play()),failure]).finally(()=>{clearTimeout(timer);a.removeEventListener('error',onError)});
 }
 async function verifyPCM(id,ms=5000){
- const until=performance.now()+ms;let peak=0,positive=0;
- while(id===seq&&performance.now()<until){
-  if(graph&&ctx?.state==='running'){
-   let rms=0;
-   for(let i=0;i<graph.an.length;i++){
-    const b=graph.buffers[i];graph.an[i].getFloatTimeDomainData(b);
-    let sum=0;for(const x of b)sum+=x*x;
-    rms=Math.max(rms,Math.sqrt(sum/b.length));
+ const until=performance.now()+ms;let peak=0,positive=0,lastSample=-Infinity;
+ const checkedGraph=graph,checkedAudio=audio;
+ while(id===seq&&graph===checkedGraph&&audio===checkedAudio&&performance.now()<until){
+  if(graph&&audio?.error)return {ok:false,db:null};
+  if(graph&&ctx?.state==='running'&&!audio.paused&&!audio.ended){
+   const t=ctx.currentTime;
+   const windowSeconds=Math.max(...graph.an.map(a=>a.fftSize))/ctx.sampleRate;
+   if(t-lastSample>=windowSeconds){
+    lastSample=t;
+    let rms=0;
+    for(let i=0;i<graph.an.length;i++){
+     const b=graph.buffers[i];graph.an[i].getFloatTimeDomainData(b);
+     let sum=0;for(const x of b)sum+=x*x;
+     rms=Math.max(rms,Math.sqrt(sum/b.length));
+    }
+    peak=Math.max(peak,rms);
+    positive=rms>0.0001?positive+1:0;
+    if(positive>=3)return {ok:true,db:Math.round(20*Math.log10(peak))};
    }
-   peak=Math.max(peak,rms);
-   if(rms>0.0001&&++positive>=3)return {ok:true,db:Math.round(20*Math.log10(peak))};
   }
-  await new Promise(resolve=>setTimeout(resolve,150));
+  await new Promise(resolve=>setTimeout(resolve,50));
  }
  return {ok:false,db:peak>0?Math.round(20*Math.log10(peak)):null};
 }
@@ -142,7 +150,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=(tab==='test'
  let lastError=null;
  for(let i=index;i<tries.length;i++){
   if(id!==seq)return;
-  const {url,cors,engine='auto'}=tries[i];const started=performance.now();logAttempt(s,url,cors,i+1,started,'START',engine==='hlsjs'?'HLS.js / MSE':'');
+  const {url,cors,engine='auto',decodeRetried=false}=tries[i];const started=performance.now();logAttempt(s,url,cors,i+1,started,'START',engine==='hlsjs'?'HLS.js / MSE':'');
   setStatus('Łączenie… '+(i+1)+'/'+tries.length,'loading');setDsp(cors?'Sprawdzanie dostępu do DSP…':'Próba bez DSP…');
   try{
    const a=audio=createAudio(cors);let resume;
@@ -168,7 +176,8 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=(tab==='test'
    a.onerror=next;a.onended=next;
    return;
   }catch(e){
-   if(id!==seq)return;lastError=e;logAttempt(s,url,cors,i+1,started,'FAILED',e.name+': '+e.message+(audio?.error?' | media '+audio.error.code+' '+audio.error.message:''));dispose();
+   if(id!==seq)return;lastError=e;const mediaErrorCode=audio?.error?.code;logAttempt(s,url,cors,i+1,started,'FAILED',e.name+': '+e.message+(audio?.error?' | media '+audio.error.code+' '+audio.error.message:''));dispose();
+   if(cors&&mediaErrorCode===3&&!decodeRetried&&e.name!=='NotAllowedError'){tries.splice(i+1,0,{url,cors,engine,decodeRetried:true});logAttempt(s,url,true,i+1,started,'RETRY_DECODE','Jednorazowa ponowna próba DSP po błędzie dekodowania');}
    if(e.name==='NotAllowedError'){retryDirect=!cors;retryPlan={plan:tries,index:i,testDSP};setStatus('Naciśnij ▶, aby odtworzyć','stop');setDsp('Oczekiwanie na potwierdzenie odtwarzania.');return}
   }
  }
@@ -178,7 +187,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=(tab==='test'
 function stop(){seq++;retryPlan=null;retryDirect=false;dispose();setStatus('Zatrzymano','stop');setDsp('DSP dostępne dla strumieni z CORS.')}
 function pause(){if(audio){seq++;audio.pause();setStatus('Pauza','pause')}}
 function play(){if(mode==='pause'||mode==='stop'||!audio){const p=retryPlan;start(current||visibleStations()[0],retryDirect,p?.plan||null,p?.index||0,p?.testDSP??(tab==='test'))}}
-function step(n){let visible=visibleStations();if(!visible.length&&tab==='all')visible=stations;if(!visible.length)return;let i=visible.findIndex(x=>x.url===current?.url);if(shuffle&&visible.length>1){let next;do{next=Math.floor(Math.random()*visible.length)}while(next===i);i=next}else i=i<0?(n<0?visible.length-1:0):(i+n+visible.length)%visible.length;start(visible[i])}
+function step(n){let visible=visibleStations();if(!visible.length&&tab==='all')visible=stations;if(!visible.length)return;let i=visible.findIndex(x=>x.url===current?.url);if(shuffle&&visible.length>1){let next;do{next=Math.floor(Math.random()*visible.length)}while(next===i);i=next}else if(i<0&&tab==='test'&&current){const pos=stations.findIndex(x=>x.url===current.url);if(n<0){i=-1;for(let j=visible.length-1;j>=0;j--){if(stations.indexOf(visible[j])<pos){i=j;break}}if(i<0)i=visible.length-1}else{i=visible.findIndex(x=>stations.indexOf(x)>pos);if(i<0)i=0}}else i=i<0?(n<0?visible.length-1:0):(i+n+visible.length)%visible.length;start(visible[i])}
 let smooth=[0,0];function meter(canvas,value,label){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;let g=c.createRadialGradient(w/2,h*.45,4,w/2,h*.45,w*.6);g.addColorStop(0,'#ffe7b0');g.addColorStop(1,'#c0883e');c.fillStyle=g;c.fillRect(0,0,w,h);const px=w/2,py=h*.90;function pt(db,r){let a=(-157+134*(db+40)/40)*Math.PI/180;return [px+Math.cos(a)*w*.45*r,py+Math.sin(a)*h*.72*r]}function line(a,b,col,width){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=width;c.stroke()}c.font='15px Arial';c.textAlign='center';for(let db=-40;db<=0;db+=2){let major=db%10===0;line(pt(db,major?.65:.74),pt(db,.84),db>=-5?'#a0271b':'#403022',major?2:1);if(major){const p=pt(db,1.01);c.fillStyle='#422b17';c.fillText(String(db),p[0],p[1]+4)}}c.font='bold 20px Arial';c.fillStyle='#432b17';c.fillText(label+' VU',px,h*.60);c.font='12px Arial';c.fillText('dBFS',px,h*.73);let tip=pt(-40+value*40,.88);line([px,py],tip,'#392b20',2.2);line(pt(-40+value*40,.70),tip,'#bc3928',2);c.beginPath();c.arc(px,py,8,0,Math.PI*2);c.fillStyle='#514134';c.fill()}
 function tick(){for(let i=0;i<2;i++){let target=0;if(graph&&mode==='play'&&ctx.state==='running'){let b=graph.buffers[i];graph.an[i].getFloatTimeDomainData(b);let rms=Math.sqrt(b.reduce((s,v)=>s+v*v,0)/b.length);target=clamp((20*Math.log10(Math.max(1e-8,rms))+40)/40,0,1)}smooth[i]+=(target-smooth[i])*(target>smooth[i]?.34:.12);meter($(i===0?'leftMeter':'rightMeter'),smooth[i],i===0?'L':'R')}requestAnimationFrame(tick)}
 function makeFaders(){LABELS.forEach((label,i)=>{let el=document.createElement('label');el.className='fader';let val=document.createElement('output'),input=document.createElement('input'),name=document.createElement('span');input.type='range';input.min=-12;input.max=12;input.step=.5;input.setAttribute('aria-label',label);name.textContent=label;input.oninput=()=>{if(i===0)eq.preamp=Number(input.value);else eq.bands[i-1]=Number(input.value);eq.preset='Własne';applyEq()};el.append(val,input,name);$('faders').append(el)});applyEq()}
