@@ -134,5 +134,8 @@
   ],
   "https://stream.weekendfm.pl/weekendfm_najlepsza": [
     "https://stream.rcs.revma.com/vw8w2zwpsy3vv"
+  ],
+  "https://stream.radio7.pl:443/radio7.mp3": [
+    "https://stream.radio7.pl/radio7.mp3"
   ]
 }
