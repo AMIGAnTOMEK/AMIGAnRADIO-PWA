@@ -42,3 +42,5 @@ body{height:100vh;height:100dvh;overflow:hidden}
 }
 
 #logText{display:block;width:100%;resize:vertical;font:11px monospace;background:#101010;color:#ffbd58;margin:8px 0;max-height:48dvh}#logDialog{max-width:min(94vw,640px)}.tabs button{min-width:0;padding:3px 1px;font-size:clamp(9px,2.7vw,12px)}
+
+.station .tune span{flex:1;min-width:0}.station .tune .startupTime{flex-shrink:0;white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums;color:#ffbd58;margin-left:auto}.station.selected .startupTime{color:#fff1cf}
