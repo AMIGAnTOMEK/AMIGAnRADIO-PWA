@@ -13,12 +13,16 @@ const PREFERRED_DSP={"https://an03.cdn.eurozet.pl/ANTCOV.mp3":"https://a.tunzill
 const SEED_STARTUP_MS={"https://n05-eu3.rcs.revma.com/uwey4ye0gfcwv?rj-ttl=5&rj-tok=AAABohKHLLUAtso1eAP2GGaJ7w&n=81edfcdf728f0d808210":1333,"https://zt.cdn.eurozet.pl/ZETHIT.mp3":1470,"http://stream3.polskieradio.pl:8900/;":906,"http://mp3.polskieradio.pl:8902/;":988,"http://mp3.polskieradio.pl:8904/;":1021,"http://mp3.polskieradio.pl:8906/;":1099,"https://rs6-krk2.rmfstream.pl/rmf_fm":2028,"https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01":4358,"https://waw.ic.smcdn.pl/4070-1.mp3":858,"https://radiostream.pl/tuba8914-1.mp3":5158,"https://waw.ic.smcdn.pl/2070-1.mp3":745,"https://stream3.nadaje.com:9117/radiokrakow":7186,"https://waw.ic.smcdn.pl/3990-1.mp3":736,"https://rs203-krk.rmfstream.pl/rmf_classic":1812,"https://an02.cdn.eurozet.pl/ant-web.mp3":5166,"https://waw.ic.smcdn.pl/1070-1.mp3":764,"https://ml.cdn.eurozet.pl/mel-net.mp3":1569,"http://audio.radiownet.pl:8000/stream":1241,"http://stream3.polskieradio.pl:8918/;":984,"https://rs103-krk.rmfstream.pl/rmf_maxxx":1987,"https://radiostream.pl/tuba10-1.mp3":5080,"https://radiostream.pl/tuba139-1.mp3":5087,"https://n-11-26.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0":723,"https://stream.rcs.revma.com/ypqt40u0x1zuv":1215,"https://radiostream.pl/tuba9000-1.mp3":4986,"https://rs101-krk.rmfstream.pl/50S":1916,"http://195.150.20.5:8000/rmf_70s":1777,"https://rs9-krk2-cyfronet.rmfstream.pl/80S":1908,"https://rs202-krk-cyfronet.rmfstream.pl/rmf_80s_disco":1882,"http://31.192.216.5:8000/rmf_90s":1835,"https://rs6-krk2.rmfstream.pl/rmf_90s_dance":1660,"https://rs6-krk2.rmfstream.pl/rmf_2000":1745,"https://rs6-krk2.rmfstream.pl/rmf_2010":1794,"https://rs101-krk-cyfronet.rmfstream.pl/rmf_nostalgia":1774,"https://rs102-krk-cyfronet.rmfstream.pl/rmf_chillout":1913,"https://rs6-krk2.rmfstream.pl/rmf_dance":2283,"https://rs6-krk2.rmfstream.pl/rmf_4":2135,"http://195.150.20.242:8000/rmf_fitness":1504,"https://rs6-krk2.rmfstream.pl/rmf_fitness_rock":1785,"https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk":1932,"https://rs6-krk2.rmfstream.pl/rmf_gamemusic":2415,"https://rs201-krk-cyfronet.rmfstream.pl/rmf_gold":1912,"http://rmfstream2.interia.pl:8000/rmf_hard_heavy":1819,"http://rmfstream1.interia.pl:8000/rmf_hip_hop":1758,"http://rmfstream2.interia.pl:8000/rmf_hot_new":2243,"http://195.150.20.5:8000/rmf_koledy":1858,"https://rs101-krk-cyfronet.rmfstream.pl/rmf_latino":1962,"https://rs6-krk2.rmfstream.pl/rmf_love":1914,"https://rs6-krk2.rmfstream.pl/rmf_muzyka_klasyczna":1729,"https://rs9-krk2-cyfronet.rmfstream.pl/NIEZAPOMNIANEMELODIE":2384,"https://rs201-krk-cyfronet.rmfstream.pl/rmf_party":2296,"https://rs103-krk-cyfronet.rmfstream.pl/rmf_piosenka_filmowa":1882,"https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka":2420,"https://rs203-krk-cyfronet.rmfstream.pl/rmf_polska_prywatka":2282,"https://rs6-krk2.rmfstream.pl/rmf_polski_rock":1684,"http://rmfstream1.interia.pl:8000/rmf_polskie_przeboje":1932,"https://rs6-krk2.rmfstream.pl/rmf_prl":1880,"https://rs203-krk.rmfstream.pl/rmf_relaks":2437,"https://rs203-krk.rmfstream.pl/rmf_smooth_jazz":1839,"https://rs101-krk-cyfronet.rmfstream.pl/rmf_szanty":1899,"https://rs6-krk2.rmfstream.pl/rmf_w_pracy":2112,"https://ic2.smcdn.pl/6140-1.mp3":829,"https://waw.ic.smcdn.pl/6030-1.mp3":1039,"https://waw.ic.smcdn.pl/6190-1.mp3":826,"https://waw.ic.smcdn.pl/6040-1.mp3":768,"https://waw.ic.smcdn.pl/5380-1.mp3":758,"https://waw.ic.smcdn.pl/6070-1.mp3":763,"https://waw.ic.smcdn.pl/6010-1.mp3":606,"https://waw.ic.smcdn.pl/6090-1.mp3":766,"https://waw.ic.smcdn.pl/2980-1.mp3":830,"https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5":5704,"https://an03.cdn.eurozet.pl/ANTCOV.mp3":1340,"https://an03.cdn.eurozet.pl/ANTGRE.mp3":1423,"https://an03.cdn.eurozet.pl/ANTPOL.mp3":1403,"https://an03.cdn.eurozet.pl/ANTMAK.mp3":1268,"https://an03.cdn.eurozet.pl/ANTUNP.mp3":1364,"https://an01.cdn.eurozet.pl/ANTBAL.mp3":1295,"https://an05.cdn.eurozet.pl/ANTHAR.mp3":1421,"https://stream2.nadaje.com:11141/rdc":7695,"https://stream.rcs.revma.com/umvz3dg5072vv":1934,"http://stream1.radiopik.pl:9004/;":6516,"http://sn500.wiara.pl:8000/;":1116,"https://sluchaj.radiorodzina.pl/RadioRodzinaWroclawLIVE.mp3":3592,"http://stream.v4.radiovictoria.pl:8176/;":2176,"https://ssl-1.radiohost.pl:9162/;":1273,"https://sluchaj.link:5443/wasze":3793,"https://stream4.nadaje.com:8309/ostrowiec":1581,"https://stream.rcs.revma.com/q18ty3qhwzzuv":1443,"https://stream.rcs.revma.com/cvswvmyewzzuv":1679,"https://stream.rcs.revma.com/0004tehdxzzuv":1619,"https://stream.weekendfm.pl/weekendfm_najlepsza":1256,"http://online.jard.pl:8744/jard1":7046,"http://shot4.inten.pl:8888/rcfm.mp3":6360,"http://62.133.128.22:8000/;":977,"http://65.ip-51-77-59.eu:8100/stream.mp3":6519,"https://stream4.nadaje.com:15275/live":5122,"https://stream.radio7.pl:443/radio7.mp3":1747,"https://sluchaj2.radiopark.biz.pl:8443/tpsapp":4376,"https://s1.slotex.pl:7358/;":945,"https://stream.radioimperium.pl:8443/stream":1537,"http://stream.trendyradio.pl:8000/h":6469,"https://srv1.streamradiowy.eu/radio90":1050,"https://play.radiofest.pl:8443/fest":3849,"https://streaming.g-news.pl/radio/8050/leliwa":935,"https://online.nasze.fm:8443/stream":3255,"https://s1.slotex.pl:7446/;":1008,"https://stream2.prw.pl:8001/radioram":5819,"https://www.radioexpress.pl/stream1":1370,"https://stream.rcs.revma.com/zbq79057xd3vv":1020,"https://streaming.g-news.pl:8030/fr1":794,"https://stream4.nadaje.com:8625/mcradio":1391,"https://rs103-krk-cyfronet.rmfstream.pl/radio_gra":1882,"http://stream.super.fm:8000/superfm.mp3":3910,"https://sluchaj2.radiopark.biz.pl:8443/twojapolskastacja":4315,"https://sluchaj.link:5443/popradio":5184,"http://streaming.inten.pl:8022/bonton.mp3":5165,"https://srv0.streamradiowy.eu/radioalex?1797150692":1145,"http://streams.radio90.pl:8000/jura_128kbps_stereo.mp3":1315,"https://play.strefa.fm:8443/strefa.mp3":5188,"http://media.aniolbeskidow.pl:22000/aniolbeskidow":1361,"http://oxr85.internetdsl.tpnet.pl:8000/;":1530,"http://stream3.nadaje.com:8028/radiooko":1605,"https://stream1.dabcom.pl/rdn_mpl":4357,"https://streaming.radio5.com.pl:8888/bayerfm":6410,"https://stream.rcs.revma.com/yxv344rra2zuv":1350,"https://ssl-1.radiohost.pl:8018/stream":1244,"https://radio.afera.com.pl/afera128.mp3":7048};
 const STARTUP_LIMIT_MS=1500;
 // Unverified alternatives are restricted to explicit DSP tests.
-const DSP_TRIAL_URLS={"https://stream.weekendfm.pl/weekendfm_najlepsza":["https://stream.rcs.revma.com/01yp5zusp42vv"]};
+const DSP_TRIAL_URLS={"https://stream.weekendfm.pl/weekendfm_najlepsza":["https://stream.rcs.revma.com/01yp5zusp42vv"],"https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5":["https://a.tunzilla.com/http://an01.cdn.eurozet.pl/ANTCLA.mp3","https://an01.cdn.eurozet.pl/ANTCLA.mp3"],"http://stream.trendyradio.pl:8000/h":["https://stream.trendyradio.pl/h","https://stream.trendyradio.pl/l"],"http://shot4.inten.pl:8888/rcfm.mp3":["https://a.tunzilla.com/http://shot4.inten.pl:8888/rcfm.mp3"]};
+const FAST_MP3_KEYS=new Set(["https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01","https://radiostream.pl/tuba8914-1.mp3","https://stream3.nadaje.com:9117/radiokrakow","https://an02.cdn.eurozet.pl/ant-web.mp3","https://radiostream.pl/tuba10-1.mp3","https://radiostream.pl/tuba139-1.mp3","https://radiostream.pl/tuba9000-1.mp3","https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5","https://stream2.nadaje.com:11141/rdc","http://stream1.radiopik.pl:9004/;","https://sluchaj.radiorodzina.pl/RadioRodzinaWroclawLIVE.mp3","https://sluchaj.link:5443/wasze","http://online.jard.pl:8744/jard1","http://shot4.inten.pl:8888/rcfm.mp3","http://65.ip-51-77-59.eu:8100/stream.mp3","https://sluchaj2.radiopark.biz.pl:8443/tpsapp","http://stream.trendyradio.pl:8000/h","https://online.nasze.fm:8443/stream","https://stream2.prw.pl:8001/radioram","http://stream.super.fm:8000/superfm.mp3","https://sluchaj2.radiopark.biz.pl:8443/twojapolskastacja","https://sluchaj.link:5443/popradio","http://streaming.inten.pl:8022/bonton.mp3","https://play.strefa.fm:8443/strefa.mp3","https://stream1.dabcom.pl/rdn_mpl","https://streaming.radio5.com.pl:8888/bayerfm","https://radio.afera.com.pl/afera128.mp3"]);
+let mp3Cleanup=null;
+const TEST_SOURCE_FIRST={"https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5":["https://a.tunzilla.com/http://an01.cdn.eurozet.pl/ANTCLA.mp3","https://an01.cdn.eurozet.pl/ANTCLA.mp3"],"http://shot4.inten.pl:8888/rcfm.mp3":["https://a.tunzilla.com/http://shot4.inten.pl:8888/rcfm.mp3"],"http://stream.trendyradio.pl:8000/h":["https://stream.trendyradio.pl/h","https://stream.trendyradio.pl/l"]};
+let sourceTrialCursor=null;
 const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radio Fara','Twoje Radio','Nasze Radio','Radio dla Ciebie - RDC','Trendy Radio']);
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.25',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.26',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -64,7 +68,7 @@ function recordDSP(s,url,confirmed,started=false,failed=false){
 function visibleStations(){return stations.filter(s=>tab==='test'?needsTest(s):tab==='fav'?fav.has(s.url):true)}
 function updateList(){let q=$('search').value.toLocaleLowerCase('pl'),out=document.createDocumentFragment();$('all').textContent='WSZYSTKIE ('+stations.length+')';$('favorites').textContent='★ ULUBIONE ('+fav.size+')';$('all').setAttribute('aria-pressed',tab==='all');$('favorites').setAttribute('aria-pressed',tab==='fav');$('test').textContent='TESTY ('+stations.filter(needsTest).length+')';$('test').setAttribute('aria-pressed',tab==='test');for(const s of visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q))){let row=document.createElement('div');row.className='station'+(current?.url===s.url?' selected':'');row.setAttribute('role','listitem');let tune=document.createElement('button');tune.className='tune';let image=document.createElement('img');image.src=icon(s);image.alt='';image.loading='lazy';image.onerror=()=>{image.onerror=null;image.src='icon.png'};let label=document.createElement('span');label.textContent=s.name;label.title=s.name;tune.append(image,label);if(tab==='test'){const timing=document.createElement('small');timing.className='startupTime';timing.textContent=testLabel(s);tune.append(timing);}tune.onclick=()=>start(s,false,null,0,tab==='test');let star=document.createElement('button');star.className='star';star.textContent=fav.has(s.url)?'★':'☆';star.setAttribute('aria-label','Ulubione: '+s.name);star.setAttribute('aria-pressed',fav.has(s.url));star.onclick=()=>{fav.has(s.url)?fav.delete(s.url):fav.add(s.url);saveList();updateList()};row.append(tune,star);out.append(row)}$('stations').replaceChildren(out)}
 function setStatus(message,state){$('status').textContent=message;mode=state;$('live').textContent=state==='play'?'LIVE':state==='loading'?'BUFOROWANIE':state==='pause'?'PAUZA':'STOP';$('play').classList.toggle('active',state==='play');$('pause').classList.toggle('active',state==='pause');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=state==='play'?'playing':state==='pause'?'paused':'none'}catch{}}}
-function dispose(){if(audio)audio.onplaying=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;if(hls){const instance=hls;hls=null;try{instance.destroy()}catch{}}if(audio){audio.onplaying=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio.removeAttribute('src');audio.load();audio.remove();audio=null}if(graph){for(const node of graph.nodes){try{node.disconnect()}catch{}}graph=null}}
+function dispose(){if(mp3Cleanup){const cleanup=mp3Cleanup;mp3Cleanup=null;cleanup();}if(audio)audio.onplaying=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;if(hls){const instance=hls;hls=null;try{instance.destroy()}catch{}}if(audio){audio.onplaying=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio.removeAttribute('src');audio.load();audio.remove();audio=null}if(graph){for(const node of graph.nodes){try{node.disconnect()}catch{}}graph=null}}
 function createAudio(cors){let a=document.createElement('audio');a.preload='none';a.playsInline=true;a.setAttribute('playsinline','');if(cors)a.crossOrigin='anonymous';a.hidden=true;document.body.append(a);return a}
 function ensureContext(){if(!ctx){let C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio niedostępne');ctx=new C()}return ctx.resume()}
 function createGraph(a){const source=ctx.createMediaElementSource(a),pre=ctx.createGain(),filters=FREQ.map(f=>{let b=ctx.createBiquadFilter();b.type='peaking';b.frequency.value=Math.min(f,ctx.sampleRate*.48);b.Q.value=Math.SQRT2;return b}),lim=ctx.createDynamicsCompressor(),master=ctx.createGain(),split=ctx.createChannelSplitter(2),an=[ctx.createAnalyser(),ctx.createAnalyser()];let p=source;p.connect(pre);p=pre;for(const f of filters){p.connect(f);p=f}p.connect(lim);lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.15;lim.connect(master);master.connect(ctx.destination);lim.connect(split);for(let i=0;i<2;i++){split.connect(an[i],i);an[i].fftSize=1024}graph={nodes:[source,pre,...filters,lim,master,split,...an],pre,filters,master,an,buffers:an.map(x=>new Float32Array(x.fftSize))};applyEq();applyVolume()}
@@ -91,7 +95,47 @@ function streamCandidates(s,testDSP=false){
  const stable=[...new Set([...(verified?.confirmed&&sources.includes(verified.url)?[verified.url]:[]),PREFERRED_DSP[s.url],...(sources.includes(last)&&goodModes[s.url]?.cors===true?[last]:[]),...sources].filter(Boolean))];
  return testDSP?[...new Set([...stable,...trials])]:stable;
 }
+function supportsMp3Mse(){return typeof MediaSource!=='undefined'&&typeof MediaSource.isTypeSupported==='function'&&MediaSource.isTypeSupported('audio/mpeg')}
+function attachMp3Mse(a,url){
+ const ms=new MediaSource(),objectUrl=URL.createObjectURL(ms),controller=new AbortController();
+ let reader=null,closed=false,sb=null;
+ const cleanup=()=>{closed=true;controller.abort();if(reader)reader.cancel().catch(()=>{});URL.revokeObjectURL(objectUrl)};
+ mp3Cleanup=cleanup;
+ const append=bytes=>new Promise((resolve,reject)=>{
+  const finish=(error)=>{sb.removeEventListener('updateend',done);sb.removeEventListener('error',fail);controller.signal.removeEventListener('abort',abort);error?reject(error):resolve()};
+  const done=()=>finish(),fail=()=>finish(Error('MSE SourceBuffer error')),abort=()=>finish(Error('MSE cancelled'));
+  if(closed)return reject(Error('MSE cancelled'));
+  sb.addEventListener('updateend',done,{once:true});sb.addEventListener('error',fail,{once:true});controller.signal.addEventListener('abort',abort,{once:true});
+  try{sb.appendBuffer(bytes)}catch(e){finish(e)}
+ });
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ ms.addEventListener('sourceopen',async()=>{
+  if(closed)return;
+  try{
+   sb=ms.addSourceBuffer('audio/mpeg');
+   const res=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
+   if(!res.ok||!res.body)throw Error('MSE HTTP '+res.status);
+   const mime=(res.headers.get('content-type')||'').toLowerCase();
+   if(mime&&!/audio\/(mpeg|mp3|x-mpeg)|application\/octet-stream/.test(mime))throw Error('MSE nieobsługiwany MIME: '+mime);
+   reader=res.body.getReader();
+   while(!closed){
+    if(sb.buffered.length){
+     const end=sb.buffered.end(sb.buffered.length-1);
+     if(end-a.currentTime>8){await wait(150);continue}
+     if(a.currentTime>30&&sb.buffered.start(0)<a.currentTime-20){
+      sb.remove(0,a.currentTime-15);while(sb.updating&&!closed)await wait(40);
+     }
+    }
+    const {value,done}=await reader.read();if(closed)return;
+    if(done)throw Error('MSE koniec strumienia');
+    if(value?.length)await append(value);
+   }
+  }catch(e){if(!closed){a.dispatchEvent(new Event('error'));cleanup()}}
+ },{once:true});
+ a.src=objectUrl;
+}
 function attachStream(a,url,engine='auto'){
+ if(engine==='mp3mse'){attachMp3Mse(a,url);return}
  if(!/\.m3u8(?:$|[?#])/i.test(url)||(engine!=='hlsjs'&&a.canPlayType('application/vnd.apple.mpegurl'))){a.src=url;return}
  if(!window.Hls||!Hls.isSupported())throw Error('HLS niedostępny w tej przeglądarce');
  const instance=new Hls({enableWorker:true});hls=instance;
@@ -134,11 +178,23 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=(tab==='test'
  $('stationName').textContent=s.name;$('stationIcon').src=icon(s);$('stationIcon').onerror=()=>{$('stationIcon').onerror=null;$('stationIcon').src='icon.png'};
  updateList();media(s);
  const sources=streamCandidates(s);
- const testSources=streamCandidates(s,true);
+ let testSources=streamCandidates(s,true);
+ // Cycle a small set of explicit alternative URLs in TESTY only.
+ if(testDSP&&TEST_SOURCE_FIRST[s.url]?.length){
+  if(!sourceTrialCursor)sourceTrialCursor=read('sourceTrialCursor026',{});
+  const options=TEST_SOURCE_FIRST[s.url],i=(Number(sourceTrialCursor[s.url])||0)%options.length;
+  sourceTrialCursor={...sourceTrialCursor,[s.url]:i+1};write('sourceTrialCursor026',sourceTrialCursor);
+  const chosen=options[i];testSources=[chosen,...testSources.filter(u=>u!==chosen)];
+ }
  const hlsAvailable=!!(window.Hls&&Hls.isSupported());
  const dspAttempts=url=>{
   const native={url,cors:true,engine:'auto'};
-  if(!/\.m3u8(?:$|[?#])/i.test(url)||!hlsAvailable)return [native];
+  if(!/\.m3u8(?:$|[?#])/i.test(url)||!hlsAvailable){
+   const remembered=goodModes[s.url];
+   const confirmedMse=remembered?.url===url&&remembered.cors&&remembered.engine==='mp3mse';
+   const experimental=testDSP&&FAST_MP3_KEYS.has(s.url);
+   return supportsMp3Mse()&&(confirmedMse||experimental)&&!/\.m3u8(?:$|[?#])/i.test(url)?[{url,cors:true,engine:'mp3mse'},native]:[native];
+  }
   const mse={url,cors:true,engine:'hlsjs'};
   return document.createElement('audio').canPlayType('application/vnd.apple.mpegurl')?[mse,native]:[mse];
  };
@@ -150,12 +206,13 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=(tab==='test'
  let lastError=null;
  for(let i=index;i<tries.length;i++){
   if(id!==seq)return;
-  const {url,cors,engine='auto',decodeRetried=false}=tries[i];const started=performance.now();logAttempt(s,url,cors,i+1,started,'START',engine==='hlsjs'?'HLS.js / MSE':'');
+  const {url,cors,engine='auto',decodeRetried=false}=tries[i];const started=performance.now();logAttempt(s,url,cors,i+1,started,'START',engine==='mp3mse'?'MP3 / MSE':engine==='hlsjs'?'HLS.js / MSE':'');
   setStatus('Łączenie… '+(i+1)+'/'+tries.length,'loading');setDsp(cors?'Sprawdzanie dostępu do DSP…':'Próba bez DSP…');
   try{
    const a=audio=createAudio(cors);let resume;
    if(cors){resume=ensureContext();resume.catch(()=>{});createGraph(a)}else applyVolume();
-   attachStream(a,url,engine);const playback=playWithTimeout(a,12000);
+   const phases={};for(const event of ['loadedmetadata','loadeddata','canplay','playing'])a.addEventListener(event,()=>{phases[event]=Math.round(performance.now()-started)},{once:true});
+   attachStream(a,url,engine);const playback=playWithTimeout(a,engine==='mp3mse'?5000:12000);
    if(resume)await Promise.all([playback,resume]);else await playback;
    if(id!==seq)return;
    const mediaMs=Math.round(performance.now()-started);let pcmMs=null;
@@ -168,7 +225,8 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=(tab==='test'
     pcmMs=Math.round(performance.now()-started)-mediaMs;
     recordDSP(s,url,true);
    }else{recordDSP(s,url,false);}
-   goodStreams={...goodStreams,[s.url]:url};write('goodStreams',goodStreams);goodModes={...goodModes,[s.url]:{url,cors,engine}};write('goodModes',goodModes);const totalMs=Math.round(performance.now()-sessionStarted);if(cors)recordStartup(s,url,totalMs,mediaMs,pcmMs);logAttempt(s,url,cors,i+1,started,'PLAYING',(engine==='hlsjs'?'HLS.js / MSE; ':'')+'mediaReadyMs='+mediaMs+'; pcmCheckMs='+(pcmMs??'n/a')+'; totalStartupMs='+totalMs);updateList();
+   const totalMs=Math.round(performance.now()-sessionStarted);
+   goodStreams={...goodStreams,[s.url]:url};write('goodStreams',goodStreams);goodModes={...goodModes,[s.url]:{url,cors,engine}};write('goodModes',goodModes);if(cors)recordStartup(s,url,totalMs,mediaMs,pcmMs);logAttempt(s,url,cors,i+1,started,'PLAYING',(engine==='mp3mse'?'MP3 / MSE; ':engine==='hlsjs'?'HLS.js / MSE; ':'')+'mediaReadyMs='+mediaMs+'; pcmCheckMs='+(pcmMs??'n/a')+'; totalStartupMs='+totalMs+'; phases='+JSON.stringify(phases));updateList();
    setDsp(cors?'DSP / rzeczywiste poziomy PCM L/R':'Tryb bez DSP (CORS lub Web Audio).');
    const playing=()=>{if(id===seq)setStatus(cors?'Odtwarzanie · DSP':'Odtwarzanie · bez DSP','play')};playing();
    a.onwaiting=()=>{if(id===seq&&mode!=='pause')setStatus('Buforowanie…','loading')};a.onplaying=playing;
