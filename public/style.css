@@ -46,3 +46,5 @@ body{height:100vh;height:100dvh;overflow:hidden}
 .station .tune span{flex:1;min-width:0}
 
 #settings .aboutSection{border-top:1px solid #7d858b;margin-top:16px;padding-top:12px;text-align:center;overflow-wrap:anywhere}#settings .aboutSection h3{margin:0 0 10px;color:var(--amber);font-size:13px;letter-spacing:1px}#settings .aboutName{font-weight:bold;font-size:18px}#settings .aboutVersion,#settings .aboutAuthorLabel,#settings .aboutSupport{font-size:12px;color:#c5c6cf}#settings .aboutSection p{margin:8px 0}#settings .aboutAuthor{font-size:15px;font-weight:bold}#settings .aboutSection a{font-size:12px}#settings .aboutIcon{width:160px;max-width:70%;height:auto;margin:12px auto}#settings .settingsDone{width:100%;margin-top:12px}
+
+.now>div{flex:1;min-width:0}#songTitle{color:#ffe0a2;font-size:12px}#songTitle:empty{display:none}#songTitle:not(:empty){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-height:500px) and (orientation:landscape){#songTitle{font-size:10px}}

@@ -32,5 +32,5 @@ assert len(rows)==len(expected), 'Station count mismatch'
 for filename in ('sw.js','app.js','index.html'):
     file=dist/filename
     file.write_text(file.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
-(dist/'version.json').write_text(json.dumps({'version':'0.1.39','commit':os.environ.get('GITHUB_SHA','local')}))
+(dist/'version.json').write_text(json.dumps({'version':'0.1.40','commit':os.environ.get('GITHUB_SHA','local')}))
 print(f'Validated {len(rows)} stations and {len(actual)} exact picons')
