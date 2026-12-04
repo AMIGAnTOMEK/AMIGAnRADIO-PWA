@@ -95,5 +95,35 @@
   ],
   "http://62.133.128.22:8000/;": [
     "https://a.tunzilla.com/http://62.133.128.22:8000/relay"
+  ],
+  "https://an03.cdn.eurozet.pl/ANTCOV.mp3": [
+    "https://a.tunzilla.com/http://an03.cdn.eurozet.pl/ANTCOV.mp3"
+  ],
+  "https://an03.cdn.eurozet.pl/ANTGRE.mp3": [
+    "https://a.tunzilla.com/http://an03.cdn.eurozet.pl/ANTGRE.mp3"
+  ],
+  "https://an03.cdn.eurozet.pl/ANTPOL.mp3": [
+    "https://a.tunzilla.com/http://an03.cdn.eurozet.pl/ANTPOL.mp3"
+  ],
+  "https://an03.cdn.eurozet.pl/ANTMAK.mp3": [
+    "https://a.tunzilla.com/http://an03.cdn.eurozet.pl/ANTMAK.mp3"
+  ],
+  "https://an03.cdn.eurozet.pl/ANTUNP.mp3": [
+    "https://a.tunzilla.com/http://an03.cdn.eurozet.pl/ANTUNP.mp3"
+  ],
+  "https://an01.cdn.eurozet.pl/ANTBAL.mp3": [
+    "https://a.tunzilla.com/http://an01.cdn.eurozet.pl/ANTBAL.mp3"
+  ],
+  "https://an05.cdn.eurozet.pl/ANTHAR.mp3": [
+    "https://a.tunzilla.com/http://an05.cdn.eurozet.pl/ANTHAR.mp3"
+  ],
+  "https://radio.afera.com.pl/afera128.mp3": [
+    "https://a.tunzilla.com/http://radio.afera.com.pl/afera128.mp3"
+  ],
+  "https://an02.cdn.eurozet.pl/ant-web.mp3": [
+    "https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5"
+  ],
+  "https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01": [
+    "https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5"
   ]
 }
