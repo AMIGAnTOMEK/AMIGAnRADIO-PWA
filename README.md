@@ -82,3 +82,5 @@ Instalacja: Chrome na Androidzie → Dodaj do ekranu głównego / Zainstaluj; Sa
 0.1.37: usunięto przełącznik i mechanizm dodatkowej kampanii testów 1,5 s. Zachowano historię pomiarów, próg 2000 ms, DSP i wybrane adresy. Sekcja O PROGRAMIE w opcjach wzorowana na Android/Windows: pełne dane autora Tomasz „AMIGAnTOMEK” Ciesielski, wersja, odnośnik do repozytorium PWA, istniejące logo, informacja o stworzeniu programu za pomocą ChatGPT oraz link wsparcia CupLink. Bez zmian w pozostałych wersjach programu.
 
 0.1.38: usunięto zakładkę TESTY i powiązane elementy interfejsu. Pozostały LISTA i ★ ULUBIONE. Usunięto wybór testowy z nawigacji, zachowano normalne odtwarzanie DSP, sprawdzone adresy, silniki, automatyczny fallback, pomiar PCM i logi. Nie zmieniono playlisty, kluczy ulubionych ani informacji o autorze.
+
+0.1.39: usunięto z opcji opis DSP i testów; link w sekcji O PROGRAMIE prowadzi do wspólnej oficjalnej strony pobierania AMIGAnRADIO, na której dodano odnośnik do PWA. Bez zmian mechanizmu odtwarzania, listy i ulubionych.
