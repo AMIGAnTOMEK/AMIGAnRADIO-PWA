@@ -1,0 +1,20 @@
+name: Full RDS audit (all stations)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit_rds_all.py'
+      - '.github/workflows/rds-full-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate audit scripts
+        run: python3 -m py_compile scripts/audit_rds_all.py scripts/diagnose_rds.py
+      - name: Audit ICY and Icecast JSON for all bundled stations
+        run: python3 scripts/audit_rds_all.py
