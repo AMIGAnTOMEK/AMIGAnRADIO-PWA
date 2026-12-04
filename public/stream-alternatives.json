@@ -56,8 +56,8 @@
     "https://stream.v4.radiovictoria.pl:8076/;?"
   ],
   "http://stream.trendyradio.pl:8000/h": [
-    "https://stream.trendyradio.pl/mi",
     "https://stream.trendyradio.pl/h",
+    "https://stream.trendyradio.pl/mi",
     "https://stream.trendyradio.pl/l"
   ],
   "http://stream.super.fm:8000/superfm.mp3": [
@@ -88,6 +88,7 @@
     "https://a.tunzilla.com/http://stream1.radiopik.pl:9004/;"
   ],
   "http://shot4.inten.pl:8888/rcfm.mp3": [
+    "https://a.tunzilla.com/http://shot4.inten.pl:8888/rcfm.mp3",
     "https://a.tunzilla.com/http://shot2.inten.pl:8888/rcfm.mp3"
   ],
   "http://65.ip-51-77-59.eu:8100/stream.mp3": [
@@ -137,5 +138,8 @@
   ],
   "https://stream.radio7.pl:443/radio7.mp3": [
     "https://stream.radio7.pl/radio7.mp3"
+  ],
+  "https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5": [
+    "https://a.tunzilla.com/http://an01.cdn.eurozet.pl/ANTCLA.mp3"
   ]
 }
