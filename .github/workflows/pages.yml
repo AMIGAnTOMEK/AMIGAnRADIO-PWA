@@ -60,3 +60,11 @@ jobs:
       - uses: actions/checkout@v6
       - name: Measure slow stream HTTP timing and redirects
         run: python3 scripts/diagnose_startup.py
+
+  rds-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Inspect ICY metadata and browser preflight
+        run: python3 scripts/diagnose_rds.py
