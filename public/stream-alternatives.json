@@ -1,5 +1,6 @@
 {
   "http://195.150.20.5:8000/rmf_70s": [
+    "https://rs101-krk.rmfstream.pl/rmf_70s",
     "https://rs6-krk2.rmfstream.pl/rmf_70s",
     "https://rs203-krk.rmfstream.pl/rmf_70s"
   ],
@@ -12,10 +13,12 @@
     "https://rs203-krk.rmfstream.pl/rmf_fitness"
   ],
   "http://rmfstream2.interia.pl:8000/rmf_hard_heavy": [
+    "https://rs103-krk.rmfstream.pl/rmf_hard_heavy",
     "https://rs6-krk2.rmfstream.pl/rmf_hard_heavy",
     "https://rs203-krk.rmfstream.pl/rmf_hard_heavy"
   ],
   "http://rmfstream1.interia.pl:8000/rmf_hip_hop": [
+    "https://rs101-krk.rmfstream.pl/rmf_hip_hop",
     "https://rs6-krk2.rmfstream.pl/rmf_hip_hop",
     "https://rs203-krk.rmfstream.pl/rmf_hip_hop"
   ],
@@ -28,6 +31,7 @@
     "https://rs203-krk.rmfstream.pl/rmf_koledy"
   ],
   "http://rmfstream1.interia.pl:8000/rmf_polskie_przeboje": [
+    "https://rs101-krk.rmfstream.pl/rmf_polskie_przeboje",
     "https://rs6-krk2.rmfstream.pl/rmf_polskie_przeboje",
     "https://rs203-krk.rmfstream.pl/rmf_polskie_przeboje"
   ],
