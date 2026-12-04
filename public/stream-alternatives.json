@@ -1,8 +1,8 @@
 {
   "http://195.150.20.5:8000/rmf_70s": [
+    "https://rs203-krk.rmfstream.pl/rmf_70s",
     "https://rs101-krk.rmfstream.pl/rmf_70s",
-    "https://rs6-krk2.rmfstream.pl/rmf_70s",
-    "https://rs203-krk.rmfstream.pl/rmf_70s"
+    "https://rs6-krk2.rmfstream.pl/rmf_70s"
   ],
   "http://31.192.216.5:8000/rmf_90s": [
     "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_90s",
@@ -19,6 +19,7 @@
     "https://rs203-krk.rmfstream.pl/rmf_hard_heavy"
   ],
   "http://rmfstream1.interia.pl:8000/rmf_hip_hop": [
+    "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_hip_hop",
     "https://rs203-krk.rmfstream.pl/rmf_hip_hop",
     "https://rs101-krk.rmfstream.pl/rmf_hip_hop",
     "https://rs6-krk2.rmfstream.pl/rmf_hip_hop"
@@ -183,6 +184,7 @@
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk"
   ],
   "https://rs201-krk-cyfronet.rmfstream.pl/rmf_party": [
+    "https://rs101-krk.rmfstream.pl/rmf_party",
     "https://rs203-krk.rmfstream.pl/rmf_party",
     "https://rs103-krk.rmfstream.pl/rmf_party",
     "https://rs201-krk-cyfronet.rmfstream.pl/rmf_party"
@@ -198,6 +200,7 @@
     "https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka"
   ],
   "https://rs6-krk2.rmfstream.pl/rmf_prl": [
+    "https://rs101-krk.rmfstream.pl/rmf_prl",
     "https://rs103-krk.rmfstream.pl/rmf_prl",
     "https://rs6-krk2.rmfstream.pl/rmf_prl"
   ],
@@ -210,6 +213,7 @@
     "https://rs103-krk-cyfronet.rmfstream.pl/radio_gra"
   ],
   "https://rs101-krk-cyfronet.rmfstream.pl/rmf_nostalgia": [
+    "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_nostalgia",
     "https://rs203-krk.rmfstream.pl/rmf_nostalgia",
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_nostalgia"
   ],
@@ -222,6 +226,7 @@
     "https://rs9-krk2-cyfronet.rmfstream.pl/NIEZAPOMNIANEMELODIE"
   ],
   "https://rs203-krk.rmfstream.pl/rmf_relaks": [
+    "https://rs6-krk2.rmfstream.pl/rmf_relaks",
     "https://rs101-krk.rmfstream.pl/rmf_relaks",
     "https://rs203-krk.rmfstream.pl/rmf_relaks"
   ],
@@ -230,7 +235,12 @@
     "https://rs101-krk-cyfronet.rmfstream.pl/rmf_szanty"
   ],
   "https://rs6-krk2.rmfstream.pl/rmf_w_pracy": [
+    "https://rs101-krk.rmfstream.pl/rmf_w_pracy",
     "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_w_pracy",
     "https://rs6-krk2.rmfstream.pl/rmf_w_pracy"
+  ],
+  "https://rs6-krk2.rmfstream.pl/rmf_gamemusic": [
+    "https://rs101-krk.rmfstream.pl/rmf_gamemusic",
+    "https://rs6-krk2.rmfstream.pl/rmf_gamemusic"
   ]
 }
