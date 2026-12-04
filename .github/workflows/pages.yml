@@ -52,3 +52,11 @@ jobs:
       - uses: actions/checkout@v6
       - name: Inspect Weekend FM audio and CORS headers
         run: python3 scripts/diagnose_weekend.py
+
+  startup-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Measure slow stream HTTP timing and redirects
+        run: python3 scripts/diagnose_startup.py
