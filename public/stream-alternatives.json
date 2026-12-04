@@ -141,5 +141,61 @@
   ],
   "https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5": [
     "https://a.tunzilla.com/http://an01.cdn.eurozet.pl/ANTCLA.mp3"
+  ],
+  "https://rs6-krk2.rmfstream.pl/rmf_fm": [
+    "https://rs101-krk.rmfstream.pl/rmf_fm",
+    "https://rs6-krk2.rmfstream.pl/rmf_fm"
+  ],
+  "https://rs203-krk.rmfstream.pl/rmf_classic": [
+    "https://rs103-krk.rmfstream.pl/rmf_classic",
+    "https://rs203-krk.rmfstream.pl/rmf_classic"
+  ],
+  "https://rs202-krk-cyfronet.rmfstream.pl/rmf_80s_disco": [
+    "https://rs6-krk2.rmfstream.pl/rmf_80s_disco",
+    "https://rs202-krk-cyfronet.rmfstream.pl/rmf_80s_disco"
+  ],
+  "https://rs102-krk-cyfronet.rmfstream.pl/rmf_chillout": [
+    "https://rs103-krk.rmfstream.pl/rmf_chillout",
+    "https://rs102-krk-cyfronet.rmfstream.pl/rmf_chillout"
+  ],
+  "https://rs6-krk2.rmfstream.pl/rmf_dance": [
+    "https://rs103-krk.rmfstream.pl/rmf_dance",
+    "https://rs6-krk2.rmfstream.pl/rmf_dance"
+  ],
+  "https://rs6-krk2.rmfstream.pl/rmf_4": [
+    "https://rs103-krk.rmfstream.pl/rmf_4",
+    "https://rs6-krk2.rmfstream.pl/rmf_4"
+  ],
+  "https://rs6-krk2.rmfstream.pl/rmf_fitness_rock": [
+    "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_fitness_rock",
+    "https://rs6-krk2.rmfstream.pl/rmf_fitness_rock"
+  ],
+  "https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk": [
+    "https://rs103-krk.rmfstream.pl/rmf_funk",
+    "https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk"
+  ],
+  "https://rs201-krk-cyfronet.rmfstream.pl/rmf_party": [
+    "https://rs103-krk.rmfstream.pl/rmf_party",
+    "https://rs201-krk-cyfronet.rmfstream.pl/rmf_party"
+  ],
+  "https://rs103-krk-cyfronet.rmfstream.pl/rmf_piosenka_filmowa": [
+    "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_piosenka_filmowa",
+    "https://rs103-krk-cyfronet.rmfstream.pl/rmf_piosenka_filmowa"
+  ],
+  "https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka": [
+    "https://rs9-krk2-cyfronet.rmfstream.pl/rmf_piosenka_literacka",
+    "https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka"
+  ],
+  "https://rs6-krk2.rmfstream.pl/rmf_prl": [
+    "https://rs103-krk.rmfstream.pl/rmf_prl",
+    "https://rs6-krk2.rmfstream.pl/rmf_prl"
+  ],
+  "https://rs203-krk.rmfstream.pl/rmf_smooth_jazz": [
+    "https://rs103-krk.rmfstream.pl/rmf_smooth_jazz",
+    "https://rs203-krk.rmfstream.pl/rmf_smooth_jazz"
+  ],
+  "https://rs103-krk-cyfronet.rmfstream.pl/radio_gra": [
+    "https://rs9-krk2-cyfronet.rmfstream.pl/radio_gra",
+    "https://rs103-krk-cyfronet.rmfstream.pl/radio_gra"
   ]
 }
