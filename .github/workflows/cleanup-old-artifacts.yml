@@ -1,0 +1,25 @@
+name: One-time old artifact cleanup
+on:
+  push:
+    branches: ['maintenance/artifacts-20261205']
+    paths: ['.github/workflows/cleanup-old-artifacts.yml']
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/maintenance/artifacts-20261205'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Delete explicitly selected obsolete artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 15833295019 15830911562 15831240206 15829234933 15829612184 15828672683 15827518887 15827148905 15828516472 15827124266 15827520441 15827086134 15824684019 15825161568 15824094267 15822401368; do
+            gh api --method DELETE "repos/$REPO/actions/artifacts/$id" --silent
+            echo "Deleted artifact $id"
+          done
