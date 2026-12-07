@@ -11,8 +11,10 @@
   constructor(context,log,engine='legacy'){
    this.ctx=context;this.log=log;this.input=context.createGain();
    this.controller=new AbortController();this.nodes=new Set();this.stopped=false;
-   this.reader=null;this.next=0;this.decoder=null;this.ready=false;this.engine=engine;this.worklet=null;
+   this.reader=null;this.next=0;this.decoder=null;this.ready=false;this.engine=engine;this.worklet=null;this.paused=false;
   }
+  pause(){this.paused=true;this.input.gain.value=0;}
+  async waitWhilePaused(){while(this.paused&&!this.stopped)await sleep(250);this.check();}
   stop(){
    if(this.stopped)return;this.stopped=true;this.controller.abort();
    if(this.reader)this.reader.cancel().catch(()=>{});
@@ -79,8 +81,9 @@
     this.reader=response.body.getReader();
     connect();lastPCM=performance.now();
     while(!this.stopped){
+     if(this.paused)await this.waitWhilePaused();
      while(this.next-this.ctx.currentTime>2.7||this.ctx.state!=='running'){
-      this.check();
+      this.check();if(this.paused)await this.waitWhilePaused();
       if(this.ctx.state!=='running'){
        if(!contextSuspendedAt)contextSuspendedAt=performance.now();
        if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');
@@ -90,13 +93,14 @@
      let packet;
      try{packet=await deadline(this.reader.read(),12000,'Timeout danych MP3');}
      catch(e){this.controller.abort();throw e;}
-     this.check();
+     this.check();if(this.paused)await this.waitWhilePaused();
      if(packet.done)throw Error('Strumień zakończony');
      if(!packet.value?.length)continue;
      // Small feed blocks bound synchronous decoding and decoded PCM allocations.
      for(let offset=0;offset<packet.value.length;offset+=8192){
       this.check();
-      while(this.next-this.ctx.currentTime>2.7){this.check();if(this.ctx.state!=='running'){if(this.engine==='legacy')throw Error('AudioContext wstrzymany');if(!contextSuspendedAt)contextSuspendedAt=performance.now();if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');}else contextSuspendedAt=0;await sleep(60);}
+      if(this.paused)await this.waitWhilePaused();
+      while(this.next-this.ctx.currentTime>2.7){this.check();if(this.paused)await this.waitWhilePaused();if(this.ctx.state!=='running'){if(this.engine==='legacy')throw Error('AudioContext wstrzymany');if(!contextSuspendedAt)contextSuspendedAt=performance.now();if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');}else contextSuspendedAt=0;await sleep(60);}
       const chunk=packet.value.subarray(offset,offset+8192);bytes+=chunk.length;
       const decoded=decoder.decode(chunk);
       errors+=decoded.errors?.length||0;
