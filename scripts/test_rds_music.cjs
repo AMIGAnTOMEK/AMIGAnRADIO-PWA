@@ -65,3 +65,22 @@ test('ESKA2 exact verified station mappings',()=>{
  assert.equal(sandbox.officialMusicSource({name:'Radio ESKA 2',url:'https://waw.ic.smcdn.pl/1070-1.mp3'}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/1070/');
  assert.equal(sandbox.officialMusicSource({name:'ESKA 2 - Kultowe Polskie',url:'https://waw.ic.smcdn.pl/6040-1.mp3'}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6040/');
 });
+
+test('Eurozet thematic wrapper is parsed as data only, with Warsaw freshness',()=>{
+ const now=Date.parse('2026-12-07T17:14:00Z');
+ const track={artist:'REPUBLIKA',title:'Biala Flaga',startDate:'2026-12-07 18:13:10',endDate:'2026-12-07 18:17:50'};
+ const body='rdsData('+JSON.stringify({now:track,next1:{artist:'Future',title:'Song'}})+')';
+ assert.equal(sandbox.parseEurozetLive(body,now).title,'REPUBLIKA – Biala Flaga');
+ assert.equal(sandbox.parseEurozetLive(body,Date.parse('2026-12-07T17:20:00Z')).reason,'EUROZET_LIVE_NO_TRACK');
+ assert.equal(sandbox.parseEurozetLive(body,Date.parse('2026-12-07T17:00:00Z')).reason,'EUROZET_LIVE_NO_TRACK');
+ assert.equal(sandbox.parseEurozetLive(body+';evil()',now).reason,'EUROZET_LIVE_BAD_WRAPPER');
+ assert.equal(sandbox.parseEurozetLive('rdsData({bad})',now).reason,'EUROZET_LIVE_BAD_JSON');
+ assert.equal(sandbox.officialMusicSource({name:"Zet Same Hity",url:"https://zt.cdn.eurozet.pl/ZETHIT.mp3"}).url,'https://rds.eurozet.pl/reader/var/zethit_new.json');
+ assert.equal(sandbox.officialMusicSource({name:"Antyradio - Greatest",url:"https://an03.cdn.eurozet.pl/ANTGRE.mp3"}).url,'https://rds.eurozet.pl/reader/var/antgre_new.json');
+ assert.equal(sandbox.officialMusicSource({name:"Antyradio - Made in Poland",url:"https://an03.cdn.eurozet.pl/ANTPOL.mp3"}).url,'https://rds.eurozet.pl/reader/var/antpol_new.json');
+ assert.equal(sandbox.officialMusicSource({name:"Antyradio - Makak",url:"https://an03.cdn.eurozet.pl/ANTMAK.mp3"}).url,'https://rds.eurozet.pl/reader/var/antmak_new.json');
+ assert.equal(sandbox.officialMusicSource({name:"Antyradio - Unplugged",url:"https://an03.cdn.eurozet.pl/ANTUNP.mp3"}).url,'https://rds.eurozet.pl/reader/var/antunp_new.json');
+ assert.equal(sandbox.officialMusicSource({name:"Antyradio - Ballads",url:"https://an01.cdn.eurozet.pl/ANTBAL.mp3"}).url,'https://rds.eurozet.pl/reader/var/antbal_new.json');
+ assert.equal(sandbox.officialMusicSource({name:"Antyradio - Hard",url:"https://an05.cdn.eurozet.pl/ANTHAR.mp3"}).url,'https://rds.eurozet.pl/reader/var/anthar_new.json');
+ assert.equal(sandbox.officialMusicSource({name:'Antyradio - Classic Rock',url:'https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5'}),null);
+});
