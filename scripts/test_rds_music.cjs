@@ -28,3 +28,16 @@ test('exact stations only',()=>{
  assert.equal(officialMusicSource({name:'Yanosik 80',url:'https://n05-eu3.rcs.revma.com/uwey4ye0gfcwv?token=rotating'}).type,'revma-hls');
  assert.equal(officialMusicSource({name:'Yanosik 80',url:'https://stream.rcs.revma.com/other'}),null);
 });
+
+test('Eurozet history freshness, programme gaps and exact station mapping',()=>{
+ const now=Date.parse('2026-12-07T12:53:40Z');
+ const row={rds_artist:'JASIEK PIWOWARCZYK',rds_title:'OBŁOKI',rds_start:'2026-12-07 13:53:05',rds_duration:'168'};
+ const old={rds_artist:'SOUL ASYLUM',rds_title:'RUNAWAY TRAIN',rds_start:'2026-12-07 13:50:00',rds_duration:'184'};
+ assert.equal(sandbox.parseEurozetMusic([old,row],now).title,'JASIEK PIWOWARCZYK – OBŁOKI');
+ assert.equal(sandbox.parseEurozetMusic([row],Date.parse('2026-12-07T12:58:00Z')).reason,'EUROZET_NO_RECENT');
+ assert.equal(sandbox.parseEurozetMusic([row,{...row,rds_start:'2026-12-07 13:53:30',rds_artist:''}],now).reason,'EUROZET_NO_RECENT');
+ assert.equal(sandbox.parseEurozetMusic([{...row,rds_duration:'2026'}],Date.parse('2026-12-07T12:59:00Z')).reason,'EUROZET_NO_RECENT');
+ assert.equal(sandbox.officialMusicSource({name:'Meloradio FM',url:'https://ml.cdn.eurozet.pl/mel-net.mp3'}).emitter,'zetgold');
+ assert.equal(sandbox.officialMusicSource({name:'Antyradio - Classic Rock',url:'https://an02.cdn.eurozet.pl/ant-web.mp3'}),null);
+ assert.throws(()=>sandbox.eurozetHourUrl('other',1796644800));
+});

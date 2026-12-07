@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.53',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.54',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -144,8 +144,9 @@ function recordDSP(s,url,confirmed,started=false,failed=false){
 }
 // Release-specific test queue; no changes to saved station list or favourites.
 const TEST_STATION_KEYS=new Set([
- JSON.stringify(['Radio Złote Przeboje','https://radiostream.pl/tuba8914-1.mp3']),
- JSON.stringify(['Radio Pogoda','https://radiostream.pl/tuba139-1.mp3'])
+ JSON.stringify(["Radio ZET","https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01"]),
+ JSON.stringify(["Antyradio","https://an02.cdn.eurozet.pl/ant-web.mp3"]),
+ JSON.stringify(["Meloradio FM","https://ml.cdn.eurozet.pl/mel-net.mp3"])
 ]);
 function isTestStation(s){return TEST_STATION_KEYS.has(JSON.stringify([s.name,s.url]))}
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
@@ -207,7 +208,7 @@ function publishRds(r,title,source,timed=false){
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
  const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed)r.preferred=source;confirmRds(r.station);
  const music=!timed&&source===r.musicSource?.url?r.musicSource:null;
- const label=timed?'HLS ID3':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':r.statusSources?.has(source)?'Icecast JSON':'ICY';
+ const label=timed?'HLS ID3':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':r.statusSources?.has(source)?'Icecast JSON':'ICY';
  $('songTitle').textContent=title;$('songTitle').title=music?.type==='tuba'?'Ostatni utwór zgłoszony przez Tuba API; może pozostać podczas przerw: '+title:label+' · '+title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',label+'; title='+title);
  return true;
@@ -366,7 +367,11 @@ function publishProgram(r,title,source){
 const TUBA_MUSIC_URL='https://fm.tuba.pl/api3/onStation?limit=5&format=json&resize=200&id=';
 const YANOSIK_CMS_URL='https://radioyanosikcms.neptis.pl/api/radios?populate=*';
 const YANOSIK_80_HLS='https://n05-eu1.rcs.revma.com/uwey4ye0gfcwv/5_1wuwx9xwlka9m02/playlist.m3u8';
+const EUROZET_HISTORY='https://rds.eurozet.pl/reader/history.php';
 function officialMusicSource(s){
+ if(s.name==="Radio ZET"&&s.url==="https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01")return {type:'eurozet',url:EUROZET_HISTORY+'?emitter=radiozet',emitter:'radiozet'};
+ if(s.name==="Antyradio"&&s.url==="https://an02.cdn.eurozet.pl/ant-web.mp3")return {type:'eurozet',url:EUROZET_HISTORY+'?emitter=antyradio',emitter:'antyradio'};
+ if(s.name==="Meloradio FM"&&s.url==="https://ml.cdn.eurozet.pl/mel-net.mp3")return {type:'eurozet',url:EUROZET_HISTORY+'?emitter=zetgold',emitter:'zetgold'};
  if(s.name==='Radio Złote Przeboje'&&s.url==='https://radiostream.pl/tuba8914-1.mp3')return {type:'tuba',url:TUBA_MUSIC_URL+'9'};
  if(s.name==='Radio Pogoda'&&s.url==='https://radiostream.pl/tuba139-1.mp3')return {type:'tuba',url:TUBA_MUSIC_URL+'38'};
  if(s.name==='Yanosik 80'&&formatKey(s.url)==='revma:/uwey4ye0gfcwv')return {type:'revma-hls',url:YANOSIK_80_HLS,mount:'uwey4ye0gfcwv',slug:'radio-yanosik-80s'};
@@ -417,9 +422,73 @@ async function boundedMetadataText(url,controller,limit){
   return {text:text+decoder.decode(),url:response.url||url};
  }finally{reader.cancel().catch(()=>{});}
 }
+// Public broadcaster JSONP, verified in opaque sandbox run 47825571710.
+// No remote script executes in the application's origin.
+function eurozetHourUrl(emitter,hour){
+ if(!['radiozet','antyradio','zetgold'].includes(emitter)||!Number.isSafeInteger(hour))throw Error('EUROZET_BAD_SOURCE');
+ return EUROZET_HISTORY+'?true=jsonData&startDate='+hour+'&emitter='+emitter+'&trackCount=20';
+}
+function eurozetSandbox(emitter,hour,signal){
+ return new Promise(resolve=>{
+  if(signal.aborted){resolve({reason:'CANCELLED'});return;}
+  const frame=document.createElement('iframe');frame.hidden=true;
+  frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
+  let timer,finished=false;
+  function done(result){if(finished)return;finished=true;clearTimeout(timer);window.removeEventListener('message',onMessage);signal.removeEventListener('abort',onAbort);frame.remove();resolve(result);}
+  function onAbort(){done({reason:'CANCELLED'});}
+  function onMessage(e){
+   if(e.source!==frame.contentWindow||e.origin!=='null'||e.data?.type!=='amigan-eurozet')return;
+   const data=e.data.payload;
+   if(!data||typeof data!=='object'||data.status!=='success'||!Array.isArray(data.messages)||!Array.isArray(data.messages[0])){done({reason:'EUROZET_BAD_DATA'});return;}
+   done({rows:data.messages[0].slice(0,40)});
+  }
+  window.addEventListener('message',onMessage);signal.addEventListener('abort',onAbort,{once:true});
+  timer=setTimeout(()=>done({reason:'EUROZET_TIMEOUT'}),4500);
+  const url=eurozetHourUrl(emitter,hour).replaceAll('&','&amp;');
+  frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' https://rds.eurozet.pl/reader/history.php; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><script>window.jsonData=function(x){parent.postMessage({type:"amigan-eurozet",payload:x},"*")};</script><script src="'+url+'"></script>';
+  document.body.append(frame);
+ });
+}
+function eurozetLocalMillis(value){
+ if(typeof value!=='string')return NaN;
+ const m=value.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+ if(!m)return NaN;
+ const [y,mo,d,h,mi,s]=m.slice(1).map(Number);
+ const t=Date.UTC(y,mo-1,d,h,mi,s),dt=new Date(t);
+ return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d&&h<24&&mi<60&&s<60?t:NaN;
+}
+function eurozetWarsawClock(now){
+ const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now));
+ const get=k=>parts.find(p=>p.type===k)?.value||'';
+ return eurozetLocalMillis(get('year')+'-'+get('month')+'-'+get('day')+' '+get('hour')+':'+get('minute')+':'+get('second'));
+}
+function parseEurozetMusic(rows,now){
+ const clock=eurozetWarsawClock(now);
+ const ordered=(Array.isArray(rows)?rows:[]).filter(x=>x&&typeof x==='object').map(x=>({x,start:eurozetLocalMillis(x.rds_start)})).filter(x=>Number.isFinite(x.start)&&x.start<=clock).sort((a,b)=>b.start-a.start);
+ if(!ordered.length)return {title:'',reason:'EUROZET_NO_RECENT'};
+ const latest=ordered[0],age=(clock-latest.start)/1000,raw=latest.x;
+ // Several Eurozet channels send "2026" instead of a real duration.
+ // Never keep a history entry indefinitely; unknown durations use a short cap.
+ const duration=Number(raw.rds_duration);
+ const maxAge=Number.isFinite(duration)&&duration>=20&&duration<=600?Math.min(duration+45,600):300;
+ const artist=cleanRds(raw.rds_artist),track=cleanRds(raw.rds_title);
+ if(age>maxAge||!artist||!track)return {title:'',reason:'EUROZET_NO_RECENT'};
+ if(ordered.some(y=>y.start===latest.start&&(cleanRds(y.x.rds_artist)!==artist||cleanRds(y.x.rds_title)!==track)))return {title:'',reason:'EUROZET_AMBIGUOUS'};
+ return {title:artist+' – '+track,reason:'OK_EUROZET'};
+}
+async function fetchEurozetMusic(source,controller){
+ const now=Date.now(),hour=Math.floor(now/3600000)*3600;
+ const current=await eurozetSandbox(source.emitter,hour,controller.signal);
+ if(!current.rows)return {title:'',reason:current.reason};
+ if(current.rows.length||now-hour*1000>360000)return parseEurozetMusic(current.rows,now);
+ // At the start of an hour a song may have started before the boundary.
+ const previous=await eurozetSandbox(source.emitter,hour-3600,controller.signal);
+ return previous.rows?parseEurozetMusic(previous.rows,now):{title:'',reason:previous.reason};
+}
 async function fetchOfficialMusic(source,controller){
  const timer=setTimeout(()=>controller.abort(),9000);
  try{
+  if(source.type==='eurozet')return await fetchEurozetMusic(source,controller);
   if(source.type==='tuba'){
    const r=await boundedMetadataText(source.url,controller,131072);
    if(r.text===undefined)return {title:'',reason:r.reason};
@@ -480,7 +549,12 @@ function beginRds(s,a,url,id,cors,attempt,started){
   if(!program&&result.title&&publishRds(r,result.title,source)){
    if(music)r.lastMusicSuccess=Date.now();
    if(result.reason==='OK_AUDITED_INTERVAL')logAttempt(s,source,cors,attempt,started,'RDS_ICY_INTERVAL_CONFIRMED','8192; poprawna ramka ICY');
-   schedule(music&&r.musicSource.type==='revma-hls'?10000:15000);return;
+   schedule(music&&r.musicSource.type==='revma-hls'?10000:music&&r.musicSource.type==='eurozet'?30000:15000);return;
+  }
+  if(music&&r.musicSource.type==='eurozet'&&['EUROZET_NO_RECENT','EUROZET_AMBIGUOUS'].includes(result.reason)){
+   if(r.title){r.title='';r.kind=null;media(s);}
+   $('songTitle').textContent='Brak aktualnego tytułu';$('songTitle').title=result.reason;
+   r.preferred=source;logAttempt(s,source,cors,attempt,started,'RDS_UNAVAILABLE',result.reason);schedule(30000);return;
   }
   if(music&&r.preferred===source&&r.title&&Date.now()-r.lastMusicSuccess>45000){r.title='';r.kind=null;$('songTitle').textContent='Brak aktualnych metadanych';$('songTitle').title='';media(s);}
   if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
