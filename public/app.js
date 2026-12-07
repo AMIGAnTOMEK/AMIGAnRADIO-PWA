@@ -266,7 +266,7 @@ function watchTimedRds(r){
 }
 function beginRds(s,a,url,id,cors,attempt,started){
  endRds(false);
- const r={station:s,audio:a,url,id,cors,attempt,started,candidates:rdsCandidates(s,url),cursor:0,title:'',kind:'',updated:0,lastTimed:0,controller:null,timer:null,cleanup:null,lastSweep:Date.now()};
+ const r={station:s,audio:a,url,id,cors,attempt,started,candidates:rdsCandidates(s,url),cursor:0,title:'',kind:'',updated:0,lastTimed:0,controller:null,timer:null,cleanup:null,lastSweep:Date.now(),sourceConfirmed:false};
  rdsSession=r;$('songTitle').textContent='Czekam na tytuł utworu…';$('songTitle').title='';
  r.cleanup=a?watchTimedRds(r):null;
  const valid=()=>rdsSession===r&&seq===id&&(a?audio===a&&!a.paused:!!wasmSession&&!wasmSession.paused&&(mode==='play'||mode==='loading'));
@@ -280,7 +280,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
   if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
   if(!r.candidates.length){if(!r.title)$('songTitle').textContent='Brak danych o utworze';return}
   // Keep the successful source, but periodically retry higher-quality sources.
-  if(Date.now()-r.lastSweep>120000){r.cursor=0;r.lastSweep=Date.now();}
+  if(r.sourceConfirmed&&Date.now()-r.lastSweep>120000){r.cursor=0;r.lastSweep=Date.now();r.sourceConfirmed=false;}
   const src=r.candidates[r.cursor%r.candidates.length],controller=new AbortController();r.controller=controller;
   let result;
   try{
@@ -291,8 +291,8 @@ function beginRds(s,a,url,id,cors,attempt,started){
   if(!valid())return;r.controller=null;
   if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
   const kind=result.kind||(src.kind==='network-icy'?'network':'song');
-  if(result.title&&publishRds(r,result.title,src.url,false,kind,result.detail||'')){rememberRds(r,src);schedule(kind==='programme'?30000:15000);return}
-  r.cursor=(r.cursor+1)%r.candidates.length;
+  if(result.title&&publishRds(r,result.title,src.url,false,kind,result.detail||'')){rememberRds(r,src);r.sourceConfirmed=true;schedule(kind==='programme'?30000:15000);return}
+  r.sourceConfirmed=false;r.cursor=(r.cursor+1)%r.candidates.length;if(r.cursor===0)r.lastSweep=Date.now();
   if(result.reason!=='CANCELLED')logAttempt(s,src.url,cors,attempt,started,'RDS_UNAVAILABLE','source='+src.kind+'; '+result.reason);
   if(!r.title){$('songTitle').textContent='Szukam metadanych…';$('songTitle').title=result.reason;}
   schedule(r.cursor===0?15000:1000);
