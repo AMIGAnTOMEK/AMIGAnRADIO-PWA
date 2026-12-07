@@ -60,3 +60,8 @@ test('ZPR only current published music and exact station mapping',()=>{
  assert.equal(sandbox.officialMusicSource({name:"ESKA - Hity na Czasie",url:"https://waw.ic.smcdn.pl/2980-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/2980/');
  assert.equal(sandbox.officialMusicSource({name:'Radio Plus',url:'https://waw.ic.smcdn.pl/4990-1.mp3'}),null);
 });
+
+test('ESKA2 exact verified station mappings',()=>{
+ assert.equal(sandbox.officialMusicSource({name:'Radio ESKA 2',url:'https://waw.ic.smcdn.pl/1070-1.mp3'}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/1070/');
+ assert.equal(sandbox.officialMusicSource({name:'ESKA 2 - Kultowe Polskie',url:'https://waw.ic.smcdn.pl/6040-1.mp3'}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6040/');
+});

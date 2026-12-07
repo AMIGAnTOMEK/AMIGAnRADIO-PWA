@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.55',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.56',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -144,17 +144,10 @@ function recordDSP(s,url,confirmed,started=false,failed=false){
 }
 // Release-specific test queue; no changes to saved station list or favourites.
 const TEST_STATION_KEYS=new Set([
- JSON.stringify(["Radio Plus","https://waw.ic.smcdn.pl/4070-1.mp3"]),
  JSON.stringify(["Radio ESKA","https://waw.ic.smcdn.pl/2070-1.mp3"]),
- JSON.stringify(["Radio Vox FM","https://waw.ic.smcdn.pl/3990-1.mp3"]),
- JSON.stringify(["ESKA - Do Pracy","https://ic2.smcdn.pl/6140-1.mp3"]),
- JSON.stringify(["ESKA - Impreska","https://waw.ic.smcdn.pl/6030-1.mp3"]),
- JSON.stringify(["ESKA - Rap 20","https://waw.ic.smcdn.pl/6190-1.mp3"]),
- JSON.stringify(["ESKA Rock","https://waw.ic.smcdn.pl/5380-1.mp3"]),
- JSON.stringify(["ESKA Rock - Klasyka Rocka","https://waw.ic.smcdn.pl/6070-1.mp3"]),
- JSON.stringify(["ESKA Rock - Rock Ballads","https://waw.ic.smcdn.pl/6010-1.mp3"]),
- JSON.stringify(["ESKA Rock - Teraz Polski Rock","https://waw.ic.smcdn.pl/6090-1.mp3"]),
- JSON.stringify(["ESKA - Hity na Czasie","https://waw.ic.smcdn.pl/2980-1.mp3"])
+ JSON.stringify(["ESKA - Hity na Czasie","https://waw.ic.smcdn.pl/2980-1.mp3"]),
+ JSON.stringify(["Radio ESKA 2","https://waw.ic.smcdn.pl/1070-1.mp3"]),
+ JSON.stringify(["ESKA 2 - Kultowe Polskie","https://waw.ic.smcdn.pl/6040-1.mp3"])
 ]);
 function isTestStation(s){return TEST_STATION_KEYS.has(JSON.stringify([s.name,s.url]))}
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
@@ -378,7 +371,10 @@ const YANOSIK_80_HLS='https://n05-eu1.rcs.revma.com/uwey4ye0gfcwv/5_1wuwx9xwlka9
 const EUROZET_HISTORY='https://rds.eurozet.pl/reader/history.php';
 // Official ZPR catalog matches mount numbers; browser CORS 200: run 47859616310.
 const ZPR_MUSIC_URL='https://front-api.grupazprmedia.pl/music/v2/now_playing/';
+// ESKA2 catalog and CORS verified: run 47866294690.
 const ZPR_MUSIC_IDS=new Map([
+ [JSON.stringify(["Radio ESKA 2","https://waw.ic.smcdn.pl/1070-1.mp3"]),1070],
+ [JSON.stringify(["ESKA 2 - Kultowe Polskie","https://waw.ic.smcdn.pl/6040-1.mp3"]),6040],
  [JSON.stringify(["Radio Plus","https://waw.ic.smcdn.pl/4070-1.mp3"]),4070],
  [JSON.stringify(["Radio ESKA","https://waw.ic.smcdn.pl/2070-1.mp3"]),2070],
  [JSON.stringify(["Radio Vox FM","https://waw.ic.smcdn.pl/3990-1.mp3"]),3990],
