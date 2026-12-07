@@ -31,13 +31,11 @@ for name, sha in extra.items():
     data=(root/'assets/picon-extra'/name).read_bytes()
     assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==sha, 'Extra picon SHA mismatch'
     (out/name).write_bytes(data)
-for name in ('Radio Poznań.png',):
-    shutil.copyfile(dist/'icon.png',out/name)
 rows=[line.split('\t') for line in (dist/'default_playlist.csv').read_text().split('#FAVORITES')[0].splitlines() if line and not line.startswith('#')]
 assert all(len(row)==4 and (out/row[3]).is_file() for row in rows),'Missing station artwork'
 assert len({row[1] for row in rows})==len(rows), 'Duplicate station URL'
 for filename in ('sw.js','app.js','index.html'):
     file=dist/filename
     file.write_text(file.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
-(dist/'version.json').write_text(json.dumps({'version':'0.1.63','commit':os.environ.get('GITHUB_SHA','local')}))
-print(f'Validated {len(rows)} stations; {len(actual)} archive picons, {len(extra)} additional exact picons and 1 explicit generic local icon')
+(dist/'version.json').write_text(json.dumps({'version':'0.1.64','commit':os.environ.get('GITHUB_SHA','local')}))
+print(f'Validated {len(rows)} stations; {len(actual)} archive picons, {len(extra)} additional exact picons ')
