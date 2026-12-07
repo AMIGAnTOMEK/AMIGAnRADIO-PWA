@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.49',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.50',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -189,7 +189,7 @@ function rdsNoise(title,station){
  const normalized=title.toLocaleLowerCase('pl').trim();
  if(!normalized||normalized===station.name.trim().toLocaleLowerCase('pl'))return true;
  if(/^(?:https?:\/\/|www\.)\S+\/?$/i.test(title)||/^[\w.-]+\.(?:pl|com|net|fm|eu|org|radio)(?:\/\S*)?$/i.test(title))return true;
- if(/^(?:reklama|reklamy|advertisement|commercial break|jingle|ident|radio ident|streamtitle|unknown|n\/a|brak danych|brak tytułu|live|na żywo)$/i.test(title))return true;
+ if(/^(?:reklama|reklamy|advertisement|commercial break|jingle|ident|radio ident|streamtitle|unknown|n\/a|brak danych|brak tytułu|live|na żywo|(?:start|stop|end)_ad_break|ad_break|adstart|adend)$/i.test(title))return true;
  if(/^(?:słuchaj|odwiedź|wejdź na|zapraszamy na)\s+(?:https?:\/\/|www\.)/i.test(title))return true;
  return false;
 }
@@ -223,6 +223,14 @@ function alternateStatusSources(s,active){
  }
  return result;
 }
+// Verified by audits 47324559438 and 47803043555. Only exact Eurozet paths.
+function auditedIcyInterval(url){
+ try{
+  const u=new URL(url);
+  if(u.protocol==='https:'&&/(^|\.)dcs\.redcdn\.pl$/i.test(u.hostname)&&/^\/sc\/o2\/Eurozet\/live\/(audio|antyradio)\.livx$/.test(u.pathname)&&u.searchParams.get('audio')==='5')return 8192;
+ }catch{}
+ return 0;
+}
 function decodeIcy(bytes){
  const end=bytes.indexOf(0),part=end<0?bytes:bytes.subarray(0,end);
  let decoded;
@@ -236,7 +244,9 @@ async function fetchIcyTitle(url,controller){
  try{
   const response=await fetch(url,{headers:{'Icy-MetaData':'1'},mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
   if(!response.ok||!response.body)return {title:'',reason:'HTTP_'+response.status};
-  const interval=Number(response.headers.get('icy-metaint'));
+  const header=response.headers.get('icy-metaint');
+  const interval=header===null?auditedIcyInterval(url):Number(header);
+  const inferred=header===null&&interval>0;
   if(!Number.isInteger(interval)||interval<1||interval>262144)return {title:'',reason:'ICY_METAINT_UNAVAILABLE'};
   reader=response.body.getReader();
   let chunk=new Uint8Array(0),pos=0,consumed=0;
@@ -251,8 +261,18 @@ async function fetchIcyTitle(url,controller){
    }
    return out;
   }
-  for(let i=0;i<3;i++){await take(interval);const length=(await take(1,true))[0]*16;if(length){const title=decodeIcy(await take(length,true));if(title)return {title,reason:'OK'}}}
-  return {title:'',reason:'EMPTY_ICY_TITLE'};
+  for(let i=0;i<(inferred?12:6);i++){
+   await take(interval);const length=(await take(1,true))[0]*16;
+   if(!length)continue;
+   const block=await take(length,true);
+   if(inferred){
+    // Accept only a correctly framed metadata record, never arbitrary audio bytes.
+    const raw=new TextDecoder('windows-1252').decode(block).replace(/\0+$/,'');
+    if(!/^StreamTitle='[^\x00-\x1f]*';(?:StreamUrl='[^\x00-\x1f]*';)?$/i.test(raw))return {title:'',reason:'ICY_AUDITED_INTERVAL_NOT_CONFIRMED'};
+   }
+   const title=decodeIcy(block);if(title)return {title,reason:inferred?'OK_AUDITED_INTERVAL':'OK'};
+  }
+  return {title:'',reason:inferred?'ICY_AUDITED_INTERVAL_EMPTY':'EMPTY_ICY_TITLE'};
  }catch(e){return {title:'',reason:timedOut?'TIMEOUT':controller.signal.aborted?'CANCELLED':e instanceof TypeError?'CORS_OR_NETWORK':'READ_ERROR'}}finally{clearTimeout(timeout);controller.abort();if(reader)reader.cancel().catch(()=>{});}
 }
 async function fetchStatusTitle(source,controller){
@@ -321,9 +341,10 @@ function beginRds(s,a,url,id,cors,attempt,started){
   const endpoint=r.statusSources.get(source);
   const result=endpoint?await fetchStatusTitle(endpoint,controller):await fetchIcyTitle(source,controller);
   if(!valid())return;r.controller=null;
-  if(result.title&&publishRds(r,result.title,source)){schedule(15000);return}
+  if(result.title&&publishRds(r,result.title,source)){if(result.reason==='OK_AUDITED_INTERVAL')logAttempt(s,source,cors,attempt,started,'RDS_ICY_INTERVAL_CONFIRMED','8192; poprawna ramka ICY');schedule(15000);return}
   if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
   r.preferred=null;r.cursor=(r.candidates.indexOf(source)+1)%r.candidates.length;
+  if(result.title&&rdsNoise(result.title,s)&&r.title){r.title='';$('songTitle').textContent='Brak tytułu utworu';$('songTitle').title='';media(s);}
   if(result.reason!=='CANCELLED')logAttempt(s,source,cors,attempt,started,'RDS_UNAVAILABLE',result.title&&rdsNoise(result.title,s)?'NON_TRACK_METADATA':result.reason);
   if(!r.title){$('songTitle').textContent=result.title&&rdsNoise(result.title,s)?'Brak tytułu utworu':result.reason==='CORS_OR_NETWORK'||result.reason==='ICY_METAINT_UNAVAILABLE'?'RDS niedostępne w przeglądarce':'Czekam na tytuł utworu…';$('songTitle').title=result.reason;}
   schedule(r.cursor===0?15000:1000);
