@@ -135,3 +135,14 @@ test('Local Plus Gniezno remains separate from Warsaw',()=>{
  const alternatives=JSON.parse(fs.readFileSync('public/stream-alternatives.json','utf8'));
  assert.equal(alternatives[s.url][0],'https://a.tunzilla.com/http://pl01.cdn.eurozet.pl/plu-gnz.mp3');
 });
+
+ test('RMF ORB exact identity, stale and ad rejection',()=>{
+ const s={name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'};
+ const x=sandbox.broadcasterSource(s),now=Date.parse('2026-12-07T22:32:28Z');
+ assert.equal(x.type,'orb-rmf');assert.equal(x.id,'https://scraper.onlineradiobox.com/pl.radiormf');
+ const j={alias:'pl.radiormf',stationId:1313,updated:now/1000-40,title:'Paula Abdul - Straight Up'};
+ assert.equal(sandbox.parseBroadcaster(x,j,now).title,j.title);
+ for(const v of [{...j,alias:'pl.rmfclassic'},{...j,stationId:46969},{...j,updated:now/1000-601},{...j,updated:now/1000+60},{...j,title:'CONTINUE AD BREAK'},{...j,title:'RMF FM - Jingle'}])assert.equal(sandbox.parseBroadcaster(x,v,now).title,'');
+ assert.notEqual(sandbox.broadcasterSource({...s,url:'https://rs203-krk.rmfstream.pl/rmf_classic'})?.type,'orb-rmf');
+ assert.equal(sandbox.broadcasterSource({name:'RMF - Polska Prywatka',url:'https://rs203-krk-cyfronet.rmfstream.pl/rmf_polska_prywatka'}).type,'orb-rmf');
+ });

@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.64',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.65',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -255,7 +255,7 @@ function publishRds(r,title,source,timed=false){
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
  const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed)r.preferred=source;confirmRds(r.station);
  const music=!timed&&source===r.musicSource?.url?r.musicSource:null;
- const label=timed?'HLS ID3':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':'ICY';
+ const label=timed?'HLS ID3':typeof source==='string'&&source.startsWith('https://scraper.onlineradiobox.com/pl.')?'Online Radio Box':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':'ICY';
  $('songTitle').textContent=title;$('songTitle').title=music?.type==='tuba'?'Ostatni utwór zgłoszony przez Tuba API; może pozostać podczas przerw: '+title:label+' · '+title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',label+'; title='+title);
  return true;
@@ -1155,7 +1155,189 @@ const BROADCASTER_SOURCES={
 };
 const BROADCASTER_RMF_MOUNTS={"2000":"81","2010":"159","rmf_top16":"267","top16":"267","rmf_top17":"268","top17":"268","rmf_top18":"269","top18":"269","rmf-top":"270","top19":"270","rmf_top20":"271","top20":"271","rmf_maxx_dance":"272","maxx_dance":"272","rmf_maxx_rap":"273","maxx_rap":"273","rmf_maxx_new_hits":"274","maxx_new_hits":"274","rmf_top14":"248","top14":"248","rmf_true_crime":"266","truecrime":"266","rmf_top9":"243","top9":"243","rmf_top10":"244","top10":"244","rmf_top11":"245","top11":"245","rmf_fm":"5","rmffm48":"5","rmf_maxxx":"6","rmfmaxxx48":"6","rmf_classic":"7","rmfclassic48":"7","rmf_24":"190","rmf24":"190","rmf_rock":"1","rock":"1","rmf_classic_rock":"2","classicrock":"2","rmf_dance":"3","dance":"3","rmf_poplista":"8","poplista":"8","rmf_polskie_przeboje":"9","pprzeboje":"9","rmf_sloneczne_przeboje":"10","sprzeboje":"10","rmf_top8":"242","top8":"242","rmf_classic_fmf":"261","rmfclassicfmf":"261","rmf_chillout":"11","chillout":"11","rmf_bravo":"12","bravo":"12","rmf_love":"14","love":"14","rmf_gold":"15","gold":"15","rmf_smooth_jazz":"16","sjazz":"16","rmf_swieta":"17","swieta":"17","rmf_przeboj_roku":"19","przebojroku":"19","rmf_hop_bec":"22","hopbec":"22","rmf_party":"23","party":"23","rmf_80s":"25","80s":"25","rmf_hot_new":"27","hotnew":"27","rmf_alternatywa":"28","alternatywa":"28","rmf_club":"29","club":"29","rmf_hard_heavy":"32","hardheavy":"32","rmf_muzyka_filmowa":"33","muzykafilmowa":"33","rmf_polski_rock":"36","polskirock":"36","rmf_hip_hop":"37","hiphop":"37","rmf_prl":"38","prl":"38","rmf_blues":"39","blues":"39","rmf_baby":"43","baby":"43","rmf_60s":"44","60s":"44","rmf_70s":"45","70s":"45","rmf_90s":"46","90s":"46","rmf_50s":"48","50s":"48","rmf_szanty":"49","szanty":"49","rmf_ziom":"52","ziom":"52","rmf_piosenka_literacka":"65","piosenkaliteracka":"65","rmf_styl":"79","styl":"79","rmf_koledy":"80","koledy":"80","rmf_2000":"81","rmf_20lat":"82","20lat":"82","rmf_rock_progresywny":"84","rockprogresywny":"84","rmf_muzyka_klasyczna":"86","muzykaklasyczna":"86","rmf_nostalgia":"93","nostalgia":"93","rmf_2":"94","rmf2":"94","rmf_3":"95","rmf3":"95","rmf_4":"96","rmf4":"96","rmf_5":"97","rmf5":"97","rmf_80s_disco":"109","80sdisco":"109","rmf_disco_polo":"110","discopolo":"110","rmf_niezapomniane_melodie":"111","niezapomnianemelodie":"111","rmf_w_pracy":"115","wpracy":"115","rmf_relaks":"116","relaks":"116","rmf_fitness":"117","fitness":"117","rmf_fitness_rock":"118","fitnessrock":"118","npp_rmf_on":"127","npprmfon":"127","rmf_top_30_swieta":"128","top30swieta":"128","rmf_90s_dance":"130","90sdance":"130","sizeer_fm":"148","sizeerfm":"148","radio_gra":"152","radiogra":"152","rmf_gamemusic":"156","gamemusic":"156","rmf_trend_sounds":"158","trendsounds":"158","rmf_2010":"159","rmf_latino":"161","latino":"161","rmf_24_wroc":"162","rmf24wroc":"162","rmf_studencka_impreza":"163","studenckaimpreza":"163","rmf_pobudka":"165","pobudka":"165","rmf_piosenka_filmowa":"166","piosenkafilmowa":"166","rmf_top":"168","top":"168","rmf_top2":"171","top2":"171","rmf_top3":"172","top3":"172","rmf_top4":"173","top4":"173","rmf_maxxx_byd":"194","maxxxbyd":"194","rmf_maxxx_cie":"195","maxxxcie":"195","rmf_maxxx_cze":"196","maxxxcze":"196","rmf_maxxx_gda":"197","maxxxgda":"197","rmf_maxxx_ino":"198","maxxxino":"198","rmf_maxxx_kie":"199","maxxxkie":"199","rmf_maxxx_knn":"200","maxxxknn":"200","rmf_maxxx_kra":"201","maxxxkra":"201","rmf_maxxx_ksn":"202","maxxxksn":"202","rmf_maxxx_lom":"203","maxxxlom":"203","rmf_maxxx_nsa":"204","maxxxnsa":"204","rmf_maxxx_ole":"205","maxxxole":"205","rmf_maxxx_opo":"206","maxxxopo":"206","rmf_maxxx_pil":"207","maxxxpil":"207","rmf_maxxx_poz":"208","maxxxpoz":"208","rmf_maxxx_slk":"209","maxxxslk":"209","rmf_maxxx_slu":"210","maxxxslu":"210","rmf_maxxx_szc":"211","maxxxszc":"211","rmf_maxxx_tmz":"262","maxxxtmz":"262","rmf_maxxx_wal":"212","maxxxwal":"212","rmf_maxxx_waw":"213","maxxxwaw":"213","rmf_maxxx_wlc":"214","maxxxwlc":"214","rmf_maxxx_zgr":"215","maxxxzgr":"215","rmf_classicplus_tho":"222","classicplustho":"222","rmf_classicplus_srd":"223","classicplussrd":"223","rmf_classicplus_cza":"224","classicpluscza":"224","rmf_classicplus_pir":"225","classicpluspir":"225","rmf_classicplus_wes":"226","classicpluswes":"226","rmf_classicplus_min":"227","classicplusmin":"227","rmf_vibe":"234","vibe":"234","rmf_polska_alternatywa":"235","polskaalternatywa":"235","rmf_20s":"236","rmf20s":"236","rmf_leniwa_niedziela":"237","leniwaniedziela":"237","rmf_w_kuchni":"238","wkuchni":"238","rmf_ladies":"239","ladies":"239","rmf_classicplus_osc":"250","classicplusosc":"250","rmf_classicplus_zim":"251","classicpluszim":"251","rmf_classicplus_wil":"252","classicpluswil":"252","rmf_classicplus_wer":"253","classicpluswer":"253","rmf_classicplus_tar":"254","classicplustar":"254","rmf_classicplus_sku":"255","classicplussku":"255"};
 const NO_METADATA_STATIONS=new Set(["Radio 90","Radio Nysa 93,1 FM","Twoje Radio","Twoja Polska Stacja","Trendy Radio","Radio Fest","Radio Bon Ton"]);
+const RMF_ORB_VERIFIED = {
+ "RMF FM": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_fm",
+  "alias": "pl.radiormf",
+  "orbId": 1313
+ },
+ "RMF Classic": {
+  "url": "https://rs203-krk.rmfstream.pl/rmf_classic",
+  "alias": "pl.rmfclassic",
+  "orbId": 46969
+ },
+ "RMF - 50s": {
+  "url": "https://rs101-krk.rmfstream.pl/50S",
+  "alias": "pl.rmf50s",
+  "orbId": 1871
+ },
+ "RMF - 70s": {
+  "url": "http://195.150.20.5:8000/rmf_70s",
+  "alias": "pl.rmf70",
+  "orbId": 1471
+ },
+ "RMF - 80s": {
+  "url": "https://rs9-krk2-cyfronet.rmfstream.pl/80S",
+  "alias": "pl.rmf80",
+  "orbId": 1494
+ },
+ "RMF - 90s": {
+  "url": "http://31.192.216.5:8000/rmf_90s",
+  "alias": "pl.rmf90",
+  "orbId": 1498
+ },
+ "RMF - 90s Dance": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_90s_dance",
+  "alias": "pl.rmf90sdance",
+  "orbId": 46984
+ },
+ "RMF - 2000s": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_2000",
+  "alias": "pl.rmf2000",
+  "orbId": 1474
+ },
+ "RMF - 2010s": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_2010",
+  "alias": "pl.rmf2010",
+  "orbId": 46989
+ },
+ "RMF - Ballady": {
+  "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_nostalgia",
+  "alias": "pl.rmfballady",
+  "orbId": 47067
+ },
+ "RMF - Dance": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_dance",
+  "alias": "pl.rmfdance",
+  "orbId": 1481
+ },
+ "RMF - Dance RnB": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_4",
+  "alias": "pl.rmf4",
+  "orbId": 1487
+ },
+ "RMF - Fitness": {
+  "url": "http://195.150.20.242:8000/rmf_fitness",
+  "alias": "pl.rmffitness",
+  "orbId": 46991
+ },
+ "RMF - Fitness Rock": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_fitness_rock",
+  "alias": "pl.rmffitnessrock",
+  "orbId": 115004
+ },
+ "RMF - Gold": {
+  "url": "https://rs201-krk-cyfronet.rmfstream.pl/rmf_gold",
+  "alias": "pl.rmfgold",
+  "orbId": 1506
+ },
+ "RMF - Hard And Heavy": {
+  "url": "http://rmfstream2.interia.pl:8000/rmf_hard_heavy",
+  "alias": "pl.rmfhardheavy",
+  "orbId": 1505
+ },
+ "RMF - Hip Hop": {
+  "url": "http://rmfstream1.interia.pl:8000/rmf_hip_hop",
+  "alias": "pl.rmfhiphop",
+  "orbId": 1467
+ },
+ "RMF - Hot New": {
+  "url": "http://rmfstream2.interia.pl:8000/rmf_hot_new",
+  "alias": "pl.rmfhotnew",
+  "orbId": 1512
+ },
+ "RMF - Kolędy": {
+  "url": "http://195.150.20.5:8000/rmf_koledy",
+  "alias": "pl.rmfkoledy",
+  "orbId": 46993
+ },
+ "RMF - Latino": {
+  "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_latino",
+  "alias": "pl.rmflatino",
+  "orbId": 47070
+ },
+ "RMF - Love": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_love",
+  "alias": "pl.rmflove",
+  "orbId": 1489
+ },
+ "RMF - Muzyka Klasyczna": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_muzyka_klasyczna",
+  "alias": "pl.rmfmuzykaklasyczna",
+  "orbId": 47071
+ },
+ "RMF - Niezapomniane Przeboje": {
+  "url": "https://rs9-krk2-cyfronet.rmfstream.pl/NIEZAPOMNIANEMELODIE",
+  "alias": "pl.rmfniezapomnianemelodie",
+  "orbId": 46995
+ },
+ "RMF - Piosenka Filmowa": {
+  "url": "https://rs103-krk-cyfronet.rmfstream.pl/rmf_piosenka_filmowa",
+  "alias": "pl.rmfpiosenkafilmowa",
+  "orbId": 47063
+ },
+ "RMF - Piosenka Literacka": {
+  "url": "https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka",
+  "alias": "pl.rmfpiosenkaliteracka",
+  "orbId": 47061
+ },
+ "RMF - Polska Prywatka": {
+  "url": "https://rs203-krk-cyfronet.rmfstream.pl/rmf_polska_prywatka",
+  "alias": "pl.rmfpolskaprywatka",
+  "orbId": 46916
+ },
+ "RMF - Polski Rock": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_polski_rock",
+  "alias": "pl.rmfpolskirock",
+  "orbId": 1478
+ },
+ "RMF - Polskie Przeboje": {
+  "url": "http://rmfstream1.interia.pl:8000/rmf_polskie_przeboje",
+  "alias": "pl.rmfpolskieprzeboje",
+  "orbId": 1497
+ },
+ "RMF - PRL": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_prl",
+  "alias": "pl.rmfprl",
+  "orbId": 1484
+ },
+ "RMF - Relaks": {
+  "url": "https://rs203-krk.rmfstream.pl/rmf_relaks",
+  "alias": "pl.rmfrelaks",
+  "orbId": 46972
+ },
+ "RMF - Smooth Jazz": {
+  "url": "https://rs203-krk.rmfstream.pl/rmf_smooth_jazz",
+  "alias": "pl.rmfsmoothjazz",
+  "orbId": 1527
+ },
+ "RMF - Szanty": {
+  "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_szanty",
+  "alias": "pl.rmfszanty",
+  "orbId": 1475
+ },
+ "RMF - W Pracy": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_w_pracy",
+  "alias": "pl.rmfwpracy",
+  "orbId": 46971
+ },
+ "Radio Gra": {
+  "url": "https://rs103-krk-cyfronet.rmfstream.pl/radio_gra",
+  "alias": "pl.rmfgratorun",
+  "orbId": 47064
+ }
+};
+function orbRmfSource(s){const x=RMF_ORB_VERIFIED[s.name];return x&&x.url===s.url?{...x,type:'orb-rmf',id:'https://scraper.onlineradiobox.com/'+x.alias,station:s.name}:null}
+function parseOrbRmf(x,j,now=Date.now()){
+ if(j?.alias!==x.alias||j?.stationId!==x.orbId)return emptyMeta('ORB_ID_MISMATCH');
+ if(typeof j.updated!=='number'||j.updated<=0||!freshAge(now/1000-j.updated,600))return emptyMeta('ORB_STALE');
+ const title=cleanRds(j.title);
+ if(!title||title.length>500||/\b(?:start|stop|continue|end)[ _-]+ad[ _-]+break\b|\b(?:jingle|reklama)\b|^RMF(?:\s|$)/i.test(title)||!title.includes(' - '))return emptyMeta('ORB_NO_TRACK');
+ // The raw title is verified against the actual ICY stream; ORB enrichment can abbreviate credits.
+ return {title,reason:'OK_ORB_RMF'};
+}
 function broadcasterSource(s){
+ const orb=orbRmfSource(s);if(orb)return orb;
  const x=BROADCASTER_SOURCES[s.name];if(x&&x.url===s.url)return {...x,station:s.name};
  if(['RMF - Vibe','RMF - Polska Prywatka','RMF - Game Music'].includes(s.name))return null;
  try{const u=new URL(s.url),host=u.hostname.toLowerCase();if(!(/(?:^|\.)rmfstream\.pl$/.test(host)||['rmfstream1.interia.pl','rmfstream2.interia.pl'].includes(host))||!(/^RMF/i.test(s.name)||s.name==='Radio Gra'))return null;
@@ -1270,6 +1452,7 @@ async function prSignalR(id,controller){
 function parseBroadcaster(x,j,now=Date.now()){
  const epoch=now/1000;
  switch(x.type){
+ case 'orb-rmf':return parseOrbRmf(x,j,now);
  case 'weekend':return parseWeekendMusic(j);
  case 'zpr':{const title=parseZprMusic(j);return title?{title,reason:'OK_BROADCASTER'}:emptyMeta()}
  case 'rmf':{const a=arr(j).find(r=>+r.order===0);return a&&freshAge(epoch-Number(a.timestamp),(durationSec(a.lenght)||300)+30)?fullMeta(a.author,a.title):emptyMeta()}
@@ -1293,6 +1476,7 @@ async function fetchBroadcaster(x,controller){
  const timer=setTimeout(()=>controller.abort(),16000);
  try{
   let u=x.id,j;
+  if(x.type==='orb-rmf')return parseOrbRmf(x,JSON.parse(await fetchBroadcasterText(u,controller,32768)));
   if(x.type==='rmf')u='https://api.rmfon.pl/stations/'+x.id+'/playlist';
   if(x.type==='zpr')u='https://front-api.grupazprmedia.pl/music/v2/now_playing/'+x.id+'/';
   if(x.type==='tuba')u='https://fm.tuba.pl/api3/onStation?limit=3&format=json&resize=200&id='+x.id;
@@ -1399,7 +1583,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
  async function poll(){
   if(!valid())return;
   if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
-  if(!r.candidates.length){if(!r.title)$('songTitle').textContent='Brak danych o utworze';return}
+  if(!broadcaster&&!r.candidates.length){if(!r.title)$('songTitle').textContent='Brak danych o utworze';return}
   if(broadcaster){
    const controller=new AbortController();r.controller=controller;
    let result=await fetchBroadcaster(broadcaster,controller);
@@ -1424,13 +1608,13 @@ function beginRds(s,a,url,id,cors,attempt,started){
     r.title=result.title;r.kind='history';$('songTitle').textContent='Ostatnio grano ('+result.at+'): '+result.title;$('songTitle').title='Oficjalna historia';media(s);schedule(30000);return;
    }
    if(result.title&&publishRds(r,result.title,broadcaster.id)){
-    $('songTitle').title='Oficjalne źródło · '+result.title; schedule(broadcaster.type==='pr'?30000:15000);return;
+    $('songTitle').title=(broadcaster.type==='orb-rmf'?'Online Radio Box · ':'Oficjalne źródło · ')+result.title; schedule(broadcaster.type==='pr'||broadcaster.type==='orb-rmf'?30000:15000);return;
    }
    // A live native ID3 update can arrive while the independent metadata request runs.
    if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
    if(officialOnly(broadcaster)){
     // If the web API is unavailable, probe only the selected audio, never another station.
-    if(!['centrum','nasze','kolor'].includes(broadcaster.type)){
+    if(!['centrum','nasze','kolor','orb-rmf'].includes(broadcaster.type)){
      const fallback=new AbortController();r.controller=fallback;
      const direct=await fetchIcyTitle(url,fallback);
      if(!valid())return;r.controller=null;
