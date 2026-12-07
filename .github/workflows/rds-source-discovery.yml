@@ -1,7 +1,7 @@
 name: RDS official source discovery
 on:
   push:
-    branches: [rds-source-discovery]
+    branches: [diagnostic-gniezno-stream]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,4 +14,4 @@ jobs:
       - run: |
           python3 -m pip install --user playwright==1.51.0
           python3 -m playwright install chromium
-      - run: python3 scripts/probe_folk_poznan.py
+      - run: python3 scripts/probe_gniezno_stream.py
