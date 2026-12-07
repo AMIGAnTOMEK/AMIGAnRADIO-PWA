@@ -8,10 +8,10 @@
   return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms);})]).finally(()=>clearTimeout(timer));
  }
  class AmigaWasmStream {
-  constructor(context,log,engine='legacy'){
+  constructor(context,log,engine='legacy',options={}){
    this.ctx=context;this.log=log;this.input=context.createGain();
    this.controller=new AbortController();this.nodes=new Set();this.stopped=false;
-   this.reader=null;this.next=0;this.decoder=null;this.ready=false;this.engine=engine;this.worklet=null;this.paused=false;
+   this.reader=null;this.next=0;this.decoder=null;this.ready=false;this.engine=engine;this.worklet=null;this.paused=false;this.options=options;this.codec='mp3';
   }
   pause(){this.paused=true;this.input.gain.value=0;}
   async waitWhilePaused(){while(this.paused&&!this.stopped)await sleep(250);this.check();}
@@ -54,9 +54,13 @@
     pending.length=0;pendingFrames=0;
    };
    try{
-    const C=window['mpg123-decoder']?.MPEGDecoder;
-    if(!C||typeof WebAssembly==='undefined')throw Error('Dekoder WASM niedostępny');
-    decoder=new C({enableGapless:false});this.decoder=decoder;
+    this.codec=this.options.allowAAC&&this.options.knownCodec==='aac'?'aac':'mp3';
+    const makeDecoder=codec=>{
+     const C=codec==='aac'?window['aac-decoder']?.AACDecoder:window['mpg123-decoder']?.MPEGDecoder;
+     if(!C||typeof WebAssembly==='undefined')throw Error('Dekoder WASM '+codec+' niedostępny');
+     return codec==='aac'?new C():new C({enableGapless:false});
+    };
+    decoder=makeDecoder(this.codec);this.decoder=decoder;
     // Free only after compilation (even when initialization times out).
     const ready=decoder.ready.then(()=>{compiled=true;});
     ready.catch(()=>{});
@@ -76,7 +80,18 @@
     const mime=response.headers.get('content-type')||'';
     this.log('WASM_HTTP','status='+response.status+'; mime='+mime);
     if(!response.ok||!response.body)throw Error('HTTP '+response.status+' / brak strumienia');
-    if(mime&&!/audio\/(mpeg|mp3|x-mpeg|mpeg3|mpg)(?:[;\s]|$)|application\/octet-stream/i.test(mime))throw Error('Format nieobsługiwany: '+mime);
+    const isAAC=/^audio\/(aac|aacp|x-aac)(?:[;\s]|$)/i.test(mime);
+    if(isAAC&&!this.options.allowAAC)throw Error('Format nieobsługiwany: '+mime);
+    if(mime&&!isAAC&&!/audio\/(mpeg|mp3|x-mpeg|mpeg3|mpg)(?:[;\s]|$)|application\/octet-stream/i.test(mime))throw Error('Format nieobsługiwany: '+mime);
+    const actualCodec=isAAC?'aac':mime&&/audio\/(mpeg|mp3|x-mpeg|mpeg3|mpg)(?:[;\s]|$)/i.test(mime)?'mp3':this.codec;
+    if(actualCodec!==this.codec){
+     decoder.free();decoder=null;compiled=false;this.codec=actualCodec;
+     decoder=makeDecoder(this.codec);this.decoder=decoder;
+     const readyNew=decoder.ready.then(()=>{compiled=true;});readyNew.catch(()=>{});
+     await deadline(readyNew,8000,'Timeout dekodera '+this.codec);
+     this.check();
+    }
+    if(this.codec==='aac')this.log('WASM_AAC_READY','ADTS/ADIF');
     if(Number(response.headers.get('icy-metaint')||0)>0)throw Error('Strumień zawiera wtrącone metadane ICY');
     this.reader=response.body.getReader();
     connect();lastPCM=performance.now();
@@ -102,7 +117,8 @@
       if(this.paused)await this.waitWhilePaused();
       while(this.next-this.ctx.currentTime>2.7){this.check();if(this.paused)await this.waitWhilePaused();if(this.ctx.state!=='running'){if(this.engine==='legacy')throw Error('AudioContext wstrzymany');if(!contextSuspendedAt)contextSuspendedAt=performance.now();if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');}else contextSuspendedAt=0;await sleep(60);}
       const chunk=packet.value.subarray(offset,offset+8192);bytes+=chunk.length;
-      const decoded=decoder.decode(chunk);
+      const decoded=this.codec==='aac'?await decoder.decode(chunk):decoder.decode(chunk);
+      if(this.codec==='aac')this.check();
       errors+=decoded.errors?.length||0;
       if(!decoded.samplesDecoded){
        if(performance.now()-lastPCM>12000||(!total&&bytes>262144))throw Error('Brak zdekodowanych próbek MP3');
@@ -117,11 +133,11 @@
       pending.push(data);pendingFrames+=n;total+=n;lastPCM=performance.now();
       if(pendingFrames>=rate*0.18)flush();
       if(!played&&peak>0.0001&&this.next-this.ctx.currentTime>0.4){
-       played=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,bytes,errors}));onPlaying();
+       played=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,bytes,errors,codec:this.codec}));onPlaying();
       }
       if(!played&&total>rate*12)throw Error('Dekoder zwraca ciszę');
       if(played){const low=this.next-this.ctx.currentTime<0.08;if(low!==buffering){buffering=low;onBuffering(low);}}
-      if(performance.now()-lastLog>=15000){lastLog=performance.now();this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,bytes,errors,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime)}));}
+      if(performance.now()-lastLog>=15000){lastLog=performance.now();this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,bytes,errors,codec:this.codec,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime)}));}
      }
     }
    }finally{

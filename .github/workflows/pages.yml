@@ -29,6 +29,10 @@ jobs:
           tar -xOf "$RUNNER_TEMP/mpg123-decoder-0.4.8.tgz" package/dist/mpg123-decoder.min.js > public/mpg123-decoder.min.js
           tar -xOf "$RUNNER_TEMP/mpg123-decoder-0.4.8.tgz" package/README.md > public/mpg123-decoder.README.md
           node --check public/mpg123-decoder.min.js
+          npm pack @wasm-audio-decoders/aac@0.0.1 --pack-destination "$RUNNER_TEMP"
+          tar -xOf "$RUNNER_TEMP/wasm-audio-decoders-aac-0.0.1.tgz" package/dist/aac-decoder.min.js > public/aac-decoder.min.js
+          tar -xOf "$RUNNER_TEMP/wasm-audio-decoders-aac-0.0.1.tgz" package/README.md > public/aac-decoder.README.md
+          node --check public/aac-decoder.min.js
           npm pack hls.js@1.7.4 --pack-destination "$RUNNER_TEMP"
           tar -xOf "$RUNNER_TEMP/hls.js-1.7.4.tgz" package/dist/hls.min.js > public/hls.min.js
           tar -xOf "$RUNNER_TEMP/hls.js-1.7.4.tgz" package/LICENSE > public/hls.LICENSE
