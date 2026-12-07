@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.58',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.60',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -144,13 +144,10 @@ function recordDSP(s,url,confirmed,started=false,failed=false){
 }
 // Release-specific test queue; no changes to saved station list or favourites.
 const TEST_STATION_KEYS=new Set([
- JSON.stringify(["Zet Same Hity","https://zt.cdn.eurozet.pl/ZETHIT.mp3"]),
- JSON.stringify(["Antyradio - Greatest","https://an03.cdn.eurozet.pl/ANTGRE.mp3"]),
- JSON.stringify(["Antyradio - Made in Poland","https://an03.cdn.eurozet.pl/ANTPOL.mp3"]),
- JSON.stringify(["Antyradio - Makak","https://an03.cdn.eurozet.pl/ANTMAK.mp3"]),
- JSON.stringify(["Antyradio - Unplugged","https://an03.cdn.eurozet.pl/ANTUNP.mp3"]),
- JSON.stringify(["Antyradio - Ballads","https://an01.cdn.eurozet.pl/ANTBAL.mp3"]),
- JSON.stringify(["Antyradio - Hard","https://an05.cdn.eurozet.pl/ANTHAR.mp3"])
+ JSON.stringify(["Radio 357","https://n-11-26.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0"]),
+ JSON.stringify(["Weekend FM","https://stream.weekendfm.pl/weekendfm_najlepsza"]),
+ JSON.stringify(["Antyradio - Covers","https://an03.cdn.eurozet.pl/ANTCOV.mp3"]),
+ JSON.stringify(["Antyradio - Classic Rock","https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5"])
 ]);
 function isTestStation(s){return !noMetadata(s)&&(!!broadcasterSource(s)||TEST_STATION_KEYS.has(JSON.stringify([s.name,s.url]))) }
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
@@ -213,7 +210,7 @@ function publishRds(r,title,source,timed=false){
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
  const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed)r.preferred=source;confirmRds(r.station);
  const music=!timed&&source===r.musicSource?.url?r.musicSource:null;
- const label=timed?'HLS ID3':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':r.statusSources?.has(source)?'Icecast JSON':'ICY';
+ const label=timed?'HLS ID3':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':'ICY';
  $('songTitle').textContent=title;$('songTitle').title=music?.type==='tuba'?'Ostatni utwór zgłoszony przez Tuba API; może pozostać podczas przerw: '+title:label+' · '+title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',label+'; title='+title);
  return true;
@@ -391,8 +388,8 @@ const ZPR_MUSIC_IDS=new Map([
  [JSON.stringify(["ESKA Rock - Teraz Polski Rock","https://waw.ic.smcdn.pl/6090-1.mp3"]),6090],
  [JSON.stringify(["ESKA - Hity na Czasie","https://waw.ic.smcdn.pl/2980-1.mp3"]),2980]
 ]);
-// Official thematic channel configuration and browser CORS: run 47876166949.
-// Match the original playlist station exactly; Classic Rock awaits stream correction.
+// Official thematic channel configuration and browser CORS: runs 47876166949, 47879504072.
+// Classic Rock retains its stable preset key; actual audio candidates exclude the wrong original mount.
 const EUROZET_LIVE_URL='https://rds.eurozet.pl/reader/var/';
 const EUROZET_LIVE_IDS=new Map([
  [JSON.stringify(["Zet Same Hity","https://zt.cdn.eurozet.pl/ZETHIT.mp3"]),"zethit"],
@@ -401,9 +398,13 @@ const EUROZET_LIVE_IDS=new Map([
  [JSON.stringify(["Antyradio - Makak","https://an03.cdn.eurozet.pl/ANTMAK.mp3"]),"antmak"],
  [JSON.stringify(["Antyradio - Unplugged","https://an03.cdn.eurozet.pl/ANTUNP.mp3"]),"antunp"],
  [JSON.stringify(["Antyradio - Ballads","https://an01.cdn.eurozet.pl/ANTBAL.mp3"]),"antbal"],
- [JSON.stringify(["Antyradio - Hard","https://an05.cdn.eurozet.pl/ANTHAR.mp3"]),"anthar"]
+ [JSON.stringify(["Antyradio - Hard","https://an05.cdn.eurozet.pl/ANTHAR.mp3"]),"anthar"],
+ [JSON.stringify(["Antyradio - Covers","https://an03.cdn.eurozet.pl/ANTCOV.mp3"]),"antcov"],
+ [JSON.stringify(["Antyradio - Classic Rock","https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5"]),"antcla"]
 ]);
 function officialMusicSource(s){
+ if(s.name==='Radio 357'&&s.url==="https://n-11-26.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0")return {type:'radio357',url:'https://stream.radio357.pl/now/playing.json'};
+ if(s.name==='Weekend FM'&&s.url==="https://stream.weekendfm.pl/weekendfm_najlepsza")return {type:'weekend',url:'https://weekendfm.pl/webservices/v2/playbackInfo.php?where=radio'};
  const liveId=EUROZET_LIVE_IDS.get(JSON.stringify([s.name,s.url]));
  if(liveId)return {type:'eurozet-live',url:EUROZET_LIVE_URL+liveId+'_new.json'};
  const zprId=ZPR_MUSIC_IDS.get(JSON.stringify([s.name,s.url]));
@@ -544,10 +545,27 @@ function parseEurozetLive(text,now){
  if(!artist||!track||!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end-start>7200000||clock<start-10000||clock>end+45000)return {title:'',reason:'EUROZET_LIVE_NO_TRACK'};
  return {title:artist+' – '+track,reason:'OK_EUROZET_LIVE'};
 }
+function parseRadio357Music(data,now){
+ const clock=eurozetWarsawClock(now),updated=eurozetLocalMillis(data?._),start=eurozetLocalMillis(data?.t);
+ const title=cleanRds(data?.s);
+ if(!Number.isFinite(updated)||!Number.isFinite(start)||Math.abs(clock-updated)>90000||start>clock+10000||clock-start>3600000||!title||!/\s[-–—]\s/.test(title)||/^radio\s*357\b/i.test(title))return {title:'',reason:'RADIO357_NO_TRACK'};
+ return {title,reason:'OK_RADIO357'};
+}
+function parseWeekendMusic(data){
+ const artist=cleanRds(data?.play_now?.artist),title=cleanRds(data?.play_now?.title);
+ if(data?.active!==true||data?.isSongPlaying!==true||!artist||!title)return {title:'',reason:'WEEKEND_NO_TRACK'};
+ return {title:artist+' – '+title,reason:'OK_WEEKEND'};
+}
 async function fetchOfficialMusic(source,controller){
  const timer=setTimeout(()=>controller.abort(),9000);
  try{
   if(source.type==='eurozet')return await fetchEurozetMusic(source,controller);
+  if(['radio357','weekend'].includes(source.type)){
+   const r=await boundedMetadataText(source.url,controller,131072);
+   if(r.text===undefined)return {title:'',reason:r.reason};
+   const data=JSON.parse(r.text);
+   return source.type==='radio357'?parseRadio357Music(data,Date.now()):parseWeekendMusic(data);
+  }
   if(source.type==='eurozet-live'){
    const r=await boundedMetadataText(source.url,controller,131072);
    if(r.text===undefined)return {title:'',reason:r.reason};
@@ -595,10 +613,10 @@ async function fetchOfficialMusic(source,controller){
  finally{clearTimeout(timer);controller.abort();}
 }
 // END VERIFIED MUSIC METADATA
-
 // BEGIN BROADCASTER METADATA 152
 // The same exact station identities as the Android playlist, not name-only matching.
 const BROADCASTER_SOURCES={
+ "Weekend FM":{"url":"https://stream.weekendfm.pl/weekendfm_najlepsza","type":"weekend","id":"https://weekendfm.pl/webservices/v2/playbackInfo.php?where=radio"},
  "RMF FM": {
   "url": "https://rs6-krk2.rmfstream.pl/rmf_fm",
   "type": "rmf",
@@ -1207,6 +1225,7 @@ async function prSignalR(id,controller){
 function parseBroadcaster(x,j,now=Date.now()){
  const epoch=now/1000;
  switch(x.type){
+ case 'weekend':return parseWeekendMusic(j);
  case 'zpr':{const title=parseZprMusic(j);return title?{title,reason:'OK_BROADCASTER'}:emptyMeta()}
  case 'rmf':{const a=arr(j).find(r=>+r.order===0);return a&&freshAge(epoch-Number(a.timestamp),(durationSec(a.lenght)||300)+30)?fullMeta(a.author,a.title):emptyMeta()}
  case 'euro':{const a=j?.now;if(!a)return emptyMeta();const start=eurozetLocalMillis(a.startDate),end=eurozetLocalMillis(a.endDate);const max=Number.isFinite(end)&&end>start?Math.min((end-start)/1000,7200):(durationSec(a.duration)<=600?durationSec(a.duration):null)||300;const clean=v=>cleanRds(v).replace(/\s*(?:\[AC\]|\[C\]|\(AC\))\s*$/i,'');
@@ -1217,7 +1236,7 @@ function parseBroadcaster(x,j,now=Date.now()){
  case 'ram':return freshAge(clockAge(j?.date_time,now),600)?fullMeta(j.author,j.title):emptyMeta();
  case 'mc':case 'poznan':{const a=j?.data?.now;return freshAge(epoch-Number(a?.ts),600)?fullMeta(a.who,a.what):emptyMeta()}
  case 'jard':{const a=j?.now_playing;return freshAge(clockAge(a?.time,now),600)?fullMeta(a.artist,a.track):emptyMeta()}
- case '357':return freshAge(localAge(j?._||j?.t,now),180)&&j?.p&&(!Number.isFinite(Number(j.p.d))||!Number.isFinite(Number(j.p.p))||(Number(j.p.p)>=0&&Number(j.p.p)<=Number(j.p.d)))?programmeMeta(j.p.n,j.p.a):emptyMeta();
+ case '357':{const song=parseRadio357Music(j,now);if(song.title)return song;return freshAge(localAge(j?._||j?.t,now),180)&&j?.p&&(!Number.isFinite(Number(j.p.d))||!Number.isFinite(Number(j.p.p))||(Number(j.p.p)>=0&&Number(j.p.p)<=Number(j.p.d)))?programmeMeta(j.p.n,j.p.a):emptyMeta();}
  case 'kolor':{const a=j?.now;return a&&!a.dont_log&&!a.is_jingle&&freshAge(localAge(j.updated,now),600)?fullMeta(a.artist,a.title):emptyMeta()}
  case 'plus':return timeRange(j?.hour_start,j?.hour_end)?programmeMeta(j.name,j.host):emptyMeta();
  case 'krakow':return j?.stale===false?fullMeta(j.current?.artist,j.current?.song):emptyMeta();
@@ -1372,7 +1391,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
    if(result.reason==='OK_AUDITED_INTERVAL')logAttempt(s,source,cors,attempt,started,'RDS_ICY_INTERVAL_CONFIRMED','8192; poprawna ramka ICY');
    schedule(music&&r.musicSource.type==='revma-hls'?10000:music&&r.musicSource.type==='eurozet'?30000:15000);return;
   }
-  if(music&&((r.musicSource.type==='eurozet'&&['EUROZET_NO_RECENT','EUROZET_AMBIGUOUS'].includes(result.reason))||(r.musicSource.type==='zpr'&&result.reason==='ZPR_NO_TRACK')||(r.musicSource.type==='eurozet-live'&&result.reason==='EUROZET_LIVE_NO_TRACK'))){
+  if(music&&((r.musicSource.type==='eurozet'&&['EUROZET_NO_RECENT','EUROZET_AMBIGUOUS'].includes(result.reason))||(r.musicSource.type==='zpr'&&result.reason==='ZPR_NO_TRACK')||(r.musicSource.type==='eurozet-live'&&result.reason==='EUROZET_LIVE_NO_TRACK')||['RADIO357_NO_TRACK','WEEKEND_NO_TRACK'].includes(result.reason))){
    if(r.title){r.title='';r.kind=null;media(s);}
    $('songTitle').textContent='Brak aktualnego tytułu';$('songTitle').title=result.reason;
    r.preferred=source;logAttempt(s,source,cors,attempt,started,'RDS_UNAVAILABLE',result.reason);schedule(30000);return;
@@ -1406,7 +1425,8 @@ function streamCandidates(s,testDSP=false){
  const last=Object.prototype.hasOwnProperty.call(goodStreams,s.url)?goodStreams[s.url]:null;
  const preferredMse=CONFIRMED_MP3_MSE[s.url];
  const stable=[...new Set([...(Object.hasOwn(EXTRA_SPEED_MIRRORS,s.url)?[PREFERRED_DSP[s.url]]:[]),preferredMse,...(verified?.confirmed&&sources.includes(verified.url)?[verified.url]:[]),PREFERRED_DSP[s.url],...(sources.includes(last)&&goodModes[s.url]?.cors===true?[last]:[]),...sources].filter(Boolean))].filter(u=>s.name!=='Antyradio - Classic Rock'||u!==s.url);
- return testDSP?[...new Set([...stable,...trials])]:stable;
+ if(s.name==='Antyradio - Classic Rock'&&s.url==="https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5")stable.push('https://an.cdn.eurozet.pl/ANTCLA.mp3');
+ return testDSP?[...new Set([...stable,...trials])]:[...new Set(stable)];
 }
 function supportsMp3Mse(){return typeof MediaSource!=='undefined'&&typeof MediaSource.isTypeSupported==='function'&&MediaSource.isTypeSupported('audio/mpeg')}
 function attachMp3Mse(a,url,phases,started){

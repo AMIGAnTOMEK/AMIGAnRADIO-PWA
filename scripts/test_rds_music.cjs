@@ -82,7 +82,7 @@ test('Eurozet thematic wrapper is parsed as data only, with Warsaw freshness',()
  assert.equal(sandbox.officialMusicSource({name:"Antyradio - Unplugged",url:"https://an03.cdn.eurozet.pl/ANTUNP.mp3"}).url,'https://rds.eurozet.pl/reader/var/antunp_new.json');
  assert.equal(sandbox.officialMusicSource({name:"Antyradio - Ballads",url:"https://an01.cdn.eurozet.pl/ANTBAL.mp3"}).url,'https://rds.eurozet.pl/reader/var/antbal_new.json');
  assert.equal(sandbox.officialMusicSource({name:"Antyradio - Hard",url:"https://an05.cdn.eurozet.pl/ANTHAR.mp3"}).url,'https://rds.eurozet.pl/reader/var/anthar_new.json');
- assert.equal(sandbox.officialMusicSource({name:'Antyradio - Classic Rock',url:'https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5'}),null);
+ assert.equal(sandbox.officialMusicSource({name:'Antyradio - Classic Rock',url:'https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5'}).url,'https://rds.eurozet.pl/reader/var/antcla_new.json');
 });
 
 const navSource=fs.readFileSync('public/app.js','utf8').split('// BEGIN STATION NAVIGATION')[1].split('// END STATION NAVIGATION')[0];
@@ -102,6 +102,21 @@ test('station navigation reverses shuffle and preserves forward history',()=>{
  assert.equal(step(list,list,'a',-1,false,null).station.url,'c');
  assert.equal(step(list,list,'c',1,false,null).station.url,'a');
  assert.equal(step([],list,'a',1,false,null).station,null);
+});
+
+test('Radio 357 rejects station branding and stale records',()=>{
+ const now=Date.parse('2026-12-07T21:04:00Z');
+ const data={_:'2026-12-07 22:03:56',t:'2026-12-07 22:03:55',s:'U2 - Torn'};
+ assert.equal(sandbox.parseRadio357Music(data,now).title,'U2 - Torn');
+ assert.equal(sandbox.parseRadio357Music({...data,s:'Radio 357 - Najlepszy radiowy adres na świecie!'},now).reason,'RADIO357_NO_TRACK');
+ assert.equal(sandbox.parseRadio357Music(data,now+120000).reason,'RADIO357_NO_TRACK');
+});
+test('Weekend FM accepts only confirmed current music',()=>{
+ const d={active:true,isSongPlaying:true,play_now:{artist:'Mrozu',title:'Wszystko Czego Chciałem'}};
+ assert.equal(sandbox.parseWeekendMusic(d).title,'Mrozu – Wszystko Czego Chciałem');
+ assert.equal(sandbox.parseWeekendMusic({...d,isSongPlaying:false}).reason,'WEEKEND_NO_TRACK');
+ assert.equal(sandbox.parseWeekendMusic({...d,play_now:null}).reason,'WEEKEND_NO_TRACK');
+ assert.equal(sandbox.officialMusicSource({name:'Antyradio - Covers',url:'https://an03.cdn.eurozet.pl/ANTCOV.mp3'}).url,'https://rds.eurozet.pl/reader/var/antcov_new.json');
 });
 
 const broadcasterBlock=fs.readFileSync('public/app.js','utf8').split('// BEGIN BROADCASTER METADATA 152')[1].split('// END BROADCASTER METADATA 152')[0];
