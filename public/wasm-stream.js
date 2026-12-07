@@ -8,16 +8,16 @@
   return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms);})]).finally(()=>clearTimeout(timer));
  }
  class AmigaWasmStream {
-  constructor(context,log){
+  constructor(context,log,engine='legacy'){
    this.ctx=context;this.log=log;this.input=context.createGain();
    this.controller=new AbortController();this.nodes=new Set();this.stopped=false;
-   this.reader=null;this.next=0;this.decoder=null;this.ready=false;
+   this.reader=null;this.next=0;this.decoder=null;this.ready=false;this.engine=engine;this.worklet=null;
   }
   stop(){
    if(this.stopped)return;this.stopped=true;this.controller.abort();
    if(this.reader)this.reader.cancel().catch(()=>{});
    for(const node of this.nodes){try{node.stop();node.disconnect();}catch{}}
-   this.nodes.clear();try{this.input.disconnect();}catch{}
+   this.nodes.clear();if(this.worklet){try{this.worklet.port.postMessage({clear:true});this.worklet.port.close();this.worklet.disconnect();}catch{}this.worklet=null;}try{this.input.disconnect();}catch{}
   }
   check(){if(this.stopped)throw new DOMException('Sesja anulowana','AbortError');}
   async run(url,resume,connect,onPlaying,onBuffering){
@@ -29,15 +29,27 @@
     if(!pendingFrames)return;
     const buffer=this.ctx.createBuffer(channels,pendingFrames,rate);
     for(let c=0;c<channels;c++){let offset=0;const out=buffer.getChannelData(c);for(const data of pending){out.set(data[c]||data[0],offset);offset+=data[0].length;}}
-    const node=this.ctx.createBufferSource();node.buffer=buffer;node.connect(this.input);
     const now=this.ctx.currentTime;
     if(!this.next||this.next<now+0.03){
      if(this.next){gaps++;this.log('WASM_UNDERRUN','count='+gaps);}
      this.next=now+0.85;
     }
-    const begin=this.next;this.next+=buffer.duration;this.nodes.add(node);
-    node.onended=()=>{this.nodes.delete(node);try{node.disconnect();}catch{}};
-    node.start(begin);pending.length=0;pendingFrames=0;
+    const begin=this.next;
+    if(this.worklet){
+     const outRate=this.ctx.sampleRate,first=Math.round(begin*outRate),frames=Math.max(1,Math.round(pendingFrames*outRate/rate));
+     const data=Array.from({length:channels},(_,c)=>{
+      const input=buffer.getChannelData(c),out=new Float32Array(frames);
+      for(let j=0;j<frames;j++){const pos=j*rate/outRate,i=Math.min(input.length-1,Math.floor(pos)),k=Math.min(input.length-1,i+1);out[j]=input[i]+(input[k]-input[i])*(pos-i);}
+      return out;
+     });
+     this.worklet.port.postMessage({first,data},data.map(x=>x.buffer));this.next=(first+frames)/outRate;
+    }else{
+     const node=this.ctx.createBufferSource();node.buffer=buffer;node.connect(this.input);
+     this.next+=buffer.duration;this.nodes.add(node);
+     node.onended=()=>{this.nodes.delete(node);try{node.disconnect();}catch{}};
+     node.start(begin);
+    }
+    pending.length=0;pendingFrames=0;
    };
    try{
     const C=window['mpg123-decoder']?.MPEGDecoder;
@@ -48,6 +60,13 @@
     ready.catch(()=>{});
     await deadline(Promise.all([resume,ready]),8000,'Timeout uruchamiania AudioContext/WASM');
     this.check();this.log('WASM_READY','context='+this.ctx.state);
+    if(this.engine==='B'){
+     if(!this.ctx.audioWorklet||typeof AudioWorkletNode==='undefined')throw Error('AudioWorklet niedostępny');
+     await deadline(this.ctx.audioWorklet.addModule(new URL('pcm-worklet.js',location.href).href),8000,'AudioWorklet timeout');
+     this.check();
+     this.worklet=new AudioWorkletNode(this.ctx,'amiga-pcm-player',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
+     this.worklet.connect(this.input);this.log('IOS_WORKLET_READY','sampleRate='+this.ctx.sampleRate);
+    }
     let response;
     try{response=await deadline(fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:this.controller.signal}),10000,'Timeout HTTP');}
     catch(e){this.controller.abort();throw e;}
@@ -77,7 +96,7 @@
      // Small feed blocks bound synchronous decoding and decoded PCM allocations.
      for(let offset=0;offset<packet.value.length;offset+=8192){
       this.check();
-      while(this.next-this.ctx.currentTime>2.7){this.check();if(this.ctx.state!=='running')throw Error('AudioContext wstrzymany');await sleep(60);}
+      while(this.next-this.ctx.currentTime>2.7){this.check();if(this.ctx.state!=='running'){if(this.engine==='legacy')throw Error('AudioContext wstrzymany');if(!contextSuspendedAt)contextSuspendedAt=performance.now();if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');}else contextSuspendedAt=0;await sleep(60);}
       const chunk=packet.value.subarray(offset,offset+8192);bytes+=chunk.length;
       const decoded=decoder.decode(chunk);
       errors+=decoded.errors?.length||0;

@@ -24,6 +24,7 @@ jobs:
           node --check public/app.js
           node --check public/sw.js
           node --check public/wasm-stream.js
+          node --check public/pcm-worklet.js
           npm pack mpg123-decoder@0.4.8 --pack-destination "$RUNNER_TEMP"
           tar -xOf "$RUNNER_TEMP/mpg123-decoder-0.4.8.tgz" package/dist/mpg123-decoder.min.js > public/mpg123-decoder.min.js
           tar -xOf "$RUNNER_TEMP/mpg123-decoder-0.4.8.tgz" package/README.md > public/mpg123-decoder.README.md
