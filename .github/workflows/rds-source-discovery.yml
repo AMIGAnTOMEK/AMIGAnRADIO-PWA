@@ -8,10 +8,10 @@ permissions:
 jobs:
   discover:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - run: |
           python3 -m pip install --user playwright==1.51.0
           python3 -m playwright install chromium
-      - run: python3 scripts/probe_rmf_orb.py
+      - run: python3 scripts/probe_rmf_full_family.py
