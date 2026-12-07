@@ -1,0 +1,17 @@
+name: RDS preview validation (no deployment)
+on:
+  push:
+    branches: [rds-test-049]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          node --check public/app.js
+          node --check public/rds-sources.js
+          node --check public/sw.js
+          node scripts/test-rds-sources.cjs
