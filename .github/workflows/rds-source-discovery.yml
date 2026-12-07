@@ -1,0 +1,17 @@
+name: RDS official source discovery
+on:
+  push:
+    branches: [rds-source-discovery]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          python3 -m pip install --user playwright==1.51.0
+          python3 -m playwright install chromium
+      - run: python3 scripts/discover_rds_browser.py
