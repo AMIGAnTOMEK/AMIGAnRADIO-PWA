@@ -532,7 +532,7 @@ function parseZprMusic(data){
 }
 function parseEurozetLive(text,now){
  // These feeds are JSON wrapped in the fixed rdsData callback. Never execute it.
- const m=String(text).match(/^\s*rdsData\(([\s\S]*)\)\s*;?\s*$/);
+ const m=String(text).match(/^\s*rdsData\(\s*(\{[\s\S]*\})\s*\)\s*;?\s*$/);
  if(!m)return {title:'',reason:'EUROZET_LIVE_BAD_WRAPPER'};
  let data;
  try{data=JSON.parse(m[1]);}catch{return {title:'',reason:'EUROZET_LIVE_BAD_JSON'};}
