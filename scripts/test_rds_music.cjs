@@ -153,7 +153,13 @@ test('test queue includes all unconfirmed stations, except explicit no-RDS',()=>
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,38);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,33);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),true);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
+});
+
+test('seven newly audited ORB sources use exact default URLs and aliases',()=>{
+ const entries=[["RMF - 80s Disco","rmf80disco",1507],["RMF - Chillout","rfmchillout",1513],["RMF - Party","rfmparty",1495],["Radio Imperium","imperium",98087],["Radio Alex","alex1052",120255],["Radio Italo4You","radioitalo4you",1557],["Radio Afera","radioafera",1546]];
+ const csv=fs.readFileSync('public/default_playlist.csv','utf8');
+ for(const [name,alias,id] of entries){const line=csv.split('\n').find(l=>l.startsWith(name+'\t'));const url=line.split('\t')[1];const x=sandbox.broadcasterSource({name,url});assert.equal(x.type,'orb-rmf');assert.equal(x.alias,'pl.'+alias);assert.equal(x.orbId,id);assert.notEqual(sandbox.broadcasterSource({name,url:'https://example.com/other'})?.type,'orb-rmf')}
 });

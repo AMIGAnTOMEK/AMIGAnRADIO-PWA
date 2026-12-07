@@ -44,20 +44,12 @@
     "url": "http://stream1.radiopik.pl:9004/;"
   },
   {
-    "name": "Radio Rodzina",
-    "url": "https://sluchaj.radiorodzina.pl/RadioRodzinaWroclawLIVE.mp3"
-  },
-  {
     "name": "Bezpieczna Podróż",
     "url": "https://ssl-1.radiohost.pl:9162/;"
   },
   {
     "name": "Wasze Radio FM",
     "url": "https://sluchaj.link:5443/wasze"
-  },
-  {
-    "name": "Radio Rekord Kielce",
-    "url": "https://stream4.nadaje.com:9855/kielce"
   },
   {
     "name": "Radio Jard",
@@ -108,24 +100,12 @@
     "url": "https://streaming.g-news.pl:8030/fr1"
   },
   {
-    "name": "Super FM",
-    "url": "http://stream.super.fm:8000/superfm.mp3"
-  },
-  {
     "name": "Pop Radio",
     "url": "https://sluchaj.link:5443/popradio"
   },
   {
     "name": "Radio Alex",
     "url": "https://srv0.streamradiowy.eu/radioalex?1797150692"
-  },
-  {
-    "name": "Radio Jura",
-    "url": "http://streams.radio90.pl:8000/jura_128kbps_stereo.mp3"
-  },
-  {
-    "name": "Radio Strefa FM",
-    "url": "https://play.strefa.fm:8443/strefa.mp3"
   },
   {
     "name": "Radio Hit",
