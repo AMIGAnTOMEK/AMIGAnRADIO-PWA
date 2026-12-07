@@ -152,7 +152,49 @@ const TEST_STATION_KEYS=new Set([
  JSON.stringify(["Antyradio - Covers","https://an03.cdn.eurozet.pl/ANTCOV.mp3"]),
  JSON.stringify(["Antyradio - Classic Rock","https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5"])
 ]);
-function isTestStation(s){return !noMetadata(s)&&(!!broadcasterSource(s)||TEST_STATION_KEYS.has(JSON.stringify([s.name,s.url]))) }
+// Confirmed DSP and title/programme in device logs through 2026-12-07; exact playlist identities.
+const PASSED_TEST_STATION_KEYS=new Set([
+ JSON.stringify(["Yanosik 80","https://n05-eu3.rcs.revma.com/uwey4ye0gfcwv?rj-ttl=5&rj-tok=AAABohKHLLUAtso1eAP2GGaJ7w&n=81edfcdf728f0d808210"]),
+ JSON.stringify(["Zet Same Hity","https://zt.cdn.eurozet.pl/ZETHIT.mp3"]),
+ JSON.stringify(["Radio ZET","https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01"]),
+ JSON.stringify(["Radio Plus Gniezno","https://pl01.cdn.eurozet.pl/plu-gnz.mp3"]),
+ JSON.stringify(["Radio Złote Przeboje","https://radiostream.pl/tuba8914-1.mp3"]),
+ JSON.stringify(["Radio ESKA","https://waw.ic.smcdn.pl/2070-1.mp3"]),
+ JSON.stringify(["Radio Vox FM","https://waw.ic.smcdn.pl/3990-1.mp3"]),
+ JSON.stringify(["Antyradio","https://an02.cdn.eurozet.pl/ant-web.mp3"]),
+ JSON.stringify(["Radio ESKA 2","https://waw.ic.smcdn.pl/1070-1.mp3"]),
+ JSON.stringify(["Meloradio FM","https://ml.cdn.eurozet.pl/mel-net.mp3"]),
+ JSON.stringify(["Radio Tok FM","https://radiostream.pl/tuba10-1.mp3"]),
+ JSON.stringify(["Radio Pogoda","https://radiostream.pl/tuba139-1.mp3"]),
+ JSON.stringify(["Radio 357","https://n-11-26.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0"]),
+ JSON.stringify(["Radio Nowy Świat","https://stream.rcs.revma.com/ypqt40u0x1zuv"]),
+ JSON.stringify(["KISS FM","https://radiostream.pl/tuba9000-1.mp3"]),
+ JSON.stringify(["ESKA - Do Pracy","https://ic2.smcdn.pl/6140-1.mp3"]),
+ JSON.stringify(["ESKA - Impreska","https://waw.ic.smcdn.pl/6030-1.mp3"]),
+ JSON.stringify(["ESKA - Rap 20","https://waw.ic.smcdn.pl/6190-1.mp3"]),
+ JSON.stringify(["ESKA 2 - Kultowe Polskie","https://waw.ic.smcdn.pl/6040-1.mp3"]),
+ JSON.stringify(["ESKA Rock","https://waw.ic.smcdn.pl/5380-1.mp3"]),
+ JSON.stringify(["ESKA Rock - Klasyka Rocka","https://waw.ic.smcdn.pl/6070-1.mp3"]),
+ JSON.stringify(["ESKA Rock - Rock Ballads","https://waw.ic.smcdn.pl/6010-1.mp3"]),
+ JSON.stringify(["ESKA Rock - Teraz Polski Rock","https://waw.ic.smcdn.pl/6090-1.mp3"]),
+ JSON.stringify(["Antyradio - Classic Rock","https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5"]),
+ JSON.stringify(["Antyradio - Covers","https://an03.cdn.eurozet.pl/ANTCOV.mp3"]),
+ JSON.stringify(["Antyradio - Greatest","https://an03.cdn.eurozet.pl/ANTGRE.mp3"]),
+ JSON.stringify(["Antyradio - Made in Poland","https://an03.cdn.eurozet.pl/ANTPOL.mp3"]),
+ JSON.stringify(["Antyradio - Makak","https://an03.cdn.eurozet.pl/ANTMAK.mp3"]),
+ JSON.stringify(["Antyradio - Unplugged","https://an03.cdn.eurozet.pl/ANTUNP.mp3"]),
+ JSON.stringify(["Antyradio - Ballads","https://an01.cdn.eurozet.pl/ANTBAL.mp3"]),
+ JSON.stringify(["Antyradio - Hard","https://an05.cdn.eurozet.pl/ANTHAR.mp3"]),
+ JSON.stringify(["Radio Mega","https://stream.rcs.revma.com/q18ty3qhwzzuv"]),
+ JSON.stringify(["Radio Disco","https://stream.rcs.revma.com/cvswvmyewzzuv"]),
+ JSON.stringify(["Radio Nuta","https://stream.rcs.revma.com/0004tehdxzzuv"]),
+ JSON.stringify(["Weekend FM","https://stream.weekendfm.pl/weekendfm_najlepsza"]),
+ JSON.stringify(["Radio Leliwa","https://streaming.g-news.pl/radio/8050/leliwa"]),
+ JSON.stringify(["Radio Express","https://www.radioexpress.pl/stream1"]),
+ JSON.stringify(["MC Radio","https://stream4.nadaje.com:8625/mcradio"]),
+ JSON.stringify(["Radio Poznań","http://stream4.nadaje.com:8578/poznan"])
+]);
+function isTestStation(s){const key=JSON.stringify([s.name,s.url]);return !PASSED_TEST_STATION_KEYS.has(key)&&!noMetadata(s)&&(!!broadcasterSource(s)||TEST_STATION_KEYS.has(key)) }
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
 function updateList(){let q=$('search').value.toLocaleLowerCase('pl'),out=document.createDocumentFragment();$('all').textContent='LISTA ('+stations.length+')';$('favorites').textContent='★ ULUBIONE ('+fav.size+')';$('all').setAttribute('aria-pressed',tab==='all');$('favorites').setAttribute('aria-pressed',tab==='fav');$('testStations').textContent='DO TESTÓW ('+stations.filter(isTestStation).length+')';$('testStations').setAttribute('aria-pressed',tab==='test');for(const s of visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q))){let row=document.createElement('div');row.className='station'+(current?.url===s.url?' selected':'');row.setAttribute('role','listitem');let tune=document.createElement('button');tune.className='tune';let image=document.createElement('img');image.src=icon(s);image.alt='';image.loading='lazy';image.onerror=()=>{image.onerror=null;image.src='icon.png'};let label=document.createElement('span');label.textContent=s.name;label.title=s.name;tune.append(image,label);tune.onclick=()=>{stationNavHistory=null;start(s)};let star=document.createElement('button');star.className='star';star.textContent=fav.has(s.url)?'★':'☆';star.setAttribute('aria-label','Ulubione: '+s.name);star.setAttribute('aria-pressed',fav.has(s.url));star.onclick=()=>{fav.has(s.url)?fav.delete(s.url):fav.add(s.url);saveList();updateList()};row.append(tune,star);out.append(row)}if(tab==='test'&&!out.childElementCount){const note=document.createElement('p');note.className='test-empty';note.textContent=q?'Nie znaleziono stacji.':'Brak stacji do testów w tej wersji.';out.append(note)}$('stations').replaceChildren(out)}
 function setStatus(message,state){$('status').textContent=message;mode=state;$('live').textContent=state==='play'?'LIVE':state==='loading'?'BUFOROWANIE':state==='pause'?'PAUZA':'STOP';$('play').classList.toggle('active',state==='play');$('pause').classList.toggle('active',state==='pause');if('mediaSession' in navigator){try{if(state!=='loading'||!isIOS||!['A','B','C'].includes(activeIOSMode))navigator.mediaSession.playbackState=state==='play'?'playing':state==='pause'?'paused':'none'}catch{}}}
