@@ -1,0 +1,154 @@
+[
+  {
+    "name": "Radio Kraków",
+    "url": "https://stream3.nadaje.com:9117/radiokrakow"
+  },
+  {
+    "name": "Radio Wnet",
+    "url": "http://audio.radiownet.pl:8000/stream"
+  },
+  {
+    "name": "RMF - Maxxx",
+    "url": "https://rs103-krk.rmfstream.pl/rmf_maxxx"
+  },
+  {
+    "name": "RMF - 80s Disco",
+    "url": "https://rs202-krk-cyfronet.rmfstream.pl/rmf_80s_disco"
+  },
+  {
+    "name": "RMF - Chillout",
+    "url": "https://rs102-krk-cyfronet.rmfstream.pl/rmf_chillout"
+  },
+  {
+    "name": "RMF - Vibe",
+    "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk"
+  },
+  {
+    "name": "RMF - Game Music",
+    "url": "https://rs6-krk2.rmfstream.pl/rmf_gamemusic"
+  },
+  {
+    "name": "RMF - Party",
+    "url": "https://rs201-krk-cyfronet.rmfstream.pl/rmf_party"
+  },
+  {
+    "name": "Radio dla Ciebie - RDC",
+    "url": "https://stream2.nadaje.com:11141/rdc"
+  },
+  {
+    "name": "Muzyczne Radio",
+    "url": "https://stream.rcs.revma.com/umvz3dg5072vv"
+  },
+  {
+    "name": "Polskie Radio PiK",
+    "url": "http://stream1.radiopik.pl:9004/;"
+  },
+  {
+    "name": "Radio Rodzina",
+    "url": "https://sluchaj.radiorodzina.pl/RadioRodzinaWroclawLIVE.mp3"
+  },
+  {
+    "name": "Bezpieczna Podróż",
+    "url": "https://ssl-1.radiohost.pl:9162/;"
+  },
+  {
+    "name": "Wasze Radio FM",
+    "url": "https://sluchaj.link:5443/wasze"
+  },
+  {
+    "name": "Radio Rekord Kielce",
+    "url": "https://stream4.nadaje.com:9855/kielce"
+  },
+  {
+    "name": "Radio Jard",
+    "url": "http://online.jard.pl:8744/jard1"
+  },
+  {
+    "name": "Radio Centrum",
+    "url": "http://shot4.inten.pl:8888/rcfm.mp3"
+  },
+  {
+    "name": "Radio Parada",
+    "url": "https://stream4.nadaje.com:15275/live"
+  },
+  {
+    "name": "Radio 7",
+    "url": "https://stream.radio7.pl:443/radio7.mp3"
+  },
+  {
+    "name": "Radio Park FM",
+    "url": "https://sluchaj2.radiopark.biz.pl:8443/stream"
+  },
+  {
+    "name": "Radio Vanessa",
+    "url": "https://s1.slotex.pl:7358/;"
+  },
+  {
+    "name": "Radio Imperium",
+    "url": "https://stream.radioimperium.pl:8443/stream"
+  },
+  {
+    "name": "Nasze Radio",
+    "url": "https://online.nasze.fm:8443/stream"
+  },
+  {
+    "name": "Radio Warta",
+    "url": "https://s1.slotex.pl:7446/;"
+  },
+  {
+    "name": "Radio Ram",
+    "url": "https://stream2.prw.pl:8001/radioram"
+  },
+  {
+    "name": "Radio Kolor FM",
+    "url": "https://stream.rcs.revma.com/zbq79057xd3vv"
+  },
+  {
+    "name": "Folk Radio",
+    "url": "https://streaming.g-news.pl:8030/fr1"
+  },
+  {
+    "name": "Super FM",
+    "url": "http://stream.super.fm:8000/superfm.mp3"
+  },
+  {
+    "name": "Pop Radio",
+    "url": "https://sluchaj.link:5443/popradio"
+  },
+  {
+    "name": "Radio Alex",
+    "url": "https://srv0.streamradiowy.eu/radioalex?1797150692"
+  },
+  {
+    "name": "Radio Jura",
+    "url": "http://streams.radio90.pl:8000/jura_128kbps_stereo.mp3"
+  },
+  {
+    "name": "Radio Strefa FM",
+    "url": "https://play.strefa.fm:8443/strefa.mp3"
+  },
+  {
+    "name": "Radio Hit",
+    "url": "http://oxr85.internetdsl.tpnet.pl:8000/;"
+  },
+  {
+    "name": "Radio Oko",
+    "url": "http://stream3.nadaje.com:8028/radiooko"
+  },
+  {
+    "name": "Radio Bayer FM",
+    "url": "https://streaming.radio5.com.pl:8888/bayerfm"
+  },
+  {
+    "name": "Radio Italo4You",
+    "url": "https://ssl-1.radiohost.pl:8018/stream"
+  },
+  {
+    "name": "Radio Afera",
+    "url": "https://radio.afera.com.pl/afera128.mp3"
+  },
+  {
+    "name": "Radio Gniezno",
+    "url": "http://stream3.nadaje.com:8012/;"
+  }
+]

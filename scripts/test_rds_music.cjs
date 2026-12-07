@@ -146,3 +146,14 @@ test('Local Plus Gniezno remains separate from Warsaw',()=>{
  assert.notEqual(sandbox.broadcasterSource({...s,url:'https://rs203-krk.rmfstream.pl/rmf_classic'})?.type,'orb-rmf');
  assert.equal(sandbox.broadcasterSource({name:'RMF - Polska Prywatka',url:'https://rs203-krk-cyfronet.rmfstream.pl/rmf_polska_prywatka'}).type,'orb-rmf');
  });
+
+test('test queue includes all unconfirmed stations, except explicit no-RDS',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');
+ const block=s.slice(s.indexOf('const PASSED_TEST_STATION_KEYS'),s.indexOf('function visibleStations'));
+ vm.runInContext(block,sandbox);
+ const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
+ const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,38);
+ assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),true);
+ assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
+});

@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.65',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.66',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -192,9 +192,48 @@ const PASSED_TEST_STATION_KEYS=new Set([
  JSON.stringify(["Radio Leliwa","https://streaming.g-news.pl/radio/8050/leliwa"]),
  JSON.stringify(["Radio Express","https://www.radioexpress.pl/stream1"]),
  JSON.stringify(["MC Radio","https://stream4.nadaje.com:8625/mcradio"]),
- JSON.stringify(["Radio Poznań","http://stream4.nadaje.com:8578/poznan"])
+ JSON.stringify(["Radio Poznań","http://stream4.nadaje.com:8578/poznan"]),
+ JSON.stringify(["Polskie Radio Jedynka","http://stream3.polskieradio.pl:8900/;"]),
+ JSON.stringify(["Polskie Radio Dwójka","http://mp3.polskieradio.pl:8902/;"]),
+ JSON.stringify(["Polskie Radio Trójka","http://mp3.polskieradio.pl:8904/;"]),
+ JSON.stringify(["Polskie Radio Czwórka","http://mp3.polskieradio.pl:8906/;"]),
+ JSON.stringify(["RMF FM","https://rs6-krk2.rmfstream.pl/rmf_fm"]),
+ JSON.stringify(["RMF Classic","https://rs203-krk.rmfstream.pl/rmf_classic"]),
+ JSON.stringify(["Polskie Radio Kierowców","http://stream3.polskieradio.pl:8918/;"]),
+ JSON.stringify(["RMF - 50s","https://rs101-krk.rmfstream.pl/50S"]),
+ JSON.stringify(["RMF - 70s","http://195.150.20.5:8000/rmf_70s"]),
+ JSON.stringify(["RMF - 80s","https://rs9-krk2-cyfronet.rmfstream.pl/80S"]),
+ JSON.stringify(["RMF - 90s","http://31.192.216.5:8000/rmf_90s"]),
+ JSON.stringify(["RMF - 90s Dance","https://rs6-krk2.rmfstream.pl/rmf_90s_dance"]),
+ JSON.stringify(["RMF - 2000s","https://rs6-krk2.rmfstream.pl/rmf_2000"]),
+ JSON.stringify(["RMF - 2010s","https://rs6-krk2.rmfstream.pl/rmf_2010"]),
+ JSON.stringify(["RMF - Ballady","https://rs101-krk-cyfronet.rmfstream.pl/rmf_nostalgia"]),
+ JSON.stringify(["RMF - Dance","https://rs6-krk2.rmfstream.pl/rmf_dance"]),
+ JSON.stringify(["RMF - Dance RnB","https://rs6-krk2.rmfstream.pl/rmf_4"]),
+ JSON.stringify(["RMF - Fitness","http://195.150.20.242:8000/rmf_fitness"]),
+ JSON.stringify(["RMF - Fitness Rock","https://rs6-krk2.rmfstream.pl/rmf_fitness_rock"]),
+ JSON.stringify(["RMF - Gold","https://rs201-krk-cyfronet.rmfstream.pl/rmf_gold"]),
+ JSON.stringify(["RMF - Hard And Heavy","http://rmfstream2.interia.pl:8000/rmf_hard_heavy"]),
+ JSON.stringify(["RMF - Hip Hop","http://rmfstream1.interia.pl:8000/rmf_hip_hop"]),
+ JSON.stringify(["RMF - Hot New","http://rmfstream2.interia.pl:8000/rmf_hot_new"]),
+ JSON.stringify(["RMF - Kolędy","http://195.150.20.5:8000/rmf_koledy"]),
+ JSON.stringify(["RMF - Latino","https://rs101-krk-cyfronet.rmfstream.pl/rmf_latino"]),
+ JSON.stringify(["RMF - Love","https://rs6-krk2.rmfstream.pl/rmf_love"]),
+ JSON.stringify(["RMF - Muzyka Klasyczna","https://rs6-krk2.rmfstream.pl/rmf_muzyka_klasyczna"]),
+ JSON.stringify(["RMF - Niezapomniane Przeboje","https://rs9-krk2-cyfronet.rmfstream.pl/NIEZAPOMNIANEMELODIE"]),
+ JSON.stringify(["RMF - Piosenka Filmowa","https://rs103-krk-cyfronet.rmfstream.pl/rmf_piosenka_filmowa"]),
+ JSON.stringify(["RMF - Piosenka Literacka","https://rs101-krk.rmfstream.pl/rmf_piosenka_literacka"]),
+ JSON.stringify(["RMF - Polska Prywatka","https://rs203-krk-cyfronet.rmfstream.pl/rmf_polska_prywatka"]),
+ JSON.stringify(["RMF - Polski Rock","https://rs6-krk2.rmfstream.pl/rmf_polski_rock"]),
+ JSON.stringify(["RMF - Polskie Przeboje","http://rmfstream1.interia.pl:8000/rmf_polskie_przeboje"]),
+ JSON.stringify(["RMF - PRL","https://rs6-krk2.rmfstream.pl/rmf_prl"]),
+ JSON.stringify(["RMF - Relaks","https://rs203-krk.rmfstream.pl/rmf_relaks"]),
+ JSON.stringify(["RMF - Smooth Jazz","https://rs203-krk.rmfstream.pl/rmf_smooth_jazz"]),
+ JSON.stringify(["RMF - Szanty","https://rs101-krk-cyfronet.rmfstream.pl/rmf_szanty"]),
+ JSON.stringify(["RMF - W Pracy","https://rs6-krk2.rmfstream.pl/rmf_w_pracy"]),
+ JSON.stringify(["Radio Gra","https://rs103-krk-cyfronet.rmfstream.pl/radio_gra"])
 ]);
-function isTestStation(s){const key=JSON.stringify([s.name,s.url]);return !PASSED_TEST_STATION_KEYS.has(key)&&!noMetadata(s)&&(!!broadcasterSource(s)||TEST_STATION_KEYS.has(key)) }
+function isTestStation(s){return !PASSED_TEST_STATION_KEYS.has(JSON.stringify([s.name,s.url]))&&!noMetadata(s)}
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
 function updateList(){let q=$('search').value.toLocaleLowerCase('pl'),out=document.createDocumentFragment();$('all').textContent='LISTA ('+stations.length+')';$('favorites').textContent='★ ULUBIONE ('+fav.size+')';$('all').setAttribute('aria-pressed',tab==='all');$('favorites').setAttribute('aria-pressed',tab==='fav');$('testStations').textContent='DO TESTÓW ('+stations.filter(isTestStation).length+')';$('testStations').setAttribute('aria-pressed',tab==='test');for(const s of visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q))){let row=document.createElement('div');row.className='station'+(current?.url===s.url?' selected':'');row.setAttribute('role','listitem');let tune=document.createElement('button');tune.className='tune';let image=document.createElement('img');image.src=icon(s);image.alt='';image.loading='lazy';image.onerror=()=>{image.onerror=null;image.src='icon.png'};let label=document.createElement('span');label.textContent=s.name;label.title=s.name;tune.append(image,label);tune.onclick=()=>{stationNavHistory=null;start(s)};let star=document.createElement('button');star.className='star';star.textContent=fav.has(s.url)?'★':'☆';star.setAttribute('aria-label','Ulubione: '+s.name);star.setAttribute('aria-pressed',fav.has(s.url));star.onclick=()=>{fav.has(s.url)?fav.delete(s.url):fav.add(s.url);saveList();updateList()};row.append(tune,star);out.append(row)}if(tab==='test'&&!out.childElementCount){const note=document.createElement('p');note.className='test-empty';note.textContent=q?'Nie znaleziono stacji.':'Brak stacji do testów w tej wersji.';out.append(note)}$('stations').replaceChildren(out)}
 function setStatus(message,state){$('status').textContent=message;mode=state;$('live').textContent=state==='play'?'LIVE':state==='loading'?'BUFOROWANIE':state==='pause'?'PAUZA':'STOP';$('play').classList.toggle('active',state==='play');$('pause').classList.toggle('active',state==='pause');if('mediaSession' in navigator){try{if(state!=='loading'||!isIOS||!['A','B','C'].includes(activeIOSMode))navigator.mediaSession.playbackState=state==='play'?'playing':state==='pause'?'paused':'none'}catch{}}}
