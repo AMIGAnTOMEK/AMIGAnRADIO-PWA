@@ -50,3 +50,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
 .now>div{flex:1;min-width:0}#songTitle{color:#ffe0a2;font-size:12px}#songTitle:empty{display:none}#songTitle:not(:empty){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-height:500px) and (orientation:landscape){#songTitle{font-size:10px}}
 
 .playlist .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.playlist .tabs button{white-space:nowrap;min-width:0;font-size:clamp(9px,2.4vw,12px)}@media(max-width:420px){.playlist .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Release-specific testing tab, three equal columns even on mobile. */
+.playlist .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.test-empty{padding:10px;font-size:12px;color:inherit;text-align:center}
