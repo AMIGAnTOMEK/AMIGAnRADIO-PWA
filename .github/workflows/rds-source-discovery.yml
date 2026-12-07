@@ -14,4 +14,4 @@ jobs:
       - run: |
           python3 -m pip install --user playwright==1.51.0
           python3 -m playwright install chromium
-      - run: python3 scripts/probe_malopolskie_media.py
+      - run: python3 scripts/probe_rmf_hls_metadata.py
