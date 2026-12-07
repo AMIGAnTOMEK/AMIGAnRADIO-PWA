@@ -33,12 +33,14 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.45',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.46',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
 let resumeExisting=null,pausedBySystem=false,resumeBusy=false;
 let iosSample=null;
+let wasmEnabled=read('wasmDecoderEnabled',false)===true,wasmSession=null;
+let wasmFallbackStation=null;
 const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const iosAudio={dsp:null,direct:null};
 const mediaSources=new WeakMap();
@@ -87,7 +89,7 @@ function recordDSP(s,url,confirmed,started=false,failed=false){
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):true)}
 function updateList(){let q=$('search').value.toLocaleLowerCase('pl'),out=document.createDocumentFragment();$('all').textContent='LISTA ('+stations.length+')';$('favorites').textContent='★ ULUBIONE ('+fav.size+')';$('all').setAttribute('aria-pressed',tab==='all');$('favorites').setAttribute('aria-pressed',tab==='fav');for(const s of visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q))){let row=document.createElement('div');row.className='station'+(current?.url===s.url?' selected':'');row.setAttribute('role','listitem');let tune=document.createElement('button');tune.className='tune';let image=document.createElement('img');image.src=icon(s);image.alt='';image.loading='lazy';image.onerror=()=>{image.onerror=null;image.src='icon.png'};let label=document.createElement('span');label.textContent=s.name;label.title=s.name;tune.append(image,label);tune.onclick=()=>start(s);let star=document.createElement('button');star.className='star';star.textContent=fav.has(s.url)?'★':'☆';star.setAttribute('aria-label','Ulubione: '+s.name);star.setAttribute('aria-pressed',fav.has(s.url));star.onclick=()=>{fav.has(s.url)?fav.delete(s.url):fav.add(s.url);saveList();updateList()};row.append(tune,star);out.append(row)}$('stations').replaceChildren(out)}
 function setStatus(message,state){$('status').textContent=message;mode=state;$('live').textContent=state==='play'?'LIVE':state==='loading'?'BUFOROWANIE':state==='pause'?'PAUZA':'STOP';$('play').classList.toggle('active',state==='play');$('pause').classList.toggle('active',state==='pause');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=state==='play'?'playing':state==='pause'?'paused':'none'}catch{}}}
-function dispose(){if(iosSample){const sample=iosSample;iosSample=null;sample.controller.abort();try{sample.node?.stop()}catch{}}resumeExisting=null;pausedBySystem=false;resumeBusy=false;endRds();if(mp3Cleanup){const cleanup=mp3Cleanup;mp3Cleanup=null;cleanup();}if(audio)audio.onplaying=audio.onplay=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;if(hls){const instance=hls;hls=null;try{instance.destroy()}catch{}}if(audio){audio.onplaying=audio.onplay=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio.removeAttribute('src');audio.load();if(!isIOS)audio.remove();audio=null}if(graph){for(const node of graph.nodes){try{node.disconnect()}catch{}}graph=null}}
+function dispose(){if(wasmSession){const w=wasmSession;wasmSession=null;w.stop();}if(iosSample){const sample=iosSample;iosSample=null;sample.controller.abort();try{sample.node?.stop()}catch{}}resumeExisting=null;pausedBySystem=false;resumeBusy=false;endRds();if(mp3Cleanup){const cleanup=mp3Cleanup;mp3Cleanup=null;cleanup();}if(audio)audio.onplaying=audio.onplay=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;if(hls){const instance=hls;hls=null;try{instance.destroy()}catch{}}if(audio){audio.onplaying=audio.onplay=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio.removeAttribute('src');audio.load();if(!isIOS)audio.remove();audio=null}if(graph){for(const node of graph.nodes){try{node.disconnect()}catch{}}graph=null}}
 function createAudio(cors){
  const key=cors?'dsp':'direct';
  if(isIOS&&iosAudio[key]){const a=iosAudio[key];delete a.dataset.mseError;return a;}
@@ -221,8 +223,8 @@ function beginRds(s,a,url,id,cors,attempt,started){
  endRds(false);
  const r={station:s,audio:a,url,id,cors,attempt,started,candidates:rdsCandidates(s,url),cursor:0,preferred:null,title:'',lastTimed:0,controller:null,timer:null,cleanup:null};
  rdsSession=r;$('songTitle').textContent='Czekam na tytuł utworu…';$('songTitle').title='';
- r.cleanup=watchTimedRds(r);
- const valid=()=>rdsSession===r&&seq===id&&audio===a&&!a.paused;
+ r.cleanup=a?watchTimedRds(r):null;
+ const valid=()=>rdsSession===r&&seq===id&&(a?audio===a&&!a.paused:!!wasmSession&&mode==='play');
  const schedule=ms=>{if(valid())r.timer=setTimeout(poll,ms)};
  async function poll(){
   if(!valid())return;
@@ -344,12 +346,52 @@ async function verifyPCM(id,ms=5000){
  }
  return {ok:false,db:peak>0?Math.round(20*Math.log10(peak)):null,rawPeak,context:ctx?.state,ready:audio?.readyState,position:audio?.currentTime};
 }
-async function start(s,forceDirect=false,plan=null,index=0,testDSP=false){
+async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWasm=false){
  if(!s)return;
  const id=++seq;const sessionStarted=performance.now();retryDirect=false;retryPlan=null;dispose();current=s;write('last',s.url);
  $('stationName').textContent=s.name;$('stationIcon').src=icon(s);$('stationIcon').onerror=()=>{$('stationIcon').onerror=null;$('stationIcon').src='icon.png'};
  updateList();media(s);
  const sources=streamCandidates(s);
+ if(!skipWasm&&!plan&&!forceDirect&&wasmEnabled){
+  wasmFallbackStation=null;
+  const url=sources.find(u=>!KNOWN_AAC_URLS.has(u)&&!/\.(m3u8|aac|ogg|opus|flac)(?:$|[?#])/i.test(u));
+  if(url){
+   const log=(event,detail='')=>logAttempt(s,url,true,0,sessionStarted,event,detail);
+   setStatus('WebAssembly: łączenie…','loading');setDsp('Dekoder MP3 → PCM (eksperymentalny)');
+   let w;
+   try{
+    log('WASM_START','mpg123-decoder 0.4.8');
+    // Request Web Audio activation before any asynchronous network or decoder work.
+    const resume=ensureContext();resume.catch(()=>{});
+    w=new window.AmigaWasmStream(ctx,log);
+    wasmSession=w;
+    await w.run(url,resume,()=>{
+     if(id!==seq||wasmSession!==w)throw Error('Sesja anulowana');
+     createGraph(null,w.input);
+    },()=>{
+     if(id!==seq||wasmSession!==w)return;
+     setStatus('Odtwarzanie · WASM DSP','play');setDsp('WebAssembly / PCM → korektor i VU L/R');
+     beginRds(s,null,url,id,true,0,sessionStarted);
+    },buffering=>{
+     if(id!==seq||wasmSession!==w)return;
+     setStatus(buffering?'WebAssembly: buforowanie…':'Odtwarzanie · WASM DSP',buffering?'loading':'play');
+     if(!buffering&&!rdsSession)beginRds(s,null,url,id,true,0,sessionStarted);
+    });
+    if(id!==seq||wasmSession!==w)return;
+    throw Error('Koniec strumienia MP3');
+   }catch(e){
+    if(id!==seq)return;
+    if(w&&wasmSession!==w)return;
+    log('WASM_FALLBACK',e.name+': '+e.message);
+    dispose();wasmFallbackStation=s.url;
+    // Keep the user's global preference; use the standard engine for this playback only.
+    start(s,false,null,0,false,true);return;
+   }
+  }else{
+   logAttempt(s,s.url,true,0,sessionStarted,'WASM_FALLBACK','Brak kandydata MP3; zwykły silnik');wasmFallbackStation=s.url;
+  }
+ }
+
  let testSources=streamCandidates(s,true);
  // Test one independently audited mirror per selection; retain the confirmed URL as fallback.
  if(testDSP&&!plan&&!Object.hasOwn(EXTRA_SPEED_MIRRORS,s.url)&&RMF_TEST_MIRRORS[s.url]?.length){
@@ -441,6 +483,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false){
 }
 function stop(){seq++;retryPlan=null;retryDirect=false;dispose();setStatus('Zatrzymano','stop');setDsp('DSP dostępne dla strumieni z CORS.')}
 function pause(system=false){
+ if(wasmSession){seq++;dispose();setStatus(system?'Pauza systemowa':'Pauza','pause');mediaLog('WASM_PAUSE');return;}
  if(iosSample){stop();return;}
  if(!audio)return;
  if(!resumeExisting){seq++;dispose();setStatus('Pauza','pause');mediaLog('MEDIA_PAUSE_CONNECTING');return;}
@@ -448,6 +491,7 @@ function pause(system=false){
  mediaLog(system?'MEDIA_SYSTEM_PAUSE':'MEDIA_USER_PAUSE');
 }
 function play(){
+ if(wasmSession){if(ctx?.state!=='running')ctx?.resume().catch(e=>mediaLog('WASM_CONTEXT_RESUME_FAILED',e.name));return;}
  if(resumeExisting && audio && (audio.paused||mode==='pause'||ctx&&graph&&ctx.state!=='running')){resumeExisting();return;}
  if(mode==='pause'||mode==='stop'||!audio){const p=retryPlan;start(current||visibleStations()[0],retryDirect,p?.plan||null,p?.index||0,p?.testDSP??false);}
 }
@@ -556,7 +600,14 @@ async function testIOSPCM(){
  }catch(e){if(valid()){log('IOS_PCM_TEST_FAILED',stage+'; '+e.name+': '+e.message+'; bytes='+size+'; mime='+mime);stop();notify('Test PCM nieudany: '+stage+'. Zapisz logi.');}}
  finally{clearTimeout(timer);}
 }
+$('wasmDecoder').checked=wasmEnabled;
+$('wasmDecoder').onchange=()=>{
+ wasmEnabled=$('wasmDecoder').checked;write('wasmDecoderEnabled',wasmEnabled);
+ const wasPlaying=mode==='play'||mode==='loading';
+ wasmFallbackStation=null;
+ if(wasPlaying&&current){$('settings').close();start(current);}else notify(wasmEnabled?'Dekoder WebAssembly włączony':'Dekoder WebAssembly wyłączony');
+};
 $('testIOSPCM').hidden=!isIOS;$('testIOSPCM').onclick=testIOSPCM;
-$('retryIOSDSP').hidden=!isIOS;$('retryIOSDSP').onclick=()=>{if(!current){notify('Wybierz stację');return;}clearIOSFailure(current);$('settings').close();start(current,false,null,0,true);};
+$('retryIOSDSP').hidden=!isIOS;$('retryIOSDSP').onclick=()=>{if(!current){notify('Wybierz stację');return;}clearIOSFailure(current);$('settings').close();start(current,false,null,0,true,true);};
 $('showLogs').onclick=()=>{$('logText').value=playbackLog.map(x=>JSON.stringify(x)).join('\n');$('logDialog').showModal()};$('copyLogs').onclick=async()=>{const t=$('logText');try{await navigator.clipboard.writeText(t.value);notify('Skopiowano logi')}catch{t.focus();t.select();notify('Zaznaczono logi — skopiuj ręcznie')}};$('downloadLogs').onclick=()=>{const u=URL.createObjectURL(new Blob([$('logText').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='AMIGAnRADIO-log.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('clearLogs').onclick=()=>{if(confirm('Wyczyścić logi?')){playbackLog=[];write('playbackLog',playbackLog);$('logText').value=''}};
 init();

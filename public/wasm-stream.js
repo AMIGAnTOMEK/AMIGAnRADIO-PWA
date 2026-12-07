@@ -1,0 +1,115 @@
+'use strict';
+// Finite look-ahead scheduling of PCM from the independent mpg123 WebAssembly decoder.
+// No HTMLMediaElement is created here. Fetch still requires HTTPS and valid CORS.
+(function(){
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ function deadline(p,ms,label){
+  let timer;
+  return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms);})]).finally(()=>clearTimeout(timer));
+ }
+ class AmigaWasmStream {
+  constructor(context,log){
+   this.ctx=context;this.log=log;this.input=context.createGain();
+   this.controller=new AbortController();this.nodes=new Set();this.stopped=false;
+   this.reader=null;this.next=0;this.decoder=null;this.ready=false;
+  }
+  stop(){
+   if(this.stopped)return;this.stopped=true;this.controller.abort();
+   if(this.reader)this.reader.cancel().catch(()=>{});
+   for(const node of this.nodes){try{node.stop();node.disconnect();}catch{}}
+   this.nodes.clear();try{this.input.disconnect();}catch{}
+  }
+  check(){if(this.stopped)throw new DOMException('Sesja anulowana','AbortError');}
+  async run(url,resume,connect,onPlaying,onBuffering){
+   let decoder,compiled=false,played=false,bytes=0,total=0,peak=0,rate=0,channels=0,gaps=0,errors=0;
+   let lastLog=performance.now(),lastPCM=performance.now(),contextSuspendedAt=0;
+   let buffering=false;
+   const pending=[];let pendingFrames=0;
+   const flush=()=>{
+    if(!pendingFrames)return;
+    const buffer=this.ctx.createBuffer(channels,pendingFrames,rate);
+    for(let c=0;c<channels;c++){let offset=0;const out=buffer.getChannelData(c);for(const data of pending){out.set(data[c]||data[0],offset);offset+=data[0].length;}}
+    const node=this.ctx.createBufferSource();node.buffer=buffer;node.connect(this.input);
+    const now=this.ctx.currentTime;
+    if(!this.next||this.next<now+0.03){
+     if(this.next){gaps++;this.log('WASM_UNDERRUN','count='+gaps);}
+     this.next=now+0.85;
+    }
+    const begin=this.next;this.next+=buffer.duration;this.nodes.add(node);
+    node.onended=()=>{this.nodes.delete(node);try{node.disconnect();}catch{}};
+    node.start(begin);pending.length=0;pendingFrames=0;
+   };
+   try{
+    const C=window['mpg123-decoder']?.MPEGDecoder;
+    if(!C||typeof WebAssembly==='undefined')throw Error('Dekoder WASM niedostępny');
+    decoder=new C({enableGapless:false});this.decoder=decoder;
+    // Free only after compilation (even when initialization times out).
+    const ready=decoder.ready.then(()=>{compiled=true;});
+    ready.catch(()=>{});
+    await deadline(Promise.all([resume,ready]),8000,'Timeout uruchamiania AudioContext/WASM');
+    this.check();this.log('WASM_READY','context='+this.ctx.state);
+    let response;
+    try{response=await deadline(fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:this.controller.signal}),10000,'Timeout HTTP');}
+    catch(e){this.controller.abort();throw e;}
+    this.check();
+    const mime=response.headers.get('content-type')||'';
+    this.log('WASM_HTTP','status='+response.status+'; mime='+mime);
+    if(!response.ok||!response.body)throw Error('HTTP '+response.status+' / brak strumienia');
+    if(mime&&!/audio\/(mpeg|mp3|x-mpeg|mpeg3|mpg)(?:[;\s]|$)|application\/octet-stream/i.test(mime))throw Error('Format nieobsługiwany: '+mime);
+    if(Number(response.headers.get('icy-metaint')||0)>0)throw Error('Strumień zawiera wtrącone metadane ICY');
+    this.reader=response.body.getReader();
+    connect();lastPCM=performance.now();
+    while(!this.stopped){
+     while(this.next-this.ctx.currentTime>2.7||this.ctx.state!=='running'){
+      this.check();
+      if(this.ctx.state!=='running'){
+       if(!contextSuspendedAt)contextSuspendedAt=performance.now();
+       if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');
+      }else contextSuspendedAt=0;
+      await sleep(80);
+     }
+     let packet;
+     try{packet=await deadline(this.reader.read(),12000,'Timeout danych MP3');}
+     catch(e){this.controller.abort();throw e;}
+     this.check();
+     if(packet.done)throw Error('Strumień zakończony');
+     if(!packet.value?.length)continue;
+     // Small feed blocks bound synchronous decoding and decoded PCM allocations.
+     for(let offset=0;offset<packet.value.length;offset+=8192){
+      this.check();
+      while(this.next-this.ctx.currentTime>2.7){this.check();if(this.ctx.state!=='running')throw Error('AudioContext wstrzymany');await sleep(60);}
+      const chunk=packet.value.subarray(offset,offset+8192);bytes+=chunk.length;
+      const decoded=decoder.decode(chunk);
+      errors+=decoded.errors?.length||0;
+      if(!decoded.samplesDecoded){
+       if(performance.now()-lastPCM>12000||(!total&&bytes>262144))throw Error('Brak zdekodowanych próbek MP3');
+       continue;
+      }
+      const n=decoded.samplesDecoded,r=decoded.sampleRate,c=decoded.channelData.length;
+      if(!Number.isInteger(n)||n<1||!Number.isFinite(r)||r<8000||r>192000||c<1||c>2||decoded.channelData.some(x=>x.length<n))throw Error('Nieprawidłowy format PCM');
+      if(pendingFrames&&(r!==rate||c!==channels))flush();
+      rate=r;channels=c;
+      const data=decoded.channelData.map(x=>x.slice(0,n));
+      for(const ch of data)for(let j=0;j<ch.length;j++)peak=Math.max(peak,Math.abs(ch[j]));
+      pending.push(data);pendingFrames+=n;total+=n;lastPCM=performance.now();
+      if(pendingFrames>=rate*0.18)flush();
+      if(!played&&peak>0.0001&&this.next-this.ctx.currentTime>0.4){
+       played=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,bytes,errors}));onPlaying();
+      }
+      if(!played&&total>rate*12)throw Error('Dekoder zwraca ciszę');
+      if(played){const low=this.next-this.ctx.currentTime<0.08;if(low!==buffering){buffering=low;onBuffering(low);}}
+      if(performance.now()-lastLog>=15000){lastLog=performance.now();this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,bytes,errors,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime)}));}
+     }
+    }
+   }finally{
+    this.stop();
+    if(decoder){
+     if(compiled){try{decoder.free();}catch{}}
+     else decoder.ready.then(()=>decoder.free()).catch(()=>{});
+    }
+    this.decoder=null;
+   }
+  }
+ }
+ window.AmigaWasmStream=AmigaWasmStream;
+})();
