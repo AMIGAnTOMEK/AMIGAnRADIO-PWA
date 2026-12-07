@@ -79,7 +79,7 @@ def fara_sources():
     print("FARA public-player candidates:", found[:12], flush=True)
     return found[:12]
 
-if "Radio Fara" in candidates:
+if "Radio Fara" in candidates and any(r[0]=="Radio Fara" for r in rows):
     candidates["Radio Fara"] = list(dict.fromkeys(fara_sources() + candidates["Radio Fara"]))
 
 

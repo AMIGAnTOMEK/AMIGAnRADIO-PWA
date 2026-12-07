@@ -7,7 +7,7 @@ Polskie Radio Trójka	http://mp3.polskieradio.pl:8904/;	0	Polskie Radio Trójka.
 Polskie Radio Czwórka	http://mp3.polskieradio.pl:8906/;	0	Polskie Radio Czwórka.png
 RMF FM	https://rs6-krk2.rmfstream.pl/rmf_fm	0	RMF FM.png
 Radio ZET	https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01	0	Radio ZET.png
-Radio Plus	https://waw.ic.smcdn.pl/4070-1.mp3	0	Radio Plus.png
+Radio Plus Gniezno	https://pl01.cdn.eurozet.pl/plu-gnz.mp3	0	Radio Plus Gniezno.png
 Radio Złote Przeboje	https://radiostream.pl/tuba8914-1.mp3	0	Radio Złote Przeboje.png
 Radio ESKA	https://waw.ic.smcdn.pl/2070-1.mp3	0	Radio ESKA.png
 Radio Kraków	https://stream3.nadaje.com:9117/radiokrakow	0	Radio Kraków.png
@@ -23,7 +23,7 @@ Radio Tok FM	https://radiostream.pl/tuba10-1.mp3	0	Radio Tok FM.png
 Radio Pogoda	https://radiostream.pl/tuba139-1.mp3	0	Radio Pogoda.png
 Radio 357	https://n-11-26.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0	0	Radio 357.png
 Radio Nowy Świat	https://stream.rcs.revma.com/ypqt40u0x1zuv	0	Radio Nowy Świat.png
-Rock Radio Polska	https://radiostream.pl/tuba9000-1.mp3	0	Rock Radio Polska.png
+KISS FM	https://radiostream.pl/tuba9000-1.mp3	0	Rock Radio Polska.png
 RMF - 50s	https://rs101-krk.rmfstream.pl/50S	0	RMF - 50s.png
 RMF - 70s	http://195.150.20.5:8000/rmf_70s	0	RMF - 70s.png
 RMF - 80s	https://rs9-krk2-cyfronet.rmfstream.pl/80S	0	RMF - 80s.png
@@ -79,9 +79,7 @@ Antyradio - Hard	https://an05.cdn.eurozet.pl/ANTHAR.mp3	0	Antyradio - Hard.png
 Radio dla Ciebie - RDC	https://stream2.nadaje.com:11141/rdc	0	Radio dla Ciebie - RDC.png
 Muzyczne Radio	https://stream.rcs.revma.com/umvz3dg5072vv	0	Muzyczne Radio.png
 Polskie Radio PiK	http://stream1.radiopik.pl:9004/;	0	Polskie Radio PiK.png
-Radio eM	http://sn500.wiara.pl:8000/;	0	Radio eM.png
 Radio Rodzina	https://sluchaj.radiorodzina.pl/RadioRodzinaWroclawLIVE.mp3	0	Radio Rodzina.png
-Radio Victoria	http://stream.v4.radiovictoria.pl:8176/;	0	Radio Victoria.png
 Bezpieczna Podróż	https://ssl-1.radiohost.pl:9162/;	0	Bezpieczna Podróż.png
 Wasze Radio FM	https://sluchaj.link:5443/wasze	0	Wasze Radio FM.png
 Radio Rekord Kielce	https://stream4.nadaje.com:9855/kielce	0	Radio Rekord.png
@@ -91,11 +89,10 @@ Radio Nuta	https://stream.rcs.revma.com/0004tehdxzzuv	0	Radio Nuta.png
 Weekend FM	https://stream.weekendfm.pl/weekendfm_najlepsza	0	Weekend FM.png
 Radio Jard	http://online.jard.pl:8744/jard1	0	Radio Jard.png
 Radio Centrum	http://shot4.inten.pl:8888/rcfm.mp3	0	Radio Centrum.png
-Radio Fara	http://62.133.128.22:8000/;	0	Radio Fara.png
 Twoje Radio	http://65.ip-51-77-59.eu:8100/stream.mp3	0	Twoje Radio.png
 Radio Parada	https://stream4.nadaje.com:15275/live	0	Radio Parada.png
 Radio 7	https://stream.radio7.pl:443/radio7.mp3	0	Radio 7.png
-Radio Park FM	https://sluchaj2.radiopark.biz.pl:8443/tpsapp	0	Radio Park FM.png
+Radio Park FM	https://sluchaj2.radiopark.biz.pl:8443/stream	0	Radio Park FM.png
 Radio Vanessa	https://s1.slotex.pl:7358/;	0	Radio Vanessa.png
 Radio Imperium	https://stream.radioimperium.pl:8443/stream	0	Radio Imperium.png
 Trendy Radio	http://stream.trendyradio.pl:8000/h	0	Trendy Radio.png
@@ -117,14 +114,14 @@ Radio Bon Ton	http://streaming.inten.pl:8022/bonton.mp3	0	Radio Bon Ton.png
 Radio Alex	https://srv0.streamradiowy.eu/radioalex?1797150692	0	Radio Alex.png
 Radio Jura	http://streams.radio90.pl:8000/jura_128kbps_stereo.mp3	0	Radio Jura.png
 Radio Strefa FM	https://play.strefa.fm:8443/strefa.mp3	0	Radio Strefa FM.png
-Radio Anioł Beskidów	http://media.aniolbeskidow.pl:22000/aniolbeskidow	0	Radio Anioł Beskidów.png
 Radio Hit	http://oxr85.internetdsl.tpnet.pl:8000/;	0	Radio Hit.png
 Radio Oko	http://stream3.nadaje.com:8028/radiooko	0	Radio Oko.png
-Radio RDN	https://stream1.dabcom.pl/rdn_mpl	0	Radio RDN.png
 Radio Bayer FM	https://streaming.radio5.com.pl:8888/bayerfm	0	Radio Bayer FM.png
-Radio ONY	https://stream.rcs.revma.com/yxv344rra2zuv	0	Radio ONY.png
+Radio Nysa 93,1 FM	https://stream.rcs.revma.com/nyndavm1198uv	0	Radio Nysa 93,1 FM.png
 Radio Italo4You	https://ssl-1.radiohost.pl:8018/stream	0	Radio Italo4You.png
 Radio Afera	https://radio.afera.com.pl/afera128.mp3	0	Radio Afera.png
+Radio Gniezno	http://stream3.nadaje.com:8012/;	0	Radio Gniezno.png
+Radio Poznań	http://stream4.nadaje.com:8578/poznan	0	Radio Poznań.png
 #FAVORITES
 https://n05-eu3.rcs.revma.com/uwey4ye0gfcwv?rj-ttl=5&rj-tok=AAABohKHLLUAtso1eAP2GGaJ7w&n=81edfcdf728f0d808210
 https://zt.cdn.eurozet.pl/ZETHIT.mp3
