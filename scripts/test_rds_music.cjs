@@ -84,3 +84,22 @@ test('Eurozet thematic wrapper is parsed as data only, with Warsaw freshness',()
  assert.equal(sandbox.officialMusicSource({name:"Antyradio - Hard",url:"https://an05.cdn.eurozet.pl/ANTHAR.mp3"}).url,'https://rds.eurozet.pl/reader/var/anthar_new.json');
  assert.equal(sandbox.officialMusicSource({name:'Antyradio - Classic Rock',url:'https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5'}),null);
 });
+
+const navSource=fs.readFileSync('public/app.js','utf8').split('// BEGIN STATION NAVIGATION')[1].split('// END STATION NAVIGATION')[0];
+vm.runInContext(navSource,sandbox);
+test('station navigation reverses shuffle and preserves forward history',()=>{
+ const list=['a','b','c'].map(url=>({name:url,url}));
+ const step=sandbox.stationStepChoice;
+ const b=step(list,list,'a',1,true,null,()=>0);
+ assert.equal(b.station.url,'b');
+ const c=step(list,list,'b',1,true,b.state,()=>0.99);
+ assert.equal(c.station.url,'c');
+ const back=step(list,list,'c',-1,true,c.state);
+ assert.equal(back.station.url,'b');
+ const forward=step(list,list,'b',1,true,back.state);
+ assert.equal(forward.station.url,'c');
+ assert.equal(step(list,list,'a',-1,true,null).station,null);
+ assert.equal(step(list,list,'a',-1,false,null).station.url,'c');
+ assert.equal(step(list,list,'c',1,false,null).station.url,'a');
+ assert.equal(step([],list,'a',1,false,null).station,null);
+});
