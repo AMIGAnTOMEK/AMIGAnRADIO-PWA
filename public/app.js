@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.50',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.51',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -199,7 +199,7 @@ function publishRds(r,title,source,timed=false){
  if(rdsSession!==r||seq!==r.id||audio!==r.audio||!title||title.toLocaleLowerCase('pl')===r.station.name.trim().toLocaleLowerCase('pl'))return false;
  if(timed){r.lastTimed=Date.now();r.controller?.abort();}
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
- const changed=r.title!==title;r.title=title;if(!timed)r.preferred=source;confirmRds(r.station);
+ const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed)r.preferred=source;confirmRds(r.station);
  $('songTitle').textContent=title;$('songTitle').title=title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',(timed?'HLS ID3':r.statusSources?.has(source)?'Icecast JSON':'ICY')+'; title='+title);
  return true;
@@ -324,10 +324,40 @@ function watchTimedRds(r){
  tracks.addEventListener('addtrack',added);for(const track of Array.from(tracks))consume(track);
  return ()=>{tracks.removeEventListener('addtrack',added);handlers.forEach(fn=>fn())};
 }
+// Official live programme API, browser CORS confirmed in run 47808923411.
+const TOK_PROGRAM_URL='https://api.podcast.radioagora.pl/api/nowPlayingForMobile';
+function officialProgramSource(s){return s.name==='Radio Tok FM'&&s.url==='https://radiostream.pl/tuba10-1.mp3'?TOK_PROGRAM_URL:null;}
+async function fetchOfficialProgram(url,controller){
+ const timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
+  if(!response.ok)return {title:'',reason:'PROGRAM_HTTP_'+response.status};
+  const data=await response.json();
+  const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const get=k=>parts.find(p=>p.type===k)?.value||'';
+  const now=get('year')+'-'+get('month')+'-'+get('day')+' '+get('hour')+':'+get('minute');
+  const valid=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(x);
+  const items=Array.isArray(data.current)?data.current.filter(x=>x.on_air===true&&valid(x.start_datetime)&&valid(x.end_datetime)&&x.start_datetime<=now&&now<x.end_datetime):[];
+  if(items.length!==1)return {title:'',reason:'PROGRAM_NO_CURRENT'};
+  const name=cleanRds(items[0].name),topic=cleanRds(items[0].title);
+  return {title:name&&topic&&name!==topic?name+' — '+topic:name||topic,reason:'OK_PROGRAM'};
+ }catch(e){return {title:'',reason:e.name==='AbortError'?'PROGRAM_TIMEOUT':'PROGRAM_NETWORK_OR_JSON'};}
+ finally{clearTimeout(timer);controller.abort();}
+}
+function publishProgram(r,title,source){
+ if(rdsSession!==r||seq!==r.id||audio!==r.audio||!title)return false;
+ const changed=r.title!==title||r.kind!=='programme';
+ r.title=title;r.kind='programme';r.preferred=source;
+ $('songTitle').textContent='Audycja: '+title;$('songTitle').title='Aktualna audycja · oficjalne API TOK FM';
+ media(r.station,title);
+ if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_PROGRAM','TOK FM API; '+title);
+ return true;
+}
 function beginRds(s,a,url,id,cors,attempt,started){
  endRds(false);
  const statusSources=alternateStatusSources(s,url);
- const r={station:s,audio:a,url,id,cors,attempt,started,statusSources,candidates:[...new Set([...statusSources.keys(),...rdsCandidates(s,url)])],cursor:0,preferred:null,title:'',lastTimed:0,controller:null,timer:null,cleanup:null};
+ const programSource=officialProgramSource(s);
+ const r={station:s,audio:a,url,id,cors,attempt,started,statusSources,programSource,candidates:[...new Set([programSource,...statusSources.keys(),...rdsCandidates(s,url)].filter(Boolean))],cursor:0,preferred:null,title:'',kind:null,lastTimed:0,controller:null,timer:null,cleanup:null};
  rdsSession=r;$('songTitle').textContent='Czekam na tytuł utworu…';$('songTitle').title='';
  r.cleanup=a?watchTimedRds(r):null;
  const valid=()=>rdsSession===r&&seq===id&&(a?audio===a&&!a.paused:!!wasmSession&&mode==='play');
@@ -339,9 +369,12 @@ function beginRds(s,a,url,id,cors,attempt,started){
   const source=r.preferred||r.candidates[r.cursor%r.candidates.length];
   const controller=new AbortController();r.controller=controller;
   const endpoint=r.statusSources.get(source);
-  const result=endpoint?await fetchStatusTitle(endpoint,controller):await fetchIcyTitle(source,controller);
+  const program=source===r.programSource;
+  const result=program?await fetchOfficialProgram(source,controller):endpoint?await fetchStatusTitle(endpoint,controller):await fetchIcyTitle(source,controller);
   if(!valid())return;r.controller=null;
-  if(result.title&&publishRds(r,result.title,source)){if(result.reason==='OK_AUDITED_INTERVAL')logAttempt(s,source,cors,attempt,started,'RDS_ICY_INTERVAL_CONFIRMED','8192; poprawna ramka ICY');schedule(15000);return}
+  if(program&&result.title&&publishProgram(r,result.title,source)){schedule(30000);return;}
+  if(program&&r.kind==='programme'){r.title='';r.kind=null;$('songTitle').textContent='Brak aktualnej audycji';$('songTitle').title='';media(s);}
+  if(!program&&result.title&&publishRds(r,result.title,source)){if(result.reason==='OK_AUDITED_INTERVAL')logAttempt(s,source,cors,attempt,started,'RDS_ICY_INTERVAL_CONFIRMED','8192; poprawna ramka ICY');schedule(15000);return}
   if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
   r.preferred=null;r.cursor=(r.candidates.indexOf(source)+1)%r.candidates.length;
   if(result.title&&rdsNoise(result.title,s)&&r.title){r.title='';$('songTitle').textContent='Brak tytułu utworu';$('songTitle').title='';media(s);}
