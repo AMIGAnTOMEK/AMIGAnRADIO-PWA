@@ -125,8 +125,13 @@ test('verified broadcaster metadata, strict freshness and approved exceptions',(
  vm.runInContext("(function(){\nconst assert=(v,msg)=>{if(!v)throw Error(msg)};\nconst now=Date.parse('2026-12-07T20:12:00Z');\nconst p=(type,data,station='')=>parseBroadcaster({type,station},data,now);\nassert(p('rmf',[{order:0,timestamp:now/1000-40,lenght:'200',author:'A',title:'B'}]).title==='A – B','rmf fresh');\nassert(!p('rmf',[{order:0,timestamp:now/1000-900,lenght:'200',author:'A',title:'B'}]).title,'rmf stale');\nassert(p('euro',{now:{artist:'A_B [AC]',title:'C',startDate:'2026-12-07 21:11:00',endDate:'2026-12-07 21:15:00'}}).title==='A B – C','euro live');\nassert(!p('euro',{now:{artist:'A',title:'B',startDate:'2026-12-07 20:00:00',duration:'2026'}}).title,'euro invalid duration');\nassert(!p('tuba',[{artist_name:'Radio Pogoda',song_title:''},{artist_name:'Older',song_title:'Song'}]).title,'tuba first only');\nassert(p('revma',{artist:'Song',title:'Artist'},'Yanosik 80').title==='Artist – Song','revma reversed');\nassert(p('revma',{artist:'Radio Nowy Świat',title:'Pion i poziom!'},'Radio Nowy Świat').kind==='programme','revma show');\nassert(!p('kolor',{updated:'2026-12-07 21:12:00',now:{artist:'7gru2026',title:'Radio Kolor 103 FM',dont_log:true}}).title,'kolor no title');\nassert(p('357',{t:'2026-12-07 21:11:59',p:{n:'Plac na rozdrożu',a:'Grażyna Morek'}}).kind==='programme','357 programme');\nassert(p('leliwa',{is_online:true,station:{shortcode:'leliwa'},now_playing:{played_at:now/1000-30,duration:0,song:{artist:'A',title:'B'}}}).title==='A – B','azuracast');\nassert(p('mc',{data:{now:{ts:now/1000-60,who:'A',what:'B'}}}).title==='A – B','mc');\nassert(broadcasterSource({name:'Radio Rekord Kielce',url:'https://stream4.nadaje.com:9855/kielce'})===null,'rekord separate status');\nassert(broadcasterSource({name:'Polskie Radio Dwójka',url:'http://mp3.polskieradio.pl:8902/;'}).type==='pr','pr2');\nassert(!broadcasterSource({name:'RMF - Game Music',url:'https://rs6-krk2.rmfstream.pl/rmf_gamemusic'}),'legacy RMF');\nassert(noMetadata({name:'Radio Bon Ton'}),'no rds');\nassert(Object.keys(BROADCASTER_RMF_MOUNTS).length===256,'mount catalogue');\nassert(p('zpr',{current:{is_published:true,artists:['Queen'],name:'Song'}}).title==='Queen – Song','zpr');\nassert(!p('zpr',{current:null,pasts:[{artists:['Queen'],name:'Old'}]}).title,'zpr no history');\nreturn 18;})()",sandbox);
 });
 
-test('Warsaw Plus uses the matching ZPR station ID',()=>{
- const s={name:'Radio Plus Warszawa',url:'https://waw.ic.smcdn.pl/4990-1.mp3'};
- assert.equal(sandbox.broadcasterSource(s).id,'4990');
- assert.equal(sandbox.officialMusicSource(s).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/4990/');
+test('Local Plus Gniezno remains separate from Warsaw',()=>{
+ const s={name:'Radio Plus Gniezno',url:'https://pl01.cdn.eurozet.pl/plu-gnz.mp3'};
+ assert.equal(sandbox.broadcasterSource(s).type,'plus');
+ assert.equal(sandbox.broadcasterSource({name:'Radio Plus Warszawa',url:'https://waw.ic.smcdn.pl/4990-1.mp3'}),null);
+ const csv=fs.readFileSync('public/default_playlist.csv','utf8');
+ assert.ok(csv.includes(s.name+'\t'+s.url+'\t'));
+ assert.ok(!csv.includes('https://waw.ic.smcdn.pl/4990-1.mp3'));
+ const alternatives=JSON.parse(fs.readFileSync('public/stream-alternatives.json','utf8'));
+ assert.equal(alternatives[s.url][0],'https://a.tunzilla.com/http://pl01.cdn.eurozet.pl/plu-gnz.mp3');
 });

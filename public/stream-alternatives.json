@@ -256,5 +256,8 @@
   ],
   "http://stream4.nadaje.com:8578/poznan": [
     "https://a.tunzilla.com/http://stream4.nadaje.com:8578/poznan"
+  ],
+  "https://pl01.cdn.eurozet.pl/plu-gnz.mp3": [
+    "https://a.tunzilla.com/http://pl01.cdn.eurozet.pl/plu-gnz.mp3"
   ]
 }
