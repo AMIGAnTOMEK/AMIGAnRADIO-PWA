@@ -250,5 +250,11 @@
     "https://rs203-krk.rmfstream.pl/rmf_gamemusic",
     "https://rs101-krk.rmfstream.pl/rmf_gamemusic",
     "https://rs6-krk2.rmfstream.pl/rmf_gamemusic"
+  ],
+  "http://stream3.nadaje.com:8012/;": [
+    "https://a.tunzilla.com/http://stream3.nadaje.com:8012/;"
+  ],
+  "http://stream4.nadaje.com:8578/poznan": [
+    "https://a.tunzilla.com/http://stream4.nadaje.com:8578/poznan"
   ]
 }
