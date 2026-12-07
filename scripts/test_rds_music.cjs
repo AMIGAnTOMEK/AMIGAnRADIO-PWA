@@ -41,3 +41,22 @@ test('Eurozet history freshness, programme gaps and exact station mapping',()=>{
  assert.equal(sandbox.officialMusicSource({name:'Antyradio - Classic Rock',url:'https://an02.cdn.eurozet.pl/ant-web.mp3'}),null);
  assert.throws(()=>sandbox.eurozetHourUrl('other',1796644800));
 });
+
+test('ZPR only current published music and exact station mapping',()=>{
+ assert.equal(sandbox.parseZprMusic({current:{artists:['Queen'],name:"Don't Stop Me Now",is_published:true}}),"Queen – Don't Stop Me Now");
+ assert.equal(sandbox.parseZprMusic({current:null,pasts:[{artists:['Old'],name:'Old song',is_published:true}]}),'');
+ assert.equal(sandbox.parseZprMusic({current:{artists:['Artist'],name:'Song',is_published:false}}),'');
+ assert.equal(sandbox.parseZprMusic({current:{artists:['A','B'],name:'Song',is_published:true}}),'A / B – Song');
+ assert.equal(sandbox.officialMusicSource({name:"Radio Plus",url:"https://waw.ic.smcdn.pl/4070-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/4070/');
+ assert.equal(sandbox.officialMusicSource({name:"Radio ESKA",url:"https://waw.ic.smcdn.pl/2070-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/2070/');
+ assert.equal(sandbox.officialMusicSource({name:"Radio Vox FM",url:"https://waw.ic.smcdn.pl/3990-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/3990/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA - Do Pracy",url:"https://ic2.smcdn.pl/6140-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6140/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA - Impreska",url:"https://waw.ic.smcdn.pl/6030-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6030/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA - Rap 20",url:"https://waw.ic.smcdn.pl/6190-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6190/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA Rock",url:"https://waw.ic.smcdn.pl/5380-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/5380/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA Rock - Klasyka Rocka",url:"https://waw.ic.smcdn.pl/6070-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6070/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA Rock - Rock Ballads",url:"https://waw.ic.smcdn.pl/6010-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6010/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA Rock - Teraz Polski Rock",url:"https://waw.ic.smcdn.pl/6090-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/6090/');
+ assert.equal(sandbox.officialMusicSource({name:"ESKA - Hity na Czasie",url:"https://waw.ic.smcdn.pl/2980-1.mp3"}).url,'https://front-api.grupazprmedia.pl/music/v2/now_playing/2980/');
+ assert.equal(sandbox.officialMusicSource({name:'Radio Plus',url:'https://waw.ic.smcdn.pl/4990-1.mp3'}),null);
+});

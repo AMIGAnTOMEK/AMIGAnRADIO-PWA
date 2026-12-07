@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.54',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.55',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -144,9 +144,17 @@ function recordDSP(s,url,confirmed,started=false,failed=false){
 }
 // Release-specific test queue; no changes to saved station list or favourites.
 const TEST_STATION_KEYS=new Set([
- JSON.stringify(["Radio ZET","https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01"]),
- JSON.stringify(["Antyradio","https://an02.cdn.eurozet.pl/ant-web.mp3"]),
- JSON.stringify(["Meloradio FM","https://ml.cdn.eurozet.pl/mel-net.mp3"])
+ JSON.stringify(["Radio Plus","https://waw.ic.smcdn.pl/4070-1.mp3"]),
+ JSON.stringify(["Radio ESKA","https://waw.ic.smcdn.pl/2070-1.mp3"]),
+ JSON.stringify(["Radio Vox FM","https://waw.ic.smcdn.pl/3990-1.mp3"]),
+ JSON.stringify(["ESKA - Do Pracy","https://ic2.smcdn.pl/6140-1.mp3"]),
+ JSON.stringify(["ESKA - Impreska","https://waw.ic.smcdn.pl/6030-1.mp3"]),
+ JSON.stringify(["ESKA - Rap 20","https://waw.ic.smcdn.pl/6190-1.mp3"]),
+ JSON.stringify(["ESKA Rock","https://waw.ic.smcdn.pl/5380-1.mp3"]),
+ JSON.stringify(["ESKA Rock - Klasyka Rocka","https://waw.ic.smcdn.pl/6070-1.mp3"]),
+ JSON.stringify(["ESKA Rock - Rock Ballads","https://waw.ic.smcdn.pl/6010-1.mp3"]),
+ JSON.stringify(["ESKA Rock - Teraz Polski Rock","https://waw.ic.smcdn.pl/6090-1.mp3"]),
+ JSON.stringify(["ESKA - Hity na Czasie","https://waw.ic.smcdn.pl/2980-1.mp3"])
 ]);
 function isTestStation(s){return TEST_STATION_KEYS.has(JSON.stringify([s.name,s.url]))}
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
@@ -208,7 +216,7 @@ function publishRds(r,title,source,timed=false){
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
  const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed)r.preferred=source;confirmRds(r.station);
  const music=!timed&&source===r.musicSource?.url?r.musicSource:null;
- const label=timed?'HLS ID3':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':r.statusSources?.has(source)?'Icecast JSON':'ICY';
+ const label=timed?'HLS ID3':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='zpr'?'ZPR API':r.statusSources?.has(source)?'Icecast JSON':'ICY';
  $('songTitle').textContent=title;$('songTitle').title=music?.type==='tuba'?'Ostatni utwór zgłoszony przez Tuba API; może pozostać podczas przerw: '+title:label+' · '+title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',label+'; title='+title);
  return true;
@@ -368,7 +376,24 @@ const TUBA_MUSIC_URL='https://fm.tuba.pl/api3/onStation?limit=5&format=json&resi
 const YANOSIK_CMS_URL='https://radioyanosikcms.neptis.pl/api/radios?populate=*';
 const YANOSIK_80_HLS='https://n05-eu1.rcs.revma.com/uwey4ye0gfcwv/5_1wuwx9xwlka9m02/playlist.m3u8';
 const EUROZET_HISTORY='https://rds.eurozet.pl/reader/history.php';
+// Official ZPR catalog matches mount numbers; browser CORS 200: run 47859616310.
+const ZPR_MUSIC_URL='https://front-api.grupazprmedia.pl/music/v2/now_playing/';
+const ZPR_MUSIC_IDS=new Map([
+ [JSON.stringify(["Radio Plus","https://waw.ic.smcdn.pl/4070-1.mp3"]),4070],
+ [JSON.stringify(["Radio ESKA","https://waw.ic.smcdn.pl/2070-1.mp3"]),2070],
+ [JSON.stringify(["Radio Vox FM","https://waw.ic.smcdn.pl/3990-1.mp3"]),3990],
+ [JSON.stringify(["ESKA - Do Pracy","https://ic2.smcdn.pl/6140-1.mp3"]),6140],
+ [JSON.stringify(["ESKA - Impreska","https://waw.ic.smcdn.pl/6030-1.mp3"]),6030],
+ [JSON.stringify(["ESKA - Rap 20","https://waw.ic.smcdn.pl/6190-1.mp3"]),6190],
+ [JSON.stringify(["ESKA Rock","https://waw.ic.smcdn.pl/5380-1.mp3"]),5380],
+ [JSON.stringify(["ESKA Rock - Klasyka Rocka","https://waw.ic.smcdn.pl/6070-1.mp3"]),6070],
+ [JSON.stringify(["ESKA Rock - Rock Ballads","https://waw.ic.smcdn.pl/6010-1.mp3"]),6010],
+ [JSON.stringify(["ESKA Rock - Teraz Polski Rock","https://waw.ic.smcdn.pl/6090-1.mp3"]),6090],
+ [JSON.stringify(["ESKA - Hity na Czasie","https://waw.ic.smcdn.pl/2980-1.mp3"]),2980]
+]);
 function officialMusicSource(s){
+ const zprId=ZPR_MUSIC_IDS.get(JSON.stringify([s.name,s.url]));
+ if(zprId)return {type:'zpr',url:ZPR_MUSIC_URL+zprId+'/'};
  if(s.name==="Radio ZET"&&s.url==="https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01")return {type:'eurozet',url:EUROZET_HISTORY+'?emitter=radiozet',emitter:'radiozet'};
  if(s.name==="Antyradio"&&s.url==="https://an02.cdn.eurozet.pl/ant-web.mp3")return {type:'eurozet',url:EUROZET_HISTORY+'?emitter=antyradio',emitter:'antyradio'};
  if(s.name==="Meloradio FM"&&s.url==="https://ml.cdn.eurozet.pl/mel-net.mp3")return {type:'eurozet',url:EUROZET_HISTORY+'?emitter=zetgold',emitter:'zetgold'};
@@ -485,10 +510,23 @@ async function fetchEurozetMusic(source,controller){
  const previous=await eurozetSandbox(source.emitter,hour-3600,controller.signal);
  return previous.rows?parseEurozetMusic(previous.rows,now):{title:'',reason:previous.reason};
 }
+function parseZprMusic(data){
+ const x=data?.current;
+ if(!x||x.is_published!==true||!Array.isArray(x.artists)||!x.artists.length||x.artists.length>12)return '';
+ const artists=x.artists.map(cleanRds).filter(Boolean);
+ const track=cleanRds(x.name);
+ return artists.length&&track?artists.join(' / ')+' – '+track:'';
+}
 async function fetchOfficialMusic(source,controller){
  const timer=setTimeout(()=>controller.abort(),9000);
  try{
   if(source.type==='eurozet')return await fetchEurozetMusic(source,controller);
+  if(source.type==='zpr'){
+   const r=await boundedMetadataText(source.url,controller,131072);
+   if(r.text===undefined)return {title:'',reason:r.reason};
+   const title=parseZprMusic(JSON.parse(r.text));
+   return {title,reason:title?'OK_ZPR':'ZPR_NO_TRACK'};
+  }
   if(source.type==='tuba'){
    const r=await boundedMetadataText(source.url,controller,131072);
    if(r.text===undefined)return {title:'',reason:r.reason};
@@ -551,7 +589,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
    if(result.reason==='OK_AUDITED_INTERVAL')logAttempt(s,source,cors,attempt,started,'RDS_ICY_INTERVAL_CONFIRMED','8192; poprawna ramka ICY');
    schedule(music&&r.musicSource.type==='revma-hls'?10000:music&&r.musicSource.type==='eurozet'?30000:15000);return;
   }
-  if(music&&r.musicSource.type==='eurozet'&&['EUROZET_NO_RECENT','EUROZET_AMBIGUOUS'].includes(result.reason)){
+  if(music&&((r.musicSource.type==='eurozet'&&['EUROZET_NO_RECENT','EUROZET_AMBIGUOUS'].includes(result.reason))||(r.musicSource.type==='zpr'&&result.reason==='ZPR_NO_TRACK'))){
    if(r.title){r.title='';r.kind=null;media(s);}
    $('songTitle').textContent='Brak aktualnego tytułu';$('songTitle').title=result.reason;
    r.preferred=source;logAttempt(s,source,cors,attempt,started,'RDS_UNAVAILABLE',result.reason);schedule(30000);return;
