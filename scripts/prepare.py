@@ -1,6 +1,6 @@
 from pathlib import Path
 import hashlib, json, shutil, zipfile, os
-from PIL import Image
+from PIL import Image, ImageChops
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
 if dist.exists(): shutil.rmtree(dist)
@@ -24,8 +24,34 @@ icon_data=(dist/'icon.png').read_bytes()
 assert hashlib.sha1(f'blob {len(icon_data)}\0'.encode()+icon_data).hexdigest()=='616632da6b54312d87f31672e1aeb5da1d64fe96','Icon SHA mismatch'
 with Image.open(dist/'icon.png') as im:
     im=im.convert('RGBA')
+    # Keep the original artwork; trim dark padding, not the radio graphic.
+    from PIL import ImageOps
+    rgb=Image.new('RGB', im.size, '#111920')
+    rgb.paste(im, (0,0), im.getchannel('A'))
+    lum=ImageOps.grayscale(rgb)
+    mask=lum.point(lambda p: 255 if p>=46 else 0)
+    w,h=rgb.size
+    pix=mask.load()
+    xs=[x for x in range(w) if sum(pix[x,y]>0 for y in range(h))>=max(2,h//100)]
+    ys=[y for y in range(h) if sum(pix[x,y]>0 for x in range(w))>=max(2,w//100)]
+    if xs and ys:
+        left,top,right,bottom=min(xs),min(ys),max(xs)+1,max(ys)+1
+        side=min(max(w,h),int(max(right-left,bottom-top)*1.12+2))
+        side=max(side,int(min(w,h)*0.45))
+        cx,cy=(left+right)//2,(top+bottom)//2
+        left=max(0,min(w-side,cx-side//2));top=max(0,min(h-side,cy-side//2))
+        art=rgb.crop((left,top,min(w,left+side),min(h,top+side)))
+    else:
+        art=rgb
     for size in (192,512):
-        im.resize((size,size),Image.Resampling.LANCZOS).save(dist/f'icon-{size}.png')
+        standard=ImageOps.fit(art,(size,size),Image.Resampling.LANCZOS)
+        standard.save(dist/f'icon-{size}.png')
+        # Opaque dark canvas; keep meaningful center content away from launcher mask.
+        maskable=Image.new('RGB',(size,size),'#111920')
+        inset=round(size*0.14); inner=size-2*inset
+        maskable.paste(ImageOps.fit(art,(inner,inner),Image.Resampling.LANCZOS),(inset,inset))
+        maskable.save(dist/f'icon-maskable-{size}.png')
+    ImageOps.fit(art,(512,512),Image.Resampling.LANCZOS).save(dist/'icon.png')
 extra=json.loads((root/'assets/picon-extra-sha.json').read_text())
 for name, sha in extra.items():
     data=(root/'assets/picon-extra'/name).read_bytes()
@@ -37,5 +63,5 @@ assert len({row[1] for row in rows})==len(rows), 'Duplicate station URL'
 for filename in ('sw.js','app.js','index.html'):
     file=dist/filename
     file.write_text(file.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
-(dist/'version.json').write_text(json.dumps({'version':'0.1.74','commit':os.environ.get('GITHUB_SHA','local')}))
+(dist/'version.json').write_text(json.dumps({'version':'0.1.75','commit':os.environ.get('GITHUB_SHA','local')}))
 print(f'Validated {len(rows)} stations; {len(actual)} archive picons, {len(extra)} additional exact picons ')

@@ -153,7 +153,7 @@ test('test queue includes all unconfirmed stations, except explicit no-RDS',()=>
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,21);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,20);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),true);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -259,4 +259,17 @@ test('0.1.74 background clock excludes suspension and unverified playback',()=>{
  assert.equal(c(1000,false,true,'pause',true),0);
  assert.equal(c(30000,false,true,'play',true),0);
  assert.equal(c(1000,false,false,'loading',false),1000);
+});
+
+test('0.1.75 completed Bezpieczna Podróż excluded and retests kept',()=>{
+ assert.equal(sandbox.isTestStation({name:'Bezpieczna Podróż',url:'https://ssl-1.radiohost.pl:9162/;'}),false);
+ assert.equal(sandbox.isTestStation({name:'Radio Kolor FM',url:'https://stream.rcs.revma.com/zbq79057xd3vv'}),true);
+ assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),true);
+});
+test('0.1.75 reports distinguish requested and actual decoders',()=>{
+ assert.equal(sandbox.autoTestSummary([{result:'WASM_PCM_CONFIRMED'}],[],1000).engine,'WASM');
+ assert.equal(sandbox.autoTestSummary([{result:'DSP_CONFIRMED'}],[],1000).engine,'STANDARD');
+ assert.equal(sandbox.autoTestSummary([{result:'WASM_PCM_CONFIRMED'},{result:'DSP_CONFIRMED'}],[],1000).engine,'WASM+STANDARD');
+ const m=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
+ assert.equal(m.short_name,'ARadio PWA');assert.equal(m.icons.filter(i=>i.purpose==='maskable').length,2);
 });

@@ -33,13 +33,14 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.74',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);recordAutoTestEvent(s,playbackLog.at(-1));}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.75',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);recordAutoTestEvent(s,playbackLog.at(-1));}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
 let resumeExisting=null,pausedBySystem=false,resumeBusy=false;
 let iosSample=null;
-let wasmEnabled=read('wasmDecoderEnabled',false)===true,wasmSession=null;
+if(!read('migration_test_defaults_075',false)){write('wasmDecoderEnabled',true);write('autoTestBackground074',true);write('migration_test_defaults_075',true);}
+let wasmEnabled=read('wasmDecoderEnabled',true)===true,wasmSession=null;
 let wasmFallbackStation=null;
 let aacWasmEnabled=read('aacWasmEnabled049',false)===true,sourcePcm=null;
 let streamFormats=read('streamFormats049',{});
@@ -248,11 +249,11 @@ const PASSED_TEST_STATION_KEYS=new Set([
  JSON.stringify(["Radio Italo4You","https://ssl-1.radiohost.pl:8018/stream"]),
  JSON.stringify(["Radio Afera","https://radio.afera.com.pl/afera128.mp3"])
 ]);
-const RETEST_072_KEYS=new Set([["Radio Kolor FM","https://stream.rcs.revma.com/zbq79057xd3vv"],["Radio Gniezno","http://stream3.nadaje.com:8012/;"],["Bezpieczna Podróż","https://ssl-1.radiohost.pl:9162/;"]].map(x=>JSON.stringify(x)));
-for(const pair of [["Radio Ram","https://stream2.prw.pl:8001/radioram"],["RMF - K-pop","https://rs6-krk2.rmfstream.pl/rmf_gamemusic"]])PASSED_TEST_STATION_KEYS.add(JSON.stringify(pair));
+const RETEST_072_KEYS=new Set([["Radio Kolor FM","https://stream.rcs.revma.com/zbq79057xd3vv"],["Radio Gniezno","http://stream3.nadaje.com:8012/;"],].map(x=>JSON.stringify(x)));
+for(const pair of [["Radio Ram","https://stream2.prw.pl:8001/radioram"],["RMF - K-pop","https://rs6-krk2.rmfstream.pl/rmf_gamemusic"],["Bezpieczna Podróż","https://ssl-1.radiohost.pl:9162/;"]])PASSED_TEST_STATION_KEYS.add(JSON.stringify(pair));
 const PENDING_072_KEYS=new Set([["Radio Kraków","https://stream3.nadaje.com:9117/radiokrakow"],["Radio Wnet","http://audio.radiownet.pl:8000/stream"],["RMF - Vibe","https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk"],["Radio dla Ciebie - RDC","https://stream2.nadaje.com:11141/rdc"],["Muzyczne Radio","https://stream.rcs.revma.com/umvz3dg5072vv"],["Wasze Radio FM","https://sluchaj.link:5443/wasze"],["Radio Jard","http://online.jard.pl:8744/jard1"],["Radio Centrum","http://shot4.inten.pl:8888/rcfm.mp3"],["Radio Parada","https://stream4.nadaje.com:15275/live"],["Radio 7","https://stream.radio7.pl:443/radio7.mp3"],["Radio Park FM","https://sluchaj2.radiopark.biz.pl:8443/stream"],["Nasze Radio","https://online.nasze.fm:8443/stream"],["Radio Warta","https://s1.slotex.pl:7446/;"],["Folk Radio","https://streaming.g-news.pl:8030/fr1"],["Pop Radio","https://sluchaj.link:5443/popradio"],["Radio Hit","http://oxr85.internetdsl.tpnet.pl:8000/;"],["Radio Oko","http://stream3.nadaje.com:8028/radiooko"],["Radio Bayer FM","https://streaming.radio5.com.pl:8888/bayerfm"]].map(x=>JSON.stringify(x)));
 const pending072=s=>PENDING_072_KEYS.has(JSON.stringify([s.name,s.url]))||(s.name==='Radio Kolor FM'&&s.url==='https://stream.rcs.revma.com/zbq79057xd3vv');
-let stable072=read('rdsStable073',{});
+let stable072=read('rdsStable075',{});
 if(!stable072||typeof stable072!=='object'||Array.isArray(stable072))stable072={};
 function advanceRdsStability(previous,title,now){
  const p=previous&&now-previous.last<=65000&&now>=previous.last?previous:{first:now,last:now,count:0,firstTitle:title,changed:false};
@@ -263,7 +264,7 @@ function noteStable072(r,title){
  if(!RETEST_072_KEYS.has(key)||stable072[key]===true)return;
  const p=r.stability072=advanceRdsStability(r.stability072,title,Date.now());
  if(p.count>=3&&p.changed&&p.last-p.first>=120000){
-  stable072={...stable072,[key]:true};write('rdsStable073',stable072);
+  stable072={...stable072,[key]:true};write('rdsStable075',stable072);
   logAttempt(r.station,r.url,r.cors,r.attempt,r.started,'RDS_STABILITY_CONFIRMED','Two different titles; continuous successful polling >=120 s');updateList();
  }
 }
@@ -328,9 +329,9 @@ function publishRds(r,title,source,timed=false){
  if(rdsSession!==r||seq!==r.id||audio!==r.audio||!title||title.toLocaleLowerCase('pl')===r.station.name.trim().toLocaleLowerCase('pl'))return false;
  if(timed){r.lastTimed=Date.now();r.controller?.abort();}
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
- const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed)r.preferred=source;confirmRds(r.station);noteStable072(r,title);recordAutoTestTitle(r,title,source);
+ const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed&&r.candidates.includes(source))r.preferred=source;confirmRds(r.station);noteStable072(r,title);recordAutoTestTitle(r,title,source);
  const music=!timed&&source===r.musicSource?.url?r.musicSource:null;
- const label=timed?'HLS ID3':source===MAXX_METADATA_URL?'RMF MAXX JSONP':source==='https://uradio.pl/api/widget/16429/playlist?offset=0'?'URadio API':source==='https://a.tunzilla.com/http://stream3.nadaje.com:8012/stats?sid=1&json=1'?'SHOUTcast JSON':typeof source==='string'&&source.startsWith('https://scraper.onlineradiobox.com/pl.')?'Online Radio Box':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':broadcasterSource(r.station)?.id===source?'Oficjalne źródło':'ICY';
+ const label=timed?'HLS ID3':source===MAXX_METADATA_URL?'RMF MAXX JSONP':source==='https://www.revma.com/api/stations/zbq79057xd3vv/now_playing/'?'Revma JSONP':source==='https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0'?'Online Radio Box':source==='https://uradio.pl/api/widget/16429/playlist?offset=0'?'URadio API':source==='https://a.tunzilla.com/http://stream3.nadaje.com:8012/stats?sid=1&json=1'?'SHOUTcast JSON':typeof source==='string'&&source.startsWith('https://scraper.onlineradiobox.com/pl.')?'Online Radio Box':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':broadcasterSource(r.station)?.id===source?'Oficjalne źródło':'ICY';
  $('songTitle').textContent=title;$('songTitle').title=music?.type==='tuba'?'Ostatni utwór zgłoszony przez Tuba API; może pozostać podczas przerw: '+title:label+' · '+title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',label+'; title='+title);
  return true;
@@ -1690,7 +1691,15 @@ async function fetchBroadcaster(x,controller){
   if(x.type==='rdc'){
     try{const j=JSON.parse(await fetchBroadcasterText('https://www.rdc.pl/radioscheduling/player_info',controller,262144));const r=parseBroadcaster({type:'rdc-json'},j);if(r.title)return {...r,source:'https://www.rdc.pl/radioscheduling/player_info'}}catch{}
    }
-   if(x.type==='muzyczne-text')return combinedMeta(htmlDoc(await fetchBroadcasterText(u+'?_='+Date.now(),controller,32768)).body.textContent);
+   if(x.type==='muzyczne-text'){
+   try{
+    const j=JSON.parse(await fetchBroadcasterText('https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0',controller,32768));
+    if(j?.alias==='pl.muzycznerad'&&freshAge(Date.now()/1000-Number(j.updated),600)){
+     const track=fullMeta(j.iArtist,j.iName);if(track.title)return {...track,source:'https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0'};
+    }
+   }catch{}
+   return combinedMeta(htmlDoc(await fetchBroadcasterText(u+'?_='+Date.now(),controller,32768)).body.textContent);
+  }
    if(x.type==='oko')u+=polishSlugs[warsawTime().day]+'/';
   if(['wasze','folk','357'].includes(x.type))u+=(u.includes('?')?'&':'?')+'t='+Date.now();
   const raw=await fetchBroadcasterText(u,controller,3000000,x.type==='radio7'?'iso-8859-2':'utf-8');
@@ -1788,13 +1797,13 @@ function beginRds(s,a,url,id,cors,attempt,started){
  rdsSession=r;$('songTitle').textContent='Czekam na tytuł utworu…';$('songTitle').title='';
  r.cleanup=a?watchTimedRds(r):null;
  const valid=()=>rdsSession===r&&seq===id&&(a?audio===a&&!a.paused:!!wasmSession&&mode==='play');
- let primarySeen=null,primaryAt=0;
+ let primarySeen=null,primaryAt=0,primaryNext=0;
  const schedule=ms=>{if(valid())r.timer=setTimeout(poll,ms)};
  async function poll(){
   if(!valid())return;
   if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
   if(!broadcaster&&!r.candidates.length){if(!r.title)$('songTitle').textContent='Brak danych o utworze';return}
-  if(broadcaster){
+  if(broadcaster&&Date.now()>=primaryNext){
    const controller=new AbortController();r.controller=controller;
    controller.rdsTrace=(u,phase,detail)=>{if(valid())logAttempt(s,u,cors,attempt,started,'RDS_PRIMARY_'+phase,detail)};
    logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_PRIMARY_ATTEMPT',broadcaster.type);
@@ -1816,7 +1825,10 @@ function beginRds(s,a,url,id,cors,attempt,started){
    if(['zpr','tuba','revma','parada','nasze','afera','maxx','gniezno-shoutcast'].includes(broadcaster.type)&&result.title&&!result.kind){
     if(primarySeen!==result.title){primarySeen=result.title;primaryAt=Date.now()}
     else if(Date.now()-primaryAt>(broadcaster.type==='gniezno-shoutcast'?300000:broadcaster.type==='maxx'?480000:720000))result=emptyMeta('BROADCASTER_UNCHANGED');
-   }else if(!result.title||result.kind){primarySeen=null;primaryAt=0}
+   }else if(result.kind){primarySeen=null;primaryAt=0}
+   if(result.reason==='BROADCASTER_UNCHANGED'&&broadcaster.type==='gniezno-shoutcast'){
+    r.stability072=null;r.kind='history';r.title=primarySeen||'';$('songTitle').textContent='Nieaktualne RDS: '+(primarySeen||s.name);$('songTitle').title='Nadawca nie zmienia metadanych';media(s);logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_STALE',primarySeen||'');schedule(30000);return;
+   }
    if(result.title&&result.kind&&['357','afera'].includes(broadcaster.type)&&!r.lastTimed){
     const directController=new AbortController();r.controller=directController;
     const direct=await fetchIcyTitle(url,directController);
@@ -1848,6 +1860,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
     logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_UNAVAILABLE',result.reason);schedule(30000);return;
    }
    logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_PRIMARY_UNAVAILABLE',result.reason);
+   primaryNext=Date.now()+(/NETWORK|TIMEOUT|HTTP_403|HTTP_404/.test(result.reason)?60000:30000);
   }
   if(!r.candidates.length){schedule(30000);return}
   const source=r.preferred||r.candidates[r.cursor%r.candidates.length];
@@ -2365,13 +2378,14 @@ function autoTestSummary(events,titles,playingMs){
  const pcm=has('WASM_PCM_CONFIRMED','DSP_CONFIRMED');
  const audioOk=pcm||has('PLAYING')||playingMs>0;
  const tracks=[...new Set(titles.map(t=>t.title))];
- return {audio:audioOk?'OK':'FAIL',pcm:pcm?'OK':audioOk?'NOT_CONFIRMED':'FAIL',rds:tracks.length?'TITLE':has('RDS_PROGRAM')?'PROGRAM':has('RDS_UNAVAILABLE','RDS_PRIMARY_UNAVAILABLE')?'UNAVAILABLE':'NO_DATA',trackCount:tracks.length,tracks,playingMs:Math.round(playingMs),sources:[...new Set(titles.map(t=>t.source))],errors:events.filter(e=>/UNAVAILABLE|FAILED|NO_SIGNAL|INTERRUPTED|WASM_ERROR/.test(e.result)).map(e=>({result:e.result,detail:e.detail,url:e.url}))};
+ const wasm=has('WASM_PCM_CONFIRMED'),standard=has('DSP_CONFIRMED','PLAYING');
+ return {engine:wasm?(standard?'WASM+STANDARD':'WASM'):standard?'STANDARD':'UNKNOWN',audio:audioOk?'OK':'FAIL',pcm:pcm?'OK':audioOk?'NOT_CONFIRMED':'FAIL',rds:tracks.length?'TITLE':has('RDS_PROGRAM')?'PROGRAM':has('RDS_UNAVAILABLE','RDS_PRIMARY_UNAVAILABLE')?'UNAVAILABLE':'NO_DATA',trackCount:tracks.length,tracks,playingMs:Math.round(playingMs),sources:[...new Set(titles.map(t=>t.source))],errors:events.filter(e=>/UNAVAILABLE|FAILED|NO_SIGNAL|INTERRUPTED|WASM_ERROR/.test(e.result)).map(e=>({result:e.result,detail:e.detail,url:e.url}))};
 }
 function saveAutoTest(){
  if(!autoTest)return;
  const t=autoTest,i=t.item;
  const checkpoint=i&&t.index<t.queue.length&&t.queue[t.index].url===i.station.url?{station:i.station,elapsed:i.elapsed,playingMs:i.playingMs,backgroundMs:i.backgroundMs||0,suspendedMs:i.suspendedMs||0,events:i.events,titles:i.titles,started:i.started}:null;
- savedAutoTest={started:t.started,queue:t.queue,results:t.results,index:t.index,status:t.status,durationMs:t.durationMs,background:t.background,checkpoint};
+ savedAutoTest={started:t.started,queue:t.queue,results:t.results,index:t.index,status:t.status,durationMs:t.durationMs,background:t.background,wasmRequested:t.wasmRequested,checkpoint};
  try{localStorage.setItem('amiganradio.autoRdsTest074',JSON.stringify(savedAutoTest));t.storageError=false}catch{t.storageError=true}
  t.lastSave=performance.now();
 }
@@ -2393,7 +2407,7 @@ function renderAutoTest(){
  $('autoTestResume').hidden=!!t?.active||!savedAutoTest||savedAutoTest.index>=savedAutoTest.queue.length||savedAutoTest.status==='ukończony';
  $('autoTestReport').disabled=!(t?.results.length||savedAutoTest?.results.length);
  const remaining=t?.item?Math.max(0,Math.ceil((t.durationMs-t.item.elapsed)/1000)):0;
- $('autoTestStatus').textContent=t?.active?(t.index+1)+'/'+t.queue.length+' · '+t.item?.station.name+' · '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+(t.background?' · tryb w tle':'')+(document.hidden?' · ekran ukryty':'')+(t.storageError?' · BŁĄD ZAPISU':''):t?.status|| (savedAutoTest?savedAutoTest.results.length+'/'+savedAutoTest.queue.length+' zapisanych wyników':'Wybierz stacje i czas testu (domyślnie 5 min)');
+ $('autoTestStatus').textContent=t?.active?(t.index+1)+'/'+t.queue.length+' · '+t.item?.station.name+' · '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+(t.wasmRequested?' · WASM':' · standard')+(t.background?' · tryb w tle':'')+(document.hidden?' · ekran ukryty':'')+(t.storageError?' · BŁĄD ZAPISU':''):t?.status|| (savedAutoTest?savedAutoTest.results.length+'/'+savedAutoTest.queue.length+' zapisanych wyników':'Wybierz stacje i czas testu (domyślnie 5 min)');
 }
 async function requestAutoWake(){
  if(!autoTest?.active||autoTest.background||document.hidden||autoTestWake||!navigator.wakeLock)return;
@@ -2443,7 +2457,7 @@ function autoTestTick(){
   const key=JSON.stringify([i.station.name,i.station.url]);
   const p=rdsSession?.stability072;
   if(RETEST_072_KEYS.has(key)&&p?.changed&&p.count>=3&&p.last-p.first>=Math.max(90000,t.durationMs-30000)&&i.playingMs>=t.durationMs-10000){
-   stable072={...stable072,[key]:true};write('rdsStable073',stable072);
+   stable072={...stable072,[key]:true};write('rdsStable075',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
   t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
@@ -2454,12 +2468,13 @@ function startAutoTest(resume=false,selected=null,minutes=5,background=false){
  const old=resume?savedAutoTest:null,queue=old?old.queue:(selected||stations.filter(isTestStation)).map(s=>({...s}));
  if(!queue.length){notify('Brak stacji do testów');return}
  if(!resume&&savedAutoTest?.results.length&&!confirm('Rozpocząć nowy test? Poprzedni raport zostanie zastąpiony.'))return;
- autoTest={active:true,queue,index:old?.index||0,results:old?.results||[],started:old?.started||new Date().toISOString(),status:'w trakcie',item:null,durationMs:old?.durationMs||testDurationMs(minutes),background:old?old.background===true:background===true,resumeCheckpoint:old?.checkpoint||null,lastSave:0};
+ autoTest={active:true,queue,index:old?.index||0,results:old?.results||[],started:old?.started||new Date().toISOString(),status:'w trakcie',item:null,durationMs:old?.durationMs||testDurationMs(minutes),background:old?old.background===true:background===true,wasmRequested:old?.wasmRequested??wasmEnabled,resumeCheckpoint:old?.checkpoint||null,lastSave:0};
+ wasmEnabled=autoTest.wasmRequested;$('wasmDecoder').checked=wasmEnabled;
  tab='test';$('search').value='';nextAutoTest();updateList();autoTestTimer=setInterval(autoTestTick,1000);requestAutoWake();
 }
 function downloadAutoTest(){
  const t=autoTest||savedAutoTest;if(!t?.results.length)return;
- const out=['AMIGAnRADIO PWA 0.1.74 — automatyczny test '+(t.durationMs/60000)+' min',JSON.stringify({started:t.started,status:t.status,completed:t.results.length,total:t.queue.length,minutesPerStation:t.durationMs/60000,background:t.background===true}),...t.results.flatMap(r=>[JSON.stringify({station:r.station.name,url:r.station.url,started:r.started,finished:r.finished,audio:r.audio,pcm:r.pcm,rds:r.rds,playingMs:r.playingMs,backgroundMs:r.backgroundMs||0,suspendedMs:r.suspendedMs||0,trackCount:r.trackCount,tracks:r.tracks,sources:r.sources,errors:r.errors}),...r.events.map(e=>JSON.stringify(e))])];
+ const out=['AMIGAnRADIO PWA 0.1.75 — automatyczny test '+(t.durationMs/60000)+' min',JSON.stringify({started:t.started,status:t.status,completed:t.results.length,total:t.queue.length,minutesPerStation:t.durationMs/60000,background:t.background===true,wasmRequested:t.wasmRequested??null}),...t.results.flatMap(r=>[JSON.stringify({station:r.station.name,url:r.station.url,started:r.started,finished:r.finished,engine:r.engine||'UNKNOWN',audio:r.audio,pcm:r.pcm,rds:r.rds,playingMs:r.playingMs,backgroundMs:r.backgroundMs||0,suspendedMs:r.suspendedMs||0,trackCount:r.trackCount,tracks:r.tracks,sources:r.sources,errors:r.errors}),...r.events.map(e=>JSON.stringify(e))])];
  const u=URL.createObjectURL(new Blob([out.join('\n')+'\n'],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AMIGAnRADIO-test-RDS-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
 // END AUTO TEST 072
@@ -2482,7 +2497,7 @@ function populateAutoTestChoices(){
  }
  autoTestEstimate();
 }
-$('autoTestStart').onclick=()=>{$('autoTestScope').value='test';$('autoTestMinutes').value=read('autoTestMinutes073',5);$('autoTestBackground').checked=read('autoTestBackground074',false)===true;populateAutoTestChoices();$('autoTestDialog').showModal();};
+$('autoTestStart').onclick=()=>{$('autoTestScope').value='test';$('autoTestMinutes').value=read('autoTestMinutes073',5);$('autoTestBackground').checked=read('autoTestBackground074',true)===true;$('autoTestWasm').checked=wasmEnabled;populateAutoTestChoices();$('autoTestDialog').showModal();};
 $('autoTestScope').onchange=populateAutoTestChoices;
 $('autoTestMinutes').oninput=autoTestEstimate;
 for(const [id,value] of [['autoTestAll',true],['autoTestNone',false]])$(id).onclick=()=>{for(const input of $('autoTestChoices').querySelectorAll('input'))input.checked=value;autoTestEstimate();};
@@ -2494,6 +2509,7 @@ $('autoTestForm').onsubmit=e=>{
  const selected=autoTestSelection().filter(s=>keys.has(JSON.stringify([s.name,s.url])));
  if(!selected.length)return;
  const background=$('autoTestBackground').checked;
+ wasmEnabled=$('autoTestWasm').checked;$('wasmDecoder').checked=wasmEnabled;write('wasmDecoderEnabled',wasmEnabled);
  write('autoTestMinutes073',minutes);write('autoTestBackground074',background);
  if(background&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});
  $('autoTestDialog').close();startAutoTest(false,selected,minutes,background);
