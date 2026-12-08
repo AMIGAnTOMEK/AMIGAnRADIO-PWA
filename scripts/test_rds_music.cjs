@@ -281,11 +281,20 @@ test('0.1.76 explicit iOS interruption state, no resume on user pause',()=>{
  const base={wanted:true,pending:false,session:'interrupted',context:'interrupted',signal:'session',healthy:false};
  assert.equal(d(base),'hold');
  assert.equal(d({...base,pending:true}),'wait');
- assert.equal(d({...base,pending:true,session:'active'}),'resume');
- assert.equal(d({...base,pending:true,session:'inactive'}),'resume');
- assert.equal(d({...base,pending:true,session:'active',healthy:true}),'clear');
+ assert.equal(d({...base,pending:true,session:'active',context:'running'}),'resume');
+ assert.equal(d({...base,pending:true,session:'inactive',context:'running'}),'wait');
+ assert.equal(d({...base,pending:true,session:'active',context:'running',healthy:true}),'clear');
  assert.equal(d({...base,wanted:false,pending:true,session:'active'}),'ignore');
  assert.equal(d({...base,session:'inactive',context:'suspended'}),'ignore');
  assert.equal(d({...base,pending:true,session:'none',context:'interrupted',signal:'context'}),'wait');
  assert.equal(d({...base,pending:true,session:'none',context:'running',signal:'context'}),'resume');
 });
+
+ test('0.1.77 context-only interruption and pause correlation',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');const c={};vm.createContext(c);vm.runInContext(s.split('// BEGIN IOS INTERRUPTION 076')[1].split('// END IOS INTERRUPTION 076')[0],c);vm.runInContext(s.slice(s.indexOf('function iosPauseCorrelated077('),s.indexOf('function iosCancel076(')),c);
+ const d=c.iosInterruptionDecision076,b={wanted:true,pending:false,session:'none',context:'interrupted',signal:'system-pause',healthy:false};
+ assert.equal(d(b),'hold');assert.equal(d({...b,pending:true,signal:'visible'}),'wait');assert.equal(d({...b,pending:true,context:'running'}),'resume');assert.equal(d({...b,wanted:false}),'ignore');assert.equal(c.iosPauseCorrelated077(24,'none','interrupted'),true);assert.equal(c.iosPauseCorrelated077(3010,'none','interrupted'),false);assert.equal(c.iosPauseCorrelated077(24,'none','suspended'),false);
+ });
+ test('0.1.77 test queue is limited to selected scope and unique current stations',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');const c={isTestStation:x=>x.name==='pending'};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function testQueue077('),s.indexOf('function startAutoTest(')),c);const p={name:'pending',url:'p'},done={name:'done',url:'d'},missing={name:'pending',url:'other'};const q=c.testQueue077([p,done],[p,p,done,missing],'test');assert.equal(q.length,1);assert.equal(q[0].url,'p');assert.equal(c.testQueue077([p,done],[p,done,missing],'all').length,2);
+ });
