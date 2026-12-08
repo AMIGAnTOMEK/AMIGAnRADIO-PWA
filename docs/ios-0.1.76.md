@@ -1,0 +1,3 @@
+# iOS / CarPlay 0.1.76
+
+Re-register media actions when starting or resuming playback and returning to the page. Preserve playbackState during station loading on iOS. Use AudioSession playback type in all iOS playback engines. Observe confirmed interruption and resume only an intended playback, clear intent on explicit pause/stop. Resume same station using existing media element or reconnect paused WASM. Log actions and interruption transitions. Do not claim native CarPlay support: WebKit may suspend the page or omit events; physical testing required. Android test settings and station list unchanged. Existing update behavior retained at owner's request.

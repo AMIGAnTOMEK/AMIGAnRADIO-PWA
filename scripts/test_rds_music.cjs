@@ -273,3 +273,19 @@ test('0.1.75 reports distinguish requested and actual decoders',()=>{
  const m=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
  assert.equal(m.short_name,'ARadio PWA');assert.equal(m.icons.filter(i=>i.purpose==='maskable').length,2);
 });
+
+test('0.1.76 explicit iOS interruption state, no resume on user pause',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');
+ const c={};vm.createContext(c);vm.runInContext(s.split('// BEGIN IOS INTERRUPTION 076')[1].split('// END IOS INTERRUPTION 076')[0],c);
+ const d=c.iosInterruptionDecision076;
+ const base={wanted:true,pending:false,session:'interrupted',context:'interrupted',signal:'session',healthy:false};
+ assert.equal(d(base),'hold');
+ assert.equal(d({...base,pending:true}),'wait');
+ assert.equal(d({...base,pending:true,session:'active'}),'resume');
+ assert.equal(d({...base,pending:true,session:'inactive'}),'resume');
+ assert.equal(d({...base,pending:true,session:'active',healthy:true}),'clear');
+ assert.equal(d({...base,wanted:false,pending:true,session:'active'}),'ignore');
+ assert.equal(d({...base,session:'inactive',context:'suspended'}),'ignore');
+ assert.equal(d({...base,pending:true,session:'none',context:'interrupted',signal:'context'}),'wait');
+ assert.equal(d({...base,pending:true,session:'none',context:'running',signal:'context'}),'resume');
+});
