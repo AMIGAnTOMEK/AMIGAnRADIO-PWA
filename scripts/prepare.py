@@ -37,5 +37,5 @@ assert len({row[1] for row in rows})==len(rows), 'Duplicate station URL'
 for filename in ('sw.js','app.js','index.html'):
     file=dist/filename
     file.write_text(file.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
-(dist/'version.json').write_text(json.dumps({'version':'0.1.73','commit':os.environ.get('GITHUB_SHA','local')}))
+(dist/'version.json').write_text(json.dumps({'version':'0.1.74','commit':os.environ.get('GITHUB_SHA','local')}))
 print(f'Validated {len(rows)} stations; {len(actual)} archive picons, {len(extra)} additional exact picons ')

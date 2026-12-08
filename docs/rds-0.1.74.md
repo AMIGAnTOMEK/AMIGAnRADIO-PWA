@@ -1,0 +1,3 @@
+# PWA 0.1.74
+
+Optional background mode, default off. Active playback continues in the existing player; screen wake lock disabled in background mode. Hidden time counted only with healthy playback and observed timer intervals. Gaps over 5 s excluded and logged. Checkpoints every 15 s and lifecycle transitions; resume same station with saved elapsed time and events. Previous 0.1.73 report remains readable; after actual browser termination, manual resume required because autoplay may be blocked. Completion notification via service worker when permission granted. Does not override intentional pause or system audio focus. Browser/OS may suspend or terminate PWA; no claim of Android Foreground Service equivalence. Tests cover clock gating. Device testing required.

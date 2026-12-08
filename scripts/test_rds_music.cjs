@@ -247,3 +247,16 @@ test('0.1.73 configurable test duration',()=>{
  vm.runInContext(s.slice(s.indexOf('const AUTO_TEST_MS='),s.indexOf('let autoTest=null')),sandbox);
  assert.equal(sandbox.testDurationMs(5),300000);assert.equal(sandbox.testDurationMs(2),120000);assert.equal(sandbox.testDurationMs(0),300000);assert.equal(sandbox.testDurationMs(61),300000);
 });
+
+test('0.1.74 background clock excludes suspension and unverified playback',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');
+ vm.runInContext(s.slice(s.indexOf('function testClock074('),s.indexOf('function testAudioHealthy074(')),sandbox);
+ const c=sandbox.testClock074;
+ assert.equal(c(1000,true,false,'play',true),0);
+ assert.equal(c(1000,true,true,'play',true),1000);
+ assert.equal(c(1000,true,true,'play',false),0);
+ assert.equal(c(1000,true,true,'loading',true),0);
+ assert.equal(c(1000,false,true,'pause',true),0);
+ assert.equal(c(30000,false,true,'play',true),0);
+ assert.equal(c(1000,false,false,'loading',false),1000);
+});

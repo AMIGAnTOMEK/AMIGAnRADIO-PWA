@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.73',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);recordAutoTestEvent(s,playbackLog.at(-1));}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.74',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);recordAutoTestEvent(s,playbackLog.at(-1));}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -2347,7 +2347,18 @@ $('showLogs').onclick=()=>{$('logText').value=playbackLog.map(x=>JSON.stringify(
 const AUTO_TEST_MS=300000;
 function testDurationMs(minutes){const n=Number(minutes);return Number.isInteger(n)&&n>=1&&n<=60?n*60000:AUTO_TEST_MS;}
 let autoTest=null,autoTestTimer=null,autoTestWake=null;
-let savedAutoTest=read('autoRdsTest073',null);
+let savedAutoTest=read('autoRdsTest074',read('autoRdsTest073',null));
+function testClock074(delta,hidden,background,mode,healthy){
+ // Count only intervals actually observed by the running page. Never credit a frozen interval.
+ if(!Number.isFinite(delta)||delta<0||delta>5000||mode==='pause'||(hidden&&(!background||mode!=='play'||!healthy)))return 0;
+ return delta;
+}
+function testAudioHealthy074(){
+ if(mode!=='play')return false;
+ if(graph&&ctx?.state!=='running')return false;
+ if(wasmSession)return !wasmSession.stopped&&!wasmSession.paused&&ctx?.state==='running';
+ return !!audio&&!audio.paused&&!audio.ended&&audio.readyState>=2;
+}
 if(!savedAutoTest||!Array.isArray(savedAutoTest.queue)||!Array.isArray(savedAutoTest.results))savedAutoTest=null;
 function autoTestSummary(events,titles,playingMs){
  const has=(...names)=>events.some(e=>names.includes(e.result));
@@ -2358,8 +2369,11 @@ function autoTestSummary(events,titles,playingMs){
 }
 function saveAutoTest(){
  if(!autoTest)return;
- savedAutoTest={started:autoTest.started,queue:autoTest.queue,results:autoTest.results,index:autoTest.index,status:autoTest.status,durationMs:autoTest.durationMs};
- write('autoRdsTest073',savedAutoTest);
+ const t=autoTest,i=t.item;
+ const checkpoint=i&&t.index<t.queue.length&&t.queue[t.index].url===i.station.url?{station:i.station,elapsed:i.elapsed,playingMs:i.playingMs,backgroundMs:i.backgroundMs||0,suspendedMs:i.suspendedMs||0,events:i.events,titles:i.titles,started:i.started}:null;
+ savedAutoTest={started:t.started,queue:t.queue,results:t.results,index:t.index,status:t.status,durationMs:t.durationMs,background:t.background,checkpoint};
+ try{localStorage.setItem('amiganradio.autoRdsTest074',JSON.stringify(savedAutoTest));t.storageError=false}catch{t.storageError=true}
+ t.lastSave=performance.now();
 }
 function recordAutoTestEvent(s,event){
  const t=autoTest;
@@ -2379,10 +2393,10 @@ function renderAutoTest(){
  $('autoTestResume').hidden=!!t?.active||!savedAutoTest||savedAutoTest.index>=savedAutoTest.queue.length||savedAutoTest.status==='ukończony';
  $('autoTestReport').disabled=!(t?.results.length||savedAutoTest?.results.length);
  const remaining=t?.item?Math.max(0,Math.ceil((t.durationMs-t.item.elapsed)/1000)):0;
- $('autoTestStatus').textContent=t?.active?(t.index+1)+'/'+t.queue.length+' · '+t.item?.station.name+' · '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+(document.hidden?' · ekran w tle':''):t?.status|| (savedAutoTest?savedAutoTest.results.length+'/'+savedAutoTest.queue.length+' zapisanych wyników':'Wybierz stacje i czas testu (domyślnie 5 min)');
+ $('autoTestStatus').textContent=t?.active?(t.index+1)+'/'+t.queue.length+' · '+t.item?.station.name+' · '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+(t.background?' · tryb w tle':'')+(document.hidden?' · ekran ukryty':'')+(t.storageError?' · BŁĄD ZAPISU':''):t?.status|| (savedAutoTest?savedAutoTest.results.length+'/'+savedAutoTest.queue.length+' zapisanych wyników':'Wybierz stacje i czas testu (domyślnie 5 min)');
 }
 async function requestAutoWake(){
- if(!autoTest?.active||document.hidden||autoTestWake||!navigator.wakeLock)return;
+ if(!autoTest?.active||autoTest.background||document.hidden||autoTestWake||!navigator.wakeLock)return;
  const owner=autoTest;
  try{const lock=await navigator.wakeLock.request('screen');if(autoTest!==owner||!owner.active){await lock.release();return}autoTestWake=lock;lock.addEventListener('release',()=>{if(autoTestWake===lock)autoTestWake=null;});}catch{}
 }
@@ -2390,7 +2404,11 @@ function nextAutoTest(){
  const t=autoTest;if(!t?.active)return;
  if(t.index>=t.queue.length){finishAutoTest('ukończony');return}
  const station=t.queue[t.index];
- t.item={station,elapsed:0,playingMs:0,events:[],titles:[],last:performance.now(),started:new Date().toISOString()};
+ const c=t.resumeCheckpoint;
+ t.resumeCheckpoint=null;
+ const valid=c&&c.station?.url===station.url&&c.station?.name===station.name&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<t.durationMs&&Number.isFinite(c.playingMs)&&c.playingMs>=0&&Array.isArray(c.events)&&Array.isArray(c.titles);
+ t.item={station,elapsed:valid?c.elapsed:0,playingMs:valid?Math.min(c.playingMs,c.elapsed):0,backgroundMs:valid?Number(c.backgroundMs)||0:0,suspendedMs:valid?Number(c.suspendedMs)||0:0,events:valid?c.events.slice():[],titles:valid?c.titles.slice():[],last:performance.now(),started:valid?c.started:new Date().toISOString(),lastHealthy:false};
+ if(valid)t.item.events.push({time:new Date().toISOString(),station:station.name,url:station.url,result:'TEST_CHECKPOINT_RESUMED',detail:'elapsed='+t.item.elapsed});
  saveAutoTest();renderAutoTest();start(station);
 }
 function finishAutoTest(status){
@@ -2398,13 +2416,27 @@ function finishAutoTest(status){
  t.active=false;t.status=status;clearInterval(autoTestTimer);autoTestTimer=null;
  if(autoTestWake){autoTestWake.release().catch(()=>{});autoTestWake=null;}
  saveAutoTest();stop();renderAutoTest();
+ if(status==='ukończony'&&t.background)notifyAutoTestComplete074(t);
+}
+async function notifyAutoTestComplete074(t){
+ if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+ try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.showNotification('AMIGAnRADIO — test zakończony',{body:'Przetestowano '+t.results.length+' stacji. Otwórz aplikację i zapisz raport.',tag:'amiganradio-test-complete',icon:'icon.png'});}catch{}
 }
 function autoTestTick(){
  const t=autoTest;if(!t?.active||!t.item)return;
- const i=t.item,now=performance.now(),dt=Math.max(0,Math.min(2000,now-i.last));i.last=now;
+ const i=t.item,now=performance.now(),gap=Math.max(0,now-i.last);i.last=now;
  if(current?.url!==i.station.url){finishAutoTest('przerwany zmianą stacji');return;}
- if(document.hidden||mode==='pause'){renderAutoTest();return}
- i.elapsed+=dt;if(mode==='play')i.playingMs+=dt;
+ const healthy=testAudioHealthy074();
+ const dt=testClock074(gap,document.hidden,t.background,mode,healthy&&i.lastHealthy);
+ if(gap>5000){
+  i.suspendedMs+=gap;i.events.push({time:new Date().toISOString(),station:i.station.name,url:i.station.url,result:'TEST_SUSPENDED_GAP',detail:'excludedMs='+Math.round(gap)});
+  if(rdsSession)rdsSession.stability072=null;
+ }
+ i.elapsed+=dt;if(healthy&&i.lastHealthy)i.playingMs+=dt;
+ if(document.hidden)i.backgroundMs+=dt;
+ i.lastHealthy=healthy;
+ if(now-(t.lastSave||0)>=15000||gap>5000)saveAutoTest();
+ if(!dt){renderAutoTest();return}
  if(i.elapsed>=t.durationMs){
   const summary=autoTestSummary(i.events,i.titles,i.playingMs);
   // A full two-minute slot includes startup. Require 90 s continuous title evidence and a title change.
@@ -2414,20 +2446,20 @@ function autoTestTick(){
    stable072={...stable072,[key]:true};write('rdsStable073',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
-  t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,events:i.events});t.index++;saveAutoTest();nextAutoTest();updateList();
+  t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
  }else renderAutoTest();
 }
-function startAutoTest(resume=false,selected=null,minutes=5){
+function startAutoTest(resume=false,selected=null,minutes=5,background=false){
  if(autoTest?.active)return;
  const old=resume?savedAutoTest:null,queue=old?old.queue:(selected||stations.filter(isTestStation)).map(s=>({...s}));
  if(!queue.length){notify('Brak stacji do testów');return}
  if(!resume&&savedAutoTest?.results.length&&!confirm('Rozpocząć nowy test? Poprzedni raport zostanie zastąpiony.'))return;
- autoTest={active:true,queue,index:old?.index||0,results:old?.results||[],started:old?.started||new Date().toISOString(),status:'w trakcie',item:null,durationMs:old?.durationMs||testDurationMs(minutes)};
+ autoTest={active:true,queue,index:old?.index||0,results:old?.results||[],started:old?.started||new Date().toISOString(),status:'w trakcie',item:null,durationMs:old?.durationMs||testDurationMs(minutes),background:old?old.background===true:background===true,resumeCheckpoint:old?.checkpoint||null,lastSave:0};
  tab='test';$('search').value='';nextAutoTest();updateList();autoTestTimer=setInterval(autoTestTick,1000);requestAutoWake();
 }
 function downloadAutoTest(){
  const t=autoTest||savedAutoTest;if(!t?.results.length)return;
- const out=['AMIGAnRADIO PWA 0.1.73 — automatyczny test '+(t.durationMs/60000)+' min',JSON.stringify({started:t.started,status:t.status,completed:t.results.length,total:t.queue.length,minutesPerStation:t.durationMs/60000}),...t.results.flatMap(r=>[JSON.stringify({station:r.station.name,url:r.station.url,started:r.started,finished:r.finished,audio:r.audio,pcm:r.pcm,rds:r.rds,playingMs:r.playingMs,trackCount:r.trackCount,tracks:r.tracks,sources:r.sources,errors:r.errors}),...r.events.map(e=>JSON.stringify(e))])];
+ const out=['AMIGAnRADIO PWA 0.1.74 — automatyczny test '+(t.durationMs/60000)+' min',JSON.stringify({started:t.started,status:t.status,completed:t.results.length,total:t.queue.length,minutesPerStation:t.durationMs/60000,background:t.background===true}),...t.results.flatMap(r=>[JSON.stringify({station:r.station.name,url:r.station.url,started:r.started,finished:r.finished,audio:r.audio,pcm:r.pcm,rds:r.rds,playingMs:r.playingMs,backgroundMs:r.backgroundMs||0,suspendedMs:r.suspendedMs||0,trackCount:r.trackCount,tracks:r.tracks,sources:r.sources,errors:r.errors}),...r.events.map(e=>JSON.stringify(e))])];
  const u=URL.createObjectURL(new Blob([out.join('\n')+'\n'],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AMIGAnRADIO-test-RDS-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
 // END AUTO TEST 072
@@ -2450,7 +2482,7 @@ function populateAutoTestChoices(){
  }
  autoTestEstimate();
 }
-$('autoTestStart').onclick=()=>{$('autoTestScope').value='test';$('autoTestMinutes').value=read('autoTestMinutes073',5);populateAutoTestChoices();$('autoTestDialog').showModal();};
+$('autoTestStart').onclick=()=>{$('autoTestScope').value='test';$('autoTestMinutes').value=read('autoTestMinutes073',5);$('autoTestBackground').checked=read('autoTestBackground074',false)===true;populateAutoTestChoices();$('autoTestDialog').showModal();};
 $('autoTestScope').onchange=populateAutoTestChoices;
 $('autoTestMinutes').oninput=autoTestEstimate;
 for(const [id,value] of [['autoTestAll',true],['autoTestNone',false]])$(id).onclick=()=>{for(const input of $('autoTestChoices').querySelectorAll('input'))input.checked=value;autoTestEstimate();};
@@ -2461,12 +2493,40 @@ $('autoTestForm').onsubmit=e=>{
  const keys=new Set(Array.from($('autoTestChoices').querySelectorAll('input:checked'),i=>i.value));
  const selected=autoTestSelection().filter(s=>keys.has(JSON.stringify([s.name,s.url])));
  if(!selected.length)return;
- write('autoTestMinutes073',minutes);$('autoTestDialog').close();startAutoTest(false,selected,minutes);
+ const background=$('autoTestBackground').checked;
+ write('autoTestMinutes073',minutes);write('autoTestBackground074',background);
+ if(background&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});
+ $('autoTestDialog').close();startAutoTest(false,selected,minutes,background);
 };
 $('autoTestCancel').onclick=()=>$('autoTestDialog').close();
 $('autoTestResume').onclick=()=>startAutoTest(true);
 $('autoTestStop').onclick=()=>finishAutoTest('przerwany ręcznie');
 $('autoTestReport').onclick=downloadAutoTest;
-document.addEventListener('visibilitychange',()=>{if(autoTest?.active){if(autoTest.item)autoTest.item.last=performance.now();requestAutoWake();renderAutoTest();}});
+function checkpointLifecycle074(event){
+ const t=autoTest;if(!t?.active)return;
+ const i=t.item;
+ if(i){
+  if(event==='freeze'||event==='pagehide')t.frozen=true;
+  i.events.push({time:new Date().toISOString(),station:i.station.name,url:i.station.url,result:'TEST_LIFECYCLE',detail:event+'; hidden='+document.hidden});
+  i.lastHealthy=false;
+  if(event==='freeze'||event==='pagehide'||(!t.background&&event==='visibility'))i.last=performance.now();
+ }
+ saveAutoTest();renderAutoTest();
+}
+function resumeLifecycle074(){
+ const t=autoTest;if(!t?.active||document.hidden)return;
+ if(t.background&&t.frozen){
+  t.frozen=false;
+  if(t.item){t.item.last=performance.now();t.item.lastHealthy=false;}
+  // Resume a suspended audio context only; respect explicit pause/stop and system audio focus.
+  if(mode==='play'&&ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+ }
+ requestAutoWake();renderAutoTest();
+}
+document.addEventListener('visibilitychange',()=>{checkpointLifecycle074('visibility');if(!document.hidden)resumeLifecycle074()});
+document.addEventListener('freeze',()=>checkpointLifecycle074('freeze'));
+document.addEventListener('resume',resumeLifecycle074);
+window.addEventListener('pagehide',()=>checkpointLifecycle074('pagehide'));
+window.addEventListener('pageshow',resumeLifecycle074);
 
 init();

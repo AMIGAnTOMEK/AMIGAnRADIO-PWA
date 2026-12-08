@@ -31,3 +31,5 @@ self.addEventListener('fetch',e=>{
  const hit=await c.match(r);if(hit)return hit;
  const res=await fetch(r);if(res.ok&&u.pathname.includes('/picons/'))await c.put(r,res.clone());return res})());
 });
+
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});const client=list.find(c=>c.url.startsWith(self.registration.scope));if(client){await client.focus();return}await self.clients.openWindow(self.registration.scope)})())});
