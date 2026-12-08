@@ -178,3 +178,31 @@ test('MAXX uses exact official JSONP, current row only, Warsaw freshness',()=>{
 test('PiK and Vanessa verified ORB identities',()=>{
  for(const [name,url,alias,id] of [["Polskie Radio PiK","http://stream1.radiopik.pl:9004/;","radiopik1001",1458],["Radio Vanessa","https://s1.slotex.pl:7358/;","radiovanessa1003",1425]]){const x=sandbox.broadcasterSource({name,url});assert.equal(x.type,'orb-rmf');assert.equal(x.orbId,id);assert.equal(x.id,'https://scraper.onlineradiobox.com/pl.'+alias);assert.notEqual(sandbox.broadcasterSource({name,url:'https://example.com/stream'})?.type,'orb-rmf');}
 });
+
+test('0.1.71 URadio latest entry only, freshness and jingles',()=>{
+ const s={name:'Bezpieczna Podróż',url:'https://ssl-1.radiohost.pl:9162/;'};
+ const x=sandbox.broadcasterSource(s),now=1796722722000;
+ assert.equal(x.type,'uradio');
+ const a={artist:'Serge Legran',song:'Crush on You',time:1796722665},old={artist:'DOJA CAT',song:'Freak',time:1796722366};
+ assert.equal(sandbox.parseBroadcaster(x,{songs:[old,a]},now).title,'Serge Legran – Crush on You');
+ for(const v of [{...a,time:now/1000-241},{...a,time:now/1000+60},{...a,artist:'JINGIEL',song:'Portal 5'},{...a,song:'01'},{...a,song:''}])assert.equal(sandbox.parseBroadcaster(x,{songs:[old,v]},now).title,'');
+ assert.equal(sandbox.uradioDay(Date.parse('2026-12-08T23:10:00Z')),'2026-12-09');
+ assert.notEqual(sandbox.broadcasterSource({...s,url:'https://example.com/stream'})?.type,'uradio');
+});
+test('0.1.71 Radio Gniezno validates SHOUTcast identity and strips prefix',()=>{
+ const s={name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'};
+ const x=sandbox.broadcasterSource(s),j={servertitle:'Radio Gniezno',streamstatus:1,streampath:'/',songtitle:"TERAZ GRAMY DR. ALBAN - IT'S MY LIFE"};
+ assert.equal(x.type,'gniezno-shoutcast');
+ assert.equal(sandbox.parseBroadcaster(x,j).title,"DR. ALBAN - IT'S MY LIFE");
+ for(const v of [{...j,servertitle:'Different Radio'},{...j,streamstatus:0},{...j,streampath:'/other'},{...j,songtitle:'Radio Gniezno'},{...j,songtitle:'TERAZ GRAMY'}])assert.equal(sandbox.parseBroadcaster(x,v).title,'');
+});
+test('0.1.71 K-pop identity and picon, same URL',()=>{
+ const s={name:'RMF - K-pop',url:'https://rs6-krk2.rmfstream.pl/rmf_gamemusic'};
+ const x=sandbox.broadcasterSource(s),now=1796722723000;
+ assert.equal(x.type,'orb-rmf');assert.equal(x.orbId,46992);
+ assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.rmfgamemusic',stationId:46992,updated:1796722703,title:'Get A Guitar - RIIZE'},now).title,'Get A Guitar - RIIZE');
+ const csv=fs.readFileSync('public/default_playlist.csv','utf8');
+ assert.ok(csv.includes(s.name+'\t'+s.url+'\t0\tRMF - K-pop.png'));
+ assert.ok(!csv.includes('RMF - Game Music\t'));
+ assert.equal(sandbox.isTestStation(s),true);
+});
