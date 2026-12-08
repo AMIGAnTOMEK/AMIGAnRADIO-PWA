@@ -183,7 +183,7 @@ test('0.1.71 URadio latest entry only, freshness and jingles',()=>{
  const s={name:'Bezpieczna Podróż',url:'https://ssl-1.radiohost.pl:9162/;'};
  const x=sandbox.broadcasterSource(s),now=1796722722000;
  assert.equal(x.type,'uradio');
- const a={artist:'Serge Legran',song:'Crush on You',time:1796722665},old={artist:'DOJA CAT',song:'Freak',time:1796722366};
+ const a={artist:'Serge Legran',song:'Crush on You',time:1796722665},old={artist:'DOJA CAT',song:'Freak',time:1796722100};
  assert.equal(sandbox.parseBroadcaster(x,{songs:[old,a]},now).title,'Serge Legran – Crush on You');
  for(const v of [{...a,time:now/1000-481},{...a,time:now/1000+60},{...a,artist:'JINGIEL',song:'Portal 5'},{...a,song:'01'},{...a,song:''}])assert.equal(sandbox.parseBroadcaster(x,{songs:[old,v]},now).title,'');
  assert.equal(sandbox.parseBroadcaster(x,{songs:[{...a,time:now/1000-300}]},now).title,'Serge Legran – Crush on You');
@@ -222,4 +222,11 @@ test('0.1.72 Android fallback identity',()=>{
  assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.radiohit1076',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'A – B');
  assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.other',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'');
  assert.equal(sandbox.broadcasterSource({name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'}).type,'muzyczne-text');
+});
+
+test('0.1.72 automatic test distinguishes PCM, tracks and programme',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');const fn=s.slice(s.indexOf('function autoTestSummary('),s.indexOf('function saveAutoTest('));vm.runInContext(fn,sandbox);
+ const summary=sandbox.autoTestSummary([{result:'WASM_PCM_CONFIRMED'},{result:'RDS_PROGRAM'}],[{title:'A',source:'x'},{title:'A',source:'x'},{title:'B',source:'x'}],119000);
+ assert.equal(summary.pcm,'OK');assert.equal(summary.rds,'TITLE');assert.equal(summary.trackCount,2);
+ assert.equal(sandbox.autoTestSummary([{result:'RDS_PROGRAM'}],[],120000).rds,'PROGRAM');assert.equal(sandbox.autoTestSummary([],[],0).audio,'FAIL');
 });
