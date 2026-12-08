@@ -26,6 +26,8 @@ STREAMS=[
  ("Antyradio","https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5"),
 ]
 STREAMS += [["RMF - Vibe","https://rs6-krk2.rmfstream.pl/rmf_funk"],["Muzyczne Radio","https://stream.rcs.revma.com/umvz3dg5072vv"],["Radio Jard","https://stream4.nadaje.com:8745/jard1"],["Radio Hit","https://mpc.my-control-panel.eu/stream/radiohit"],["Pop Radio","https://sluchaj.link:5443/popradio"]]
+PAGES += [("Radio Kolor FM","https://radiokolor.pl/wp-json/radiokolor/v1/now-playing"),("Radio Kolor FM","https://www.revma.com/api/stations/zbq79057xd3vv/now_playing/?callback=amiganRds"),("Radio Kolor FM","https://malopolskie-media.info/playlista/teraz.html")]
+STREAMS += [("Radio Kolor FM","https://stream.rcs.revma.com/zbq79057xd3vv")]
 def probe(task):
  kind,name,url=task
  with tempfile.TemporaryDirectory() as d:

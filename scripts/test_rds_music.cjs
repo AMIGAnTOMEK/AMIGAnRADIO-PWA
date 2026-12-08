@@ -153,7 +153,7 @@ test('test queue includes all unconfirmed stations, except explicit no-RDS',()=>
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,23);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,21);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),true);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -206,7 +206,7 @@ test('0.1.71 K-pop identity and picon, same URL',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8');
  assert.ok(csv.includes(s.name+'\t'+s.url+'\t0\tRMF - K-pop.png'));
  assert.ok(!csv.includes('RMF - Game Music\t'));
- assert.equal(sandbox.isTestStation(s),true);
+ assert.equal(sandbox.isTestStation(s),false);
 });
 
 test('0.1.72 stability requires repeated polls and different titles',()=>{
@@ -229,4 +229,21 @@ test('0.1.72 automatic test distinguishes PCM, tracks and programme',()=>{
  const summary=sandbox.autoTestSummary([{result:'WASM_PCM_CONFIRMED'},{result:'RDS_PROGRAM'}],[{title:'A',source:'x'},{title:'A',source:'x'},{title:'B',source:'x'}],119000);
  assert.equal(summary.pcm,'OK');assert.equal(summary.rds,'TITLE');assert.equal(summary.trackCount,2);
  assert.equal(sandbox.autoTestSummary([{result:'RDS_PROGRAM'}],[],120000).rds,'PROGRAM');assert.equal(sandbox.autoTestSummary([],[],0).audio,'FAIL');
+});
+
+test('0.1.73 exact mount and station noise',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');
+ vm.runInContext(s.slice(s.indexOf('function statusMounts073('),s.indexOf('async function fetchStatusTitle(')),sandbox);
+ vm.runInContext(s.slice(s.indexOf('function rdsNoise('),s.indexOf('function publishRds(')),sandbox);
+ assert.ok(sandbox.statusMounts073({listenurl:'https://a.tunzilla.com/http://host:8000/stream'}).includes('/stream'));
+ assert.ok(sandbox.statusMounts073({mount:'/live'}).includes('/live'));
+ assert.ok(!sandbox.statusMounts073({listenurl:'http://host/other'}).includes('/stream'));
+ assert.equal(sandbox.rdsNoise('Wasza Muzyka',{name:'Radio Park FM'}),true);
+ assert.equal(sandbox.rdsNoise('POPradio 92,8 FM',{name:'Pop Radio'}),true);
+ assert.equal(sandbox.rdsNoise('Artist - Song',{name:'Pop Radio'}),false);
+});
+test('0.1.73 configurable test duration',()=>{
+ const s=fs.readFileSync('public/app.js','utf8');
+ vm.runInContext(s.slice(s.indexOf('const AUTO_TEST_MS='),s.indexOf('let autoTest=null')),sandbox);
+ assert.equal(sandbox.testDurationMs(5),300000);assert.equal(sandbox.testDurationMs(2),120000);assert.equal(sandbox.testDurationMs(0),300000);assert.equal(sandbox.testDurationMs(61),300000);
 });
