@@ -2,6 +2,9 @@ from pathlib import Path
 import hashlib, json, shutil, zipfile, os
 from PIL import Image, ImageChops
 root=Path(__file__).resolve().parents[1]
+version=(root/'VERSION').read_text().strip()
+import re
+assert re.fullmatch(r'\d+\.\d+\.\d+',version), 'Invalid release version'
 dist=root/'dist'
 if dist.exists(): shutil.rmtree(dist)
 shutil.copytree(root/'public',dist)
@@ -62,6 +65,10 @@ assert all(len(row)==4 and (out/row[3]).is_file() for row in rows),'Missing stat
 assert len({row[1] for row in rows})==len(rows), 'Duplicate station URL'
 for filename in ('sw.js','app.js','index.html'):
     file=dist/filename
-    file.write_text(file.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')))
-(dist/'version.json').write_text(json.dumps({'version':'0.1.76','commit':os.environ.get('GITHUB_SHA','local')}))
+    file.write_text(file.read_text().replace('__BUILD_SHA__',os.environ.get('GITHUB_SHA','local')).replace('__APP_VERSION__',version))
+(dist/'version.json').write_text(json.dumps({'version':version,'commit':os.environ.get('GITHUB_SHA','local')}))
+assert f'class="aboutVersion">Wersja {version}</p>' in (dist/'index.html').read_text(), 'About version mismatch'
+assert f"version:'{version}'" in (dist/'app.js').read_text(), 'Log version mismatch'
+assert f'AMIGAnRADIO PWA {version} — automatyczny test' in (dist/'app.js').read_text(), 'Report version mismatch'
+assert all('__APP_VERSION__' not in (dist/name).read_text() for name in ('app.js','index.html')), 'Unresolved version'
 print(f'Validated {len(rows)} stations; {len(actual)} archive picons, {len(extra)} additional exact picons ')
