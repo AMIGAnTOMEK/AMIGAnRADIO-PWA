@@ -7,6 +7,8 @@
   let timer;
   return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms);})]).finally(()=>clearTimeout(timer));
  }
+ // Continuous headroom and soft knee: no discontinuous block gain.
+ function shapePCM078(x){const v=x*0.78,a=Math.abs(v);return a<=0.85?v:Math.sign(v)*(0.85+0.13*Math.tanh((a-0.85)/0.13));}
  class AmigaWasmStream {
   constructor(context,log,engine='legacy',options={}){
    this.ctx=context;this.log=log;this.input=context.createGain();
@@ -25,7 +27,7 @@
   async run(url,resume,connect,onPlaying,onBuffering){
    let decoder,compiled=false,played=false,bytes=0,total=0,peak=0,rate=0,channels=0,gaps=0,errors=0;
    let lastLog=performance.now(),lastPCM=performance.now(),contextSuspendedAt=0;
-   let buffering=false,pcmGain=1,normalizedPeak=0,normalizedBlocks=0,invalidSamples=0;
+   let buffering=false,normalizedPeak=0,normalizedBlocks=0,invalidSamples=0;
    const pending=[];let pendingFrames=0;
    const flush=()=>{
     if(!pendingFrames)return;
@@ -33,6 +35,8 @@
     for(let c=0;c<channels;c++){let offset=0;const out=buffer.getChannelData(c);for(const data of pending){out.set(data[c]||data[0],offset);offset+=data[0].length;}}
     const now=this.ctx.currentTime;
     if(!this.next||this.next<now+0.03){
+     // Fade in only at a real discontinuity, not every contiguous PCM block.
+     const n=Math.min(buffer.length,Math.round(rate*0.012));for(let c=0;c<channels;c++){const d=buffer.getChannelData(c);for(let j=0;j<n;j++)d[j]*=j/Math.max(1,n-1);}
      if(this.next){gaps++;this.log('WASM_UNDERRUN','count='+gaps);}
      this.next=now+0.85;
     }
@@ -133,17 +137,15 @@
       for(const ch of data)for(let j=0;j<ch.length;j++){if(!Number.isFinite(ch[j])){ch[j]=0;invalidSamples++;}blockPeak=Math.max(blockPeak,Math.abs(ch[j]));}
       peak=Math.max(peak,blockPeak);
       if(this.options.normalizePCM){
-       const target=blockPeak>0.98?0.98/blockPeak:1;
-       pcmGain=Math.min(target,pcmGain+(1-pcmGain)*0.035);
-       if(pcmGain<0.999){normalizedBlocks++;for(const ch of data)for(let j=0;j<ch.length;j++)ch[j]*=pcmGain;}
-      }
-      normalizedPeak=Math.max(normalizedPeak,blockPeak*(this.options.normalizePCM?pcmGain:1));
+       normalizedBlocks++;for(const ch of data)for(let j=0;j<ch.length;j++){ch[j]=shapePCM078(ch[j]);normalizedPeak=Math.max(normalizedPeak,Math.abs(ch[j]));}
+      }else normalizedPeak=Math.max(normalizedPeak,blockPeak);
       pending.push(data);pendingFrames+=n;total+=n;lastPCM=performance.now();
       if(pendingFrames>=rate*0.18)flush();
       if(!played&&peak>0.0001&&this.next-this.ctx.currentTime>0.4){
-       played=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec}));onPlaying();
+       played=true;this.hasPCM078=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec}));onPlaying();
       }
       if(!played&&total>rate*12)throw Error('Dekoder zwraca ciszę');
+      if(played&&this.options.heartbeat)this.options.heartbeat();
       if(played){const low=this.next-this.ctx.currentTime<0.08;if(low!==buffering){buffering=low;onBuffering(low);}}
       if(performance.now()-lastLog>=15000){lastLog=performance.now();this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime)}));}
      }

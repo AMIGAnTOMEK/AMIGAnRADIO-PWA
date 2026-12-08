@@ -39,7 +39,7 @@ with Image.open(dist/'icon.png') as im:
     ys=[y for y in range(h) if sum(pix[x,y]>0 for x in range(w))>=max(2,w//100)]
     if xs and ys:
         left,top,right,bottom=min(xs),min(ys),max(xs)+1,max(ys)+1
-        side=min(max(w,h),int(max(right-left,bottom-top)*1.12+2))
+        side=min(max(w,h),int(max(right-left,bottom-top)*1.04+2))
         side=max(side,int(min(w,h)*0.45))
         cx,cy=(left+right)//2,(top+bottom)//2
         left=max(0,min(w-side,cx-side//2));top=max(0,min(h-side,cy-side//2))
@@ -49,11 +49,13 @@ with Image.open(dist/'icon.png') as im:
     for size in (192,512):
         standard=ImageOps.fit(art,(size,size),Image.Resampling.LANCZOS)
         standard.save(dist/f'icon-{size}.png')
+        standard.save(dist/f'launcher-{size}.png')
         # Opaque dark canvas; keep meaningful center content away from launcher mask.
         maskable=Image.new('RGB',(size,size),'#111920')
         inset=round(size*0.14); inner=size-2*inset
         maskable.paste(ImageOps.fit(art,(inner,inner),Image.Resampling.LANCZOS),(inset,inset))
         maskable.save(dist/f'icon-maskable-{size}.png')
+        maskable.save(dist/f'launcher-maskable-{size}.png')
     ImageOps.fit(art,(512,512),Image.Resampling.LANCZOS).save(dist/'icon.png')
 extra=json.loads((root/'assets/picon-extra-sha.json').read_text())
 for name, sha in extra.items():

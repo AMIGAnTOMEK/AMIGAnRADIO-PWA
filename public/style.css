@@ -54,3 +54,6 @@ body{height:100vh;height:100dvh;overflow:hidden}
 /* Release-specific testing tab, three equal columns even on mobile. */
 .playlist .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .test-empty{padding:10px;font-size:12px;color:inherit;text-align:center}
+
+/* 0.1.78: compact playlist multi-select, preserve original deck */
+#multiTools{flex:0 0 auto;background:#10171d;color:#ffdd9b;border:1px inset #777;padding:4px;max-height:30dvh;overflow:auto}#multiCount{font:12px monospace;margin:2px 0 4px}.multiActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.multiActions button{font-size:10px;min-height:28px;padding:3px 1px;white-space:normal}.station .multiCheck{flex:0 0 22px;width:22px;height:22px;margin:0 5px;accent-color:#b7823d;padding:0}.station.checked078{box-shadow:inset 3px 0 #ffbd58;background:#35404a}.playlist footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.playlist footer button{font-size:11px;min-height:30px}.importActions{display:flex;flex-wrap:wrap;gap:6px}.importActions button{flex:1;min-height:38px}@media(min-width:700px){.playlist footer{grid-template-columns:repeat(6,minmax(0,1fr))}.multiActions{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-height:500px) and (orientation:landscape){#multiTools{max-height:34dvh}.playlist footer{grid-template-columns:repeat(6,minmax(0,1fr))}}

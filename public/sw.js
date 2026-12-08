@@ -1,5 +1,5 @@
 const BUILD='__BUILD_SHA__', CACHE='amiganradio-'+BUILD;
-const SHELL=['index.html','style.css','app.js','hls.min.js','mpg123-decoder.min.js','aac-decoder.min.js','wasm-stream.js','pcm-worklet.js','manifest.webmanifest','default_playlist.csv','stream-alternatives.json','icon.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png'];
+const SHELL=['index.html','style.css','app.js','hls.min.js','mpg123-decoder.min.js','aac-decoder.min.js','wasm-stream.js','pcm-worklet.js','manifest.webmanifest','default_playlist.csv','stream-alternatives.json','icon.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','launcher-192.png','launcher-512.png','launcher-maskable-192.png','launcher-maskable-512.png'];
 const scoped=name=>new URL(name,self.registration.scope);
 async function fresh(name){
  const u=scoped(name);u.searchParams.set('build',BUILD);
