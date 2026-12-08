@@ -25,7 +25,7 @@
   async run(url,resume,connect,onPlaying,onBuffering){
    let decoder,compiled=false,played=false,bytes=0,total=0,peak=0,rate=0,channels=0,gaps=0,errors=0;
    let lastLog=performance.now(),lastPCM=performance.now(),contextSuspendedAt=0;
-   let buffering=false;
+   let buffering=false,pcmGain=1,normalizedPeak=0,normalizedBlocks=0,invalidSamples=0;
    const pending=[];let pendingFrames=0;
    const flush=()=>{
     if(!pendingFrames)return;
@@ -129,15 +129,23 @@
       if(pendingFrames&&(r!==rate||c!==channels))flush();
       rate=r;channels=c;
       const data=decoded.channelData.map(x=>x.slice(0,n));
-      for(const ch of data)for(let j=0;j<ch.length;j++)peak=Math.max(peak,Math.abs(ch[j]));
+      let blockPeak=0;
+      for(const ch of data)for(let j=0;j<ch.length;j++){if(!Number.isFinite(ch[j])){ch[j]=0;invalidSamples++;}blockPeak=Math.max(blockPeak,Math.abs(ch[j]));}
+      peak=Math.max(peak,blockPeak);
+      if(this.options.normalizePCM){
+       const target=blockPeak>0.98?0.98/blockPeak:1;
+       pcmGain=Math.min(target,pcmGain+(1-pcmGain)*0.035);
+       if(pcmGain<0.999){normalizedBlocks++;for(const ch of data)for(let j=0;j<ch.length;j++)ch[j]*=pcmGain;}
+      }
+      normalizedPeak=Math.max(normalizedPeak,blockPeak*(this.options.normalizePCM?pcmGain:1));
       pending.push(data);pendingFrames+=n;total+=n;lastPCM=performance.now();
       if(pendingFrames>=rate*0.18)flush();
       if(!played&&peak>0.0001&&this.next-this.ctx.currentTime>0.4){
-       played=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,bytes,errors,codec:this.codec}));onPlaying();
+       played=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec}));onPlaying();
       }
       if(!played&&total>rate*12)throw Error('Dekoder zwraca ciszę');
       if(played){const low=this.next-this.ctx.currentTime<0.08;if(low!==buffering){buffering=low;onBuffering(low);}}
-      if(performance.now()-lastLog>=15000){lastLog=performance.now();this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,bytes,errors,codec:this.codec,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime)}));}
+      if(performance.now()-lastLog>=15000){lastLog=performance.now();this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime)}));}
      }
     }
    }finally{

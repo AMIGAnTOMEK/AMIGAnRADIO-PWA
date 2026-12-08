@@ -17,6 +17,7 @@ PAGES=[
  ("Radio 7","https://radio7.pl/player/"),
  ("Pop Radio","https://popradio.pl/sluchaj-online/"),
 ]
+PAGES += [["Radio Kraków","https://radiokrakow.pl/api/player/now-playing?s=www"],["Radio Wnet","https://wnet.fm/ramowka"],["RDC","https://www.rdc.pl/radioscheduling/player_info"],["Muzyczne Radio","https://www.muzyczneradio.pl/current_playing.txt"],["Wasze Radio FM","https://sluchaj.online/player/audycje-proxy.php"],["Radio Jard","https://radioplayer.myradioonline.pl/radio/aktualis-statusz/radio-jard"],["Radio Centrum","https://www.rc.fm/onair/onair.txt"],["Radio Parada","https://parada.nazwa.pl/www/playlista/onair.php"],["Radio 7","https://radio7.pl/player/schedule.php"],["Radio Park FM","https://radiopark.fm/radio"],["Nasze Radio","https://www.nasze.fm/nowplaying.php"],["Radio Warta","https://www.radiowarta.pl/s/5/nasz-program"],["Folk Radio","https://folkradio.pl/ramowka/terazgramy.json"],["Radio Hit","https://scraper2.onlineradiobox.com/pl.radiohit1076?l=0"],["Radio Oko","https://radiooko.pl/ramowka/"],["Radio Bayer FM","https://bayerfm.eu/audycje/"],["Radio Wnet","https://a.tunzilla.com/http://audio.radiownet.pl:8000/status-json.xsl"],["RDC","https://a.tunzilla.com/http://stream2.nadaje.com:11140/status-json.xsl"],["Radio Centrum","https://a.tunzilla.com/http://shot4.inten.pl:8888/status-json.xsl"],["Radio Gniezno","https://a.tunzilla.com/http://stream3.nadaje.com:8012/stats?sid=1&json=1"]]
 STREAMS=[
  ("Yanosik 80","https://stream.rcs.revma.com/uwey4ye0gfcwv"),
  ("RMF FM","https://rs101-krk.rmfstream.pl/rmf_fm"),
@@ -24,6 +25,7 @@ STREAMS=[
  ("Radio ZET","https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5"),
  ("Antyradio","https://n-4-2.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx?audio=5"),
 ]
+STREAMS += [["RMF - Vibe","https://rs6-krk2.rmfstream.pl/rmf_funk"],["Muzyczne Radio","https://stream.rcs.revma.com/umvz3dg5072vv"],["Radio Jard","https://stream4.nadaje.com:8745/jard1"],["Radio Hit","https://mpc.my-control-panel.eu/stream/radiohit"],["Pop Radio","https://sluchaj.link:5443/popradio"]]
 def probe(task):
  kind,name,url=task
  with tempfile.TemporaryDirectory() as d:

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('public/app.js','utf8').split('// BEGIN VERIFIED MUSIC METADATA')[1].split('// END VERIFIED MUSIC METADATA')[0];
-const sandbox={URL,cleanRds:v=>typeof v==='string'?v.trim():'',formatKey:u=>'revma:'+new URL(u).pathname};
+const sandbox={URL,read:(k,f)=>f,cleanRds:v=>typeof v==='string'?v.trim():'',formatKey:u=>'revma:'+new URL(u).pathname};
 vm.createContext(sandbox);vm.runInContext(source,sandbox);
 const {parseTubaMusic,parseRevmaManifest,safeRevmaManifest,officialMusicSource}=sandbox;
 const mount='uwey4ye0gfcwv',base='https://n05-eu1.rcs.revma.com/'+mount+'/x/playlist.m3u8';
@@ -185,7 +185,9 @@ test('0.1.71 URadio latest entry only, freshness and jingles',()=>{
  assert.equal(x.type,'uradio');
  const a={artist:'Serge Legran',song:'Crush on You',time:1796722665},old={artist:'DOJA CAT',song:'Freak',time:1796722366};
  assert.equal(sandbox.parseBroadcaster(x,{songs:[old,a]},now).title,'Serge Legran – Crush on You');
- for(const v of [{...a,time:now/1000-241},{...a,time:now/1000+60},{...a,artist:'JINGIEL',song:'Portal 5'},{...a,song:'01'},{...a,song:''}])assert.equal(sandbox.parseBroadcaster(x,{songs:[old,v]},now).title,'');
+ for(const v of [{...a,time:now/1000-481},{...a,time:now/1000+60},{...a,artist:'JINGIEL',song:'Portal 5'},{...a,song:'01'},{...a,song:''}])assert.equal(sandbox.parseBroadcaster(x,{songs:[old,v]},now).title,'');
+ assert.equal(sandbox.parseBroadcaster(x,{songs:[{...a,time:now/1000-300}]},now).title,'Serge Legran – Crush on You');
+ assert.equal(sandbox.parseBroadcaster(x,{songs:[{...a,time:now/1000-300,duration:180}]},now).reason,'URADIO_STALE');
  assert.equal(sandbox.uradioDay(Date.parse('2026-12-08T23:10:00Z')),'2026-12-09');
  assert.notEqual(sandbox.broadcasterSource({...s,url:'https://example.com/stream'})?.type,'uradio');
 });
@@ -205,4 +207,19 @@ test('0.1.71 K-pop identity and picon, same URL',()=>{
  assert.ok(csv.includes(s.name+'\t'+s.url+'\t0\tRMF - K-pop.png'));
  assert.ok(!csv.includes('RMF - Game Music\t'));
  assert.equal(sandbox.isTestStation(s),true);
+});
+
+test('0.1.72 stability requires repeated polls and different titles',()=>{
+ let p=sandbox.advanceRdsStability(null,'A',0);
+ for(const now of [30000,60000,90000,120000])p=sandbox.advanceRdsStability(p,now===120000?'B':'A',now);
+ assert.equal(p.changed,true);assert.equal(p.count,5);assert.equal(p.last-p.first,120000);
+ const reset=sandbox.advanceRdsStability(p,'C',200000);assert.equal(reset.count,1);assert.equal(reset.changed,false);
+});
+test('0.1.72 Android fallback identity',()=>{
+ const s={name:'Radio Hit',url:'http://oxr85.internetdsl.tpnet.pl:8000/;'};
+ const x=sandbox.broadcasterSource(s),now=1796722722000;
+ assert.equal(x.type,'hit-orb');
+ assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.radiohit1076',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'A – B');
+ assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.other',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'');
+ assert.equal(sandbox.broadcasterSource({name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'}).type,'muzyczne-text');
 });
