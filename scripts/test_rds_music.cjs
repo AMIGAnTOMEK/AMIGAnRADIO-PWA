@@ -163,3 +163,18 @@ test('seven newly audited ORB sources use exact default URLs and aliases',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8');
  for(const [name,alias,id] of entries){const line=csv.split('\n').find(l=>l.startsWith(name+'\t'));const url=line.split('\t')[1];const x=sandbox.broadcasterSource({name,url});assert.equal(x.type,'orb-rmf');assert.equal(x.alias,'pl.'+alias);assert.equal(x.orbId,id);assert.notEqual(sandbox.broadcasterSource({name,url:'https://example.com/other'})?.type,'orb-rmf')}
 });
+
+test('MAXX uses exact official JSONP, current row only, Warsaw freshness',()=>{
+ const s={name:'RMF - Maxxx',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx'};
+ const x=sandbox.broadcasterSource(s),now=Date.parse('2026-12-08T07:14:20Z');
+ assert.equal(x.type,'maxx');assert.equal(x.id,'https://www.rmfmaxx.pl/js-data/get?s=other&callback=fdData');
+ const row={typ:'teraz',wykonawcy_prezentacja:'MIÜ / Zalia',tytul:'dopóki się nie znudzisz'};
+ const next={typ:'nastepne',wykonawcy_prezentacja:'Avalan',tytul:'For Nothing'};
+ const d={t:'2026-12-08 08:14:20',datasets:[['onair',[row,next]]]};
+ assert.equal(sandbox.parseBroadcaster(x,d,now).title,'MIÜ / Zalia – dopóki się nie znudzisz');
+ for(const v of [{...d,t:'2026-12-08 08:10:00'},{...d,t:'2026-12-08 08:15:00'},{...d,datasets:[['onair',[next]]]},{...d,datasets:[['onair',[row,row]]]},{...d,datasets:[['onair',[{...row,tytul:'reklama'}]]]}])assert.equal(sandbox.parseBroadcaster(x,v,now).title,'');
+ assert.notEqual(sandbox.broadcasterSource({...s,url:'https://example.com/stream'})?.type,'maxx');
+});
+test('PiK and Vanessa verified ORB identities',()=>{
+ for(const [name,url,alias,id] of [["Polskie Radio PiK","http://stream1.radiopik.pl:9004/;","radiopik1001",1458],["Radio Vanessa","https://s1.slotex.pl:7358/;","radiovanessa1003",1425]]){const x=sandbox.broadcasterSource({name,url});assert.equal(x.type,'orb-rmf');assert.equal(x.orbId,id);assert.equal(x.id,'https://scraper.onlineradiobox.com/pl.'+alias);assert.notEqual(sandbox.broadcasterSource({name,url:'https://example.com/stream'})?.type,'orb-rmf');}
+});
