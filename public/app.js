@@ -33,7 +33,7 @@ const SLOW_NAMES=new Set(['Radio Wnet','Polskie Radio PiK','Radio Centrum','Radi
 let dspChecks=read('dspChecks',{});if(!dspChecks||typeof dspChecks!=='object'||Array.isArray(dspChecks))dspChecks={};
 let startupStats=read('startupStats',{});if(!startupStats||typeof startupStats!=='object'||Array.isArray(startupStats))startupStats={};
 let playbackLog=read('playbackLog',[]);if(!Array.isArray(playbackLog))playbackLog=[];
-function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.68',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
+function logAttempt(s,url,cors,attempt,started,result,detail=''){playbackLog.push({time:new Date().toISOString(),version:'0.1.69',station:s.name,url,mode:cors?'DSP':'bez DSP',attempt,ms:Math.round(performance.now()-started),result,detail});playbackLog=playbackLog.slice(-2000);write('playbackLog',playbackLog);}
 let eq=read('eq',flat()),custom=read('custom',{}),stations=[],fav=new Set(),current=null,tab='all',shuffle=read('shuffle',false),volume=Number(read('volume',80)),editTarget=null;
 let alternatives={},goodStreams=read('goodStreams',{}),goodModes=read('goodModes',{}),hls=null,retryPlan=null;
 let retryDirect=false,ctx=null,graph=null,audio=null,seq=0,mode='stop',installPrompt=null,updateReg=null,toastTimer=null;
@@ -236,7 +236,17 @@ const PASSED_TEST_STATION_KEYS=new Set([
  JSON.stringify(["Radio Rekord Kielce","https://stream4.nadaje.com:9855/kielce"]),
  JSON.stringify(["Super FM","http://stream.super.fm:8000/superfm.mp3"]),
  JSON.stringify(["Radio Jura","http://streams.radio90.pl:8000/jura_128kbps_stereo.mp3"]),
- JSON.stringify(["Radio Strefa FM","https://play.strefa.fm:8443/strefa.mp3"])
+ JSON.stringify(["Radio Strefa FM","https://play.strefa.fm:8443/strefa.mp3"]),
+ JSON.stringify(["RMF - Maxxx","https://rs103-krk.rmfstream.pl/rmf_maxxx"]),
+ JSON.stringify(["RMF - 80s Disco","https://rs202-krk-cyfronet.rmfstream.pl/rmf_80s_disco"]),
+ JSON.stringify(["RMF - Chillout","https://rs102-krk-cyfronet.rmfstream.pl/rmf_chillout"]),
+ JSON.stringify(["RMF - Party","https://rs201-krk-cyfronet.rmfstream.pl/rmf_party"]),
+ JSON.stringify(["Polskie Radio PiK","http://stream1.radiopik.pl:9004/;"]),
+ JSON.stringify(["Radio Vanessa","https://s1.slotex.pl:7358/;"]),
+ JSON.stringify(["Radio Imperium","https://stream.radioimperium.pl:8443/stream"]),
+ JSON.stringify(["Radio Alex","https://srv0.streamradiowy.eu/radioalex?1797150692"]),
+ JSON.stringify(["Radio Italo4You","https://ssl-1.radiohost.pl:8018/stream"]),
+ JSON.stringify(["Radio Afera","https://radio.afera.com.pl/afera128.mp3"])
 ]);
 function isTestStation(s){return !PASSED_TEST_STATION_KEYS.has(JSON.stringify([s.name,s.url]))&&!noMetadata(s)}
 function visibleStations(){return stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
