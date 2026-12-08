@@ -1,0 +1,133 @@
+[
+  {
+    "name": "Radio Kraków",
+    "url": "https://stream3.nadaje.com:9117/radiokrakow",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Wnet",
+    "url": "http://audio.radiownet.pl:8000/stream",
+    "alternatives": []
+  },
+  {
+    "name": "RMF - Vibe",
+    "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk",
+    "alternatives": [
+      "https://rs6-krk2.rmfstream.pl/rmf_funk",
+      "https://rs103-krk.rmfstream.pl/rmf_funk",
+      "https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk"
+    ]
+  },
+  {
+    "name": "RMF - Game Music",
+    "url": "https://rs6-krk2.rmfstream.pl/rmf_gamemusic",
+    "alternatives": [
+      "https://rs203-krk.rmfstream.pl/rmf_gamemusic",
+      "https://rs101-krk.rmfstream.pl/rmf_gamemusic",
+      "https://rs6-krk2.rmfstream.pl/rmf_gamemusic"
+    ]
+  },
+  {
+    "name": "Radio dla Ciebie - RDC",
+    "url": "https://stream2.nadaje.com:11141/rdc",
+    "alternatives": []
+  },
+  {
+    "name": "Muzyczne Radio",
+    "url": "https://stream.rcs.revma.com/umvz3dg5072vv",
+    "alternatives": []
+  },
+  {
+    "name": "Bezpieczna Podróż",
+    "url": "https://ssl-1.radiohost.pl:9162/;",
+    "alternatives": []
+  },
+  {
+    "name": "Wasze Radio FM",
+    "url": "https://sluchaj.link:5443/wasze",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Jard",
+    "url": "http://online.jard.pl:8744/jard1",
+    "alternatives": [
+      "https://stream4.nadaje.com:8745/jard1"
+    ]
+  },
+  {
+    "name": "Radio Centrum",
+    "url": "http://shot4.inten.pl:8888/rcfm.mp3",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Parada",
+    "url": "https://stream4.nadaje.com:15275/live",
+    "alternatives": []
+  },
+  {
+    "name": "Radio 7",
+    "url": "https://stream.radio7.pl:443/radio7.mp3",
+    "alternatives": [
+      "https://stream.radio7.pl/radio7.mp3"
+    ]
+  },
+  {
+    "name": "Radio Park FM",
+    "url": "https://sluchaj2.radiopark.biz.pl:8443/stream",
+    "alternatives": []
+  },
+  {
+    "name": "Nasze Radio",
+    "url": "https://online.nasze.fm:8443/stream",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Warta",
+    "url": "https://s1.slotex.pl:7446/;",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Ram",
+    "url": "https://stream2.prw.pl:8001/radioram",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Kolor FM",
+    "url": "https://stream.rcs.revma.com/zbq79057xd3vv",
+    "alternatives": []
+  },
+  {
+    "name": "Folk Radio",
+    "url": "https://streaming.g-news.pl:8030/fr1",
+    "alternatives": []
+  },
+  {
+    "name": "Pop Radio",
+    "url": "https://sluchaj.link:5443/popradio",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Hit",
+    "url": "http://oxr85.internetdsl.tpnet.pl:8000/;",
+    "alternatives": [
+      "https://mpc.my-control-panel.eu/stream/radiohit"
+    ]
+  },
+  {
+    "name": "Radio Oko",
+    "url": "http://stream3.nadaje.com:8028/radiooko",
+    "alternatives": [
+      "https://stream3.nadaje.com:8029/radiooko"
+    ]
+  },
+  {
+    "name": "Radio Bayer FM",
+    "url": "https://streaming.radio5.com.pl:8888/bayerfm",
+    "alternatives": []
+  },
+  {
+    "name": "Radio Gniezno",
+    "url": "http://stream3.nadaje.com:8012/;",
+    "alternatives": []
+  }
+]
