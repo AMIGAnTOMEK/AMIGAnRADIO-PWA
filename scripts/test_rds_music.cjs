@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,4);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,12);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -218,7 +218,7 @@ test('0.1.72 stability requires repeated polls and different titles',()=>{
 test('0.1.72 Android fallback identity',()=>{
  const s={name:'Radio Hit',url:'http://oxr85.internetdsl.tpnet.pl:8000/;'};
  const x=sandbox.broadcasterSource(s),now=1796722722000;
- assert.equal(x.type,'hit-orb');
+ assert.equal(x.type,'hit-official');
  assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.radiohit1076',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'A – B');
  assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.other',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'');
  assert.equal(sandbox.broadcasterSource({name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'}).type,'muzyczne-text');
@@ -299,7 +299,7 @@ test('0.1.76 explicit iOS interruption state, no resume on user pause',()=>{
  const s=fs.readFileSync('public/app.js','utf8');const c={isTestStation:x=>x.name==='pending'};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function testQueue077('),s.indexOf('function startAutoTest(')),c);const p={name:'pending',url:'p'},done={name:'done',url:'d'},missing={name:'pending',url:'other'};const q=c.testQueue077([p,done],[p,p,done,missing],'test');assert.equal(q.length,1);assert.equal(q[0].url,'p');assert.equal(c.testQueue077([p,done],[p,done,missing],'all').length,2);
  });
 
-test('0.1.78 exact test allowlist excludes arbitrary imported stations',()=>{assert.equal(sandbox.isTestStation({name:'New station',url:'https://example.com/radio.mp3'}),false);assert.equal(sandbox.isTestStation({name:'Radio 7',url:'https://stream.radio7.pl:443/radio7.mp3'}),false);});
+test('0.1.78 exact test allowlist excludes arbitrary imported stations',()=>{assert.equal(sandbox.isTestStation({name:'New station',url:'https://example.com/radio.mp3'}),false);assert.equal(sandbox.isTestStation({name:'Radio 7',url:'https://stream.radio7.pl:443/radio7.mp3'}),true);});
 test('0.1.78 playlist import merges by URL without replacing old records',()=>{const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function mergePlaylist078('),s.indexOf("$('multiToggle').onclick")),c);const x=c.mergePlaylist078([{name:'old',url:'a'}],[{name:'changed',url:'a'},{name:'new',url:'b'}]);assert.equal(x.length,2);assert.equal(x[0].name,'old');assert.equal(x[1].url,'b');});
 test('0.1.78 PCM shaping continuous and bounded',()=>{const s=fs.readFileSync('public/wasm-stream.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function shapePCM078('),s.indexOf('class AmigaWasmStream')),c);const f=c.shapePCM078;assert.equal(f(0),0);assert.equal(f(0.5),0.39);assert.ok(Math.abs(f(100))<=0.981);assert.equal(f(-1),-f(1));assert.ok(Math.abs(f(0.85/0.78+0.00001)-f(0.85/0.78-0.00001))<0.00003);});
 
@@ -308,10 +308,10 @@ test('0.1.79 background recovery respects manual pause, network and backoff',()=
 
 test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=>{const csv=fs.readFileSync('public/default_playlist.csv','utf8');assert.ok(csv.includes('Radio Gniezno\thttp://stream3.nadaje.com:8012/;\t'));assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);});
 
-test('0.1.83 tests exactly four pending stations',()=>{
+test('0.1.84 tests exactly twelve pending stations',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),['Radio Jard','Radio Centrum','Nasze Radio','Radio Parada'].sort());
+ assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),["Radio Centrum","Radio Wnet","Radio dla Ciebie - RDC","Wasze Radio FM","Radio 7","Radio Park FM","Radio Warta","Pop Radio","Radio Hit","Radio Oko","Radio Bayer FM","RMF Vibe"].sort());
  for(const s of stations.filter(sandbox.isTestStation))assert.ok(sandbox.workerId082(s));
  assert.equal(sandbox.nativeRdsTrials081({type:'krakow',url:'https://example.com/stream'}).length,0);
 });
@@ -399,4 +399,17 @@ test('0.1.83 official Jard and Centrum validate Warsaw timestamps; untimed sourc
  }
  assert.equal(sandbox.externalTrial083({type:'jard'}),true);
  assert.equal(sandbox.externalTrial083({type:'revma'}),false);
+});
+
+test('0.1.84 Worker programme/history distinguished; Vibe exact catalogue ID',()=>{
+ const now=Date.parse('2026-12-09T22:54:51Z'),v={ok:true,version:'0.1.10',checkedAt:new Date(now).toISOString()};
+ const r={name:'Radio 7',url:'https://stream.radio7.pl:443/radio7.mp3'};
+ assert.equal(sandbox.parseWorker082(r,{...v,station:r.name,id:'radioseven',kind:'programme',title:'Nocna zmiana',source:'radio7-schedule'},now).kind,'programme');
+ assert.equal(sandbox.parseWorker082(r,{...v,station:r.name,id:'radioseven',kind:'track',title:'A – B',source:'radio7-schedule'},now).title,'');
+ const c={name:'Radio Centrum',url:'http://shot4.inten.pl:8888/rcfm.mp3'};
+ assert.equal(sandbox.parseWorker082(c,{...v,id:'centrum',station:c.name,kind:'history',source:'rc-fm-history',at:'2026-12-09 23:53:00',title:'A – B'},now).kind,'history');
+ const s={name:'RMF Vibe',url:'https://rs103-krk.rmfstream.pl/rmf_vibe'};
+ assert.equal(sandbox.broadcasterSource(s).id,'234');assert.equal(sandbox.workerId082(s),'vibe');
+ assert.equal(sandbox.workerId082({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),null);
+ assert.equal(sandbox.testDurationMs(1),60000);
 });
