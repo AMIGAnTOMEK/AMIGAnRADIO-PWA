@@ -308,11 +308,11 @@ test('0.1.79 background recovery respects manual pause, network and backoff',()=
 
 test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=>{const csv=fs.readFileSync('public/default_playlist.csv','utf8');assert.ok(csv.includes('Radio Gniezno\thttp://stream3.nadaje.com:8012/;\t'));assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);});
 
-test('0.1.82 tests exactly four Worker stations',()=>{
+test('0.1.83 tests exactly four pending stations',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),['Folk Radio','Muzyczne Radio','Radio Jard','Radio Kraków'].sort());
- for(const s of stations.filter(sandbox.isTestStation))assert.ok(sandbox.nativeRdsTrials081(sandbox.broadcasterSource(s)).length);
+ assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),['Radio Jard','Radio Centrum','Nasze Radio','Radio Parada'].sort());
+ for(const s of stations.filter(sandbox.isTestStation))assert.ok(sandbox.workerId082(s));
  assert.equal(sandbox.nativeRdsTrials081({type:'krakow',url:'https://example.com/stream'}).length,0);
 });
 test('0.1.81 rejects stale/wrong ORB, keeps partial metadata distinct',()=>{
@@ -350,7 +350,7 @@ test('0.1.82 Worker exact allowlist, response identity, source and expiry',()=>{
  assert.equal(sandbox.workerId082({...folk,url:'https://example.com/fr1'}),null);
  assert.equal(sandbox.workerId082({name:'Radio Kolor FM',url:'https://stream.rcs.revma.com/zbq79057xd3vv'}),null);
  assert.equal(sandbox.parseWorker082(folk,v,now).title,v.title);
- assert.equal(sandbox.parseWorker082(folk,v,now).expiresAt,now+70000);
+ assert.equal(sandbox.parseWorker082(folk,v,now).expiresAt,now+45000);
  assert.equal(sandbox.parseWorker082(folk,{...v,remainingSeconds:10},now+11000).title,'');
  assert.equal(sandbox.parseWorker082(folk,v,now+46000).title,'');
  assert.equal(sandbox.parseWorker082(folk,{...v,source:'folk-icecast',freshness:'unverified'},now).title,'');
@@ -374,4 +374,29 @@ test('0.1.82 Worker rate limit across sessions, per station, 30 seconds',()=>{
  assert.equal(sandbox.workerDue082('krakow',130000),true);
  assert.equal(sandbox.workerDue082('folk',130000),true);
  assert.equal(sandbox.workerDue082('kolor',130000),false);
+});
+
+test('0.1.83 official Jard and Centrum validate Warsaw timestamps; untimed sources remain bounded',()=>{
+ const now=Date.parse('2026-12-09T15:13:13Z');
+ const jard={name:'Radio Jard',url:'http://online.jard.pl:8744/jard1'};
+ assert.equal(sandbox.broadcasterSource(jard).type,'jard-official');
+ assert.equal(sandbox.parseJardOfficial083({artist:'A',title:'B',date:'2026-12-09',time:'16:12'},now).title,'A – B');
+ assert.equal(sandbox.parseJardOfficial083({artist:'A',title:'B',date:'2026-12-08',time:'16:12'},now).title,'');
+ const v={ok:true,version:'0.1.9',kind:'track',title:'A – B',checkedAt:new Date(now).toISOString(),freshness:'timestamp-validated'};
+ assert.equal(sandbox.parseWorker082(jard,{...v,station:jard.name,id:'jard',source:'jard-official',at:'2026-12-09 16:12:00'},now).title,v.title);
+ const centrum={name:'Radio Centrum',url:'http://shot4.inten.pl:8888/rcfm.mp3'};
+ const c={...v,station:centrum.name,id:'centrum',source:'centrum-official',at:'2026-12-09 16:12:33'};
+ assert.equal(sandbox.parseWorker082(centrum,c,now).title,v.title);
+ assert.equal(sandbox.parseWorker082(centrum,{...c,at:'2026-12-09 16:14:33'},now).title,'');
+ assert.equal(sandbox.parseWorker082(centrum,{...c,at:'2026-12-09 15:52:33'},now).title,'');
+ for(const [name,url,id] of [['Nasze Radio','https://online.nasze.fm:8443/stream','nasze'],['Radio Parada','https://stream4.nadaje.com:15275/live','parada']]){
+  const s={name,url},p={...v,station:name,id,source:id+'-official',freshness:'unverified'};
+  assert.equal(sandbox.parseWorker082(s,p,now).untimed,true);
+  assert.equal(sandbox.parseWorker082(s,{...p,source:'jard-official'},now).title,'');
+  assert.equal(sandbox.acceptUntimed083(id,'A – B',now),true);
+  assert.equal(sandbox.acceptUntimed083(id,'A – B',now+720001),false);
+  assert.equal(sandbox.acceptUntimed083(id,'C – D',now+720002),true);
+ }
+ assert.equal(sandbox.externalTrial083({type:'jard'}),true);
+ assert.equal(sandbox.externalTrial083({type:'revma'}),false);
 });
