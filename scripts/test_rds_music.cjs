@@ -147,14 +147,14 @@ test('Local Plus Gniezno remains separate from Warsaw',()=>{
  assert.equal(sandbox.broadcasterSource({name:'RMF - Polska Prywatka',url:'https://rs203-krk-cyfronet.rmfstream.pl/rmf_polska_prywatka'}).type,'orb-rmf');
  });
 
-test('test queue includes all unconfirmed stations, except explicit no-RDS',()=>{
+test('test queue includes only current release candidates',()=>{
  const s=fs.readFileSync('public/app.js','utf8');
  const block=s.slice(s.indexOf('const PASSED_TEST_STATION_KEYS'),s.indexOf('function visibleStations'));
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,19);
- assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),true);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,5);
+ assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
 
@@ -299,7 +299,7 @@ test('0.1.76 explicit iOS interruption state, no resume on user pause',()=>{
  const s=fs.readFileSync('public/app.js','utf8');const c={isTestStation:x=>x.name==='pending'};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function testQueue077('),s.indexOf('function startAutoTest(')),c);const p={name:'pending',url:'p'},done={name:'done',url:'d'},missing={name:'pending',url:'other'};const q=c.testQueue077([p,done],[p,p,done,missing],'test');assert.equal(q.length,1);assert.equal(q[0].url,'p');assert.equal(c.testQueue077([p,done],[p,done,missing],'all').length,2);
  });
 
-test('0.1.78 exact test allowlist excludes arbitrary imported stations',()=>{assert.equal(sandbox.isTestStation({name:'New station',url:'https://example.com/radio.mp3'}),false);assert.equal(sandbox.isTestStation({name:'Radio 7',url:'https://stream.radio7.pl:443/radio7.mp3'}),true);});
+test('0.1.78 exact test allowlist excludes arbitrary imported stations',()=>{assert.equal(sandbox.isTestStation({name:'New station',url:'https://example.com/radio.mp3'}),false);assert.equal(sandbox.isTestStation({name:'Radio 7',url:'https://stream.radio7.pl:443/radio7.mp3'}),false);});
 test('0.1.78 playlist import merges by URL without replacing old records',()=>{const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function mergePlaylist078('),s.indexOf("$('multiToggle').onclick")),c);const x=c.mergePlaylist078([{name:'old',url:'a'}],[{name:'changed',url:'a'},{name:'new',url:'b'}]);assert.equal(x.length,2);assert.equal(x[0].name,'old');assert.equal(x[1].url,'b');});
 test('0.1.78 PCM shaping continuous and bounded',()=>{const s=fs.readFileSync('public/wasm-stream.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function shapePCM078('),s.indexOf('class AmigaWasmStream')),c);const f=c.shapePCM078;assert.equal(f(0),0);assert.equal(f(0.5),0.39);assert.ok(Math.abs(f(100))<=0.981);assert.equal(f(-1),-f(1));assert.ok(Math.abs(f(0.85/0.78+0.00001)-f(0.85/0.78-0.00001))<0.00003);});
 
@@ -307,3 +307,37 @@ test('0.1.79 keeps 0.1.78 checkpoints and excludes real suspension',()=>{const s
 test('0.1.79 background recovery respects manual pause, network and backoff',()=>{const s=fs.readFileSync('public/app.js','utf8');let starts=0;const c={isIOS:false,mode:'stop',navigator:{onLine:true},document:{hidden:true},testEvent079(){},saveAutoTest(){},start(){starts++}};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function testRetry079('),s.indexOf('function testSystemPause079(')),c);const t={background:true},i={station:{url:'x'},unhealthySince:1000,manualPause:true};assert.equal(c.testRetry079(t,i,false,5000),false);i.manualPause=false;c.navigator.onLine=false;assert.equal(c.testRetry079(t,i,false,5000),false);c.navigator.onLine=true;assert.equal(c.testRetry079(t,i,false,5000),true);assert.equal(starts,1);assert.equal(c.testRetry079(t,i,false,6000),false);assert.equal(c.testRetry079(t,i,true,7000),false);assert.equal(i.retryCount,0);});
 
 test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=>{const csv=fs.readFileSync('public/default_playlist.csv','utf8');assert.ok(csv.includes('Radio Gniezno\thttp://stream3.nadaje.com:8012/;\t'));assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);});
+
+test('0.1.81 tests exactly five stations with new routes',()=>{
+ const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
+ const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
+ assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),['Folk Radio','Muzyczne Radio','Radio Jard','Radio Kolor FM','Radio Kraków'].sort());
+ for(const s of stations.filter(sandbox.isTestStation))assert.ok(sandbox.nativeRdsTrials081(sandbox.broadcasterSource(s)).length);
+ assert.equal(sandbox.nativeRdsTrials081({type:'krakow',url:'https://example.com/stream'}).length,0);
+});
+test('0.1.81 rejects stale/wrong ORB, keeps partial metadata distinct',()=>{
+ const now=Date.parse('2026-12-09T09:00:00Z'),v={alias:'pl.muzycznerad',updated:now/1000-60,iArtist:'Artist',iName:'Song'};
+ assert.equal(sandbox.parseMuzyczneOrb081(v,now).title,'Artist – Song');
+ assert.equal(sandbox.parseMuzyczneOrb081({...v,updated:now/1000-121},now).title,'');
+ assert.equal(sandbox.parseMuzyczneOrb081({...v,alias:'pl.other'},now).title,'');
+ assert.equal(sandbox.partialMuzyczne081('Rozmowa z gościem').kind,'partial');
+ for(const x of ['Muzyczne Radio live','AD','https://foo.pl','A - B','103,8 FM','www.foo.pl'])assert.equal(sandbox.partialMuzyczne081(x).title,'');
+});
+test('0.1.81 exact fresh regional panel, rejects different station and old timestamp',()=>{
+ const now=Date.parse('2026-12-09T09:00:30Z'),path='/playlista/lokalne/radio-krakow.html';
+ const link={tagName:'A',textContent:'Artist - Song',getAttribute:()=>'/playlista/utwor/123.html'};
+ const p={querySelector:()=>({getAttribute:()=>path}),querySelectorAll:()=>[{textContent:'TERAZ GRANE:',nextElementSibling:link}]};
+ const doc={body:{textContent:'Aktualizacja danych: 10:00'},querySelectorAll:()=>[p]};
+ assert.equal(sandbox.parseMediaPanel081(doc,path,now).title,'Artist - Song');
+ assert.equal(sandbox.parseMediaPanel081(doc,'/other',now).title,'');
+ assert.equal(sandbox.parseMediaPanel081({...doc,body:{textContent:'Aktualizacja danych: 09:50'}},path,now).title,'');
+});
+test('0.1.81 history is not counted as current music',()=>{
+ const now=Date.parse('2026-12-09T09:00:00Z'),v={time_c:'2026-12-09 09:58:00',rs_artist:'Artist',rs_track:'Song'};
+ assert.equal(sandbox.parseJardHistory081(JSON.stringify([v]),now).kind,'history');
+ assert.equal(sandbox.parseJardHistory081(JSON.stringify([{...v,time_c:'2026-12-09 09:40:00'}]),now).title,'');
+ assert.equal(sandbox.autoTestSummary([{result:'RDS_HISTORY'}],[],1000).rds,'HISTORY');
+ assert.equal(sandbox.autoTestSummary([{result:'RDS_PARTIAL'}],[],1000).rds,'PARTIAL');
+ assert.equal(sandbox.parseKrakowSchedule081({schedule:[{startsAt:'2026-12-09T09:00:00Z',endsAt:'2026-12-09T10:00:00Z',title:'Audycja'}]},now).kind,'programme');
+ assert.equal(sandbox.parseFolkSchedule081({days:[{date:'2026-12-09',items:[{startTime:'08:00',isdaypart:true,title:'Poranek'}]}]},now).kind,'programme');
+});
