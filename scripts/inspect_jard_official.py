@@ -1,12 +1,10 @@
-import urllib.request, concurrent.futures, json,re
-urls={"centrum-mro":"https://radioplayer.myradioonline.pl/radio/aktualis-statusz/rc-fm","hit-mro":"https://radioplayer.myradioonline.pl/radio/aktualis-statusz/radio-hit","vibe":"https://api.rmfon.pl/stations/234/playlist","centrum-page":"https://myradioonline.pl/rc-fm","hit-page":"https://myradioonline.pl/radio-hit","radio7":"https://radio7.pl/player/schedule.php","wnet-stream-status":"https://audio.radiownet.pl:8000/status-json.xsl"}
-def probe(item):
- k,u=item
+import json,urllib.request,concurrent.futures
+ids=["centrum","rdc","wasze","radioseven","wnet","park","warta","pop","hit","oko","bayer","vibe"]
+base="https://amiganradio-rds.amigatomek.workers.dev"
+def probe(id):
  try:
-  with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"AMIGAnRADIO-RDS/diagnostic","Origin":"https://amigantomek.github.io","Cache-Control":"no-cache"}),timeout=10) as r:
-   raw=r.read(1000000);d=raw.decode("iso-8859-2" if k=="radio7" else "utf-8","replace")
-   if k.endswith("-page"):
-    d=" ".join(m.group(0) for m in list(re.finditer(r'.{0,80}(?:data-radio-id|radio_id|radioId|rid=|get-song|data-rid).{0,100}',d,re.I))[:8])
-   print("DETAIL",k,r.status,"CORS",r.headers.get("Access-Control-Allow-Origin"),repr(d[:1800]),flush=True)
- except Exception as e: print("ERROR",k,repr(e),flush=True)
-with concurrent.futures.ThreadPoolExecutor(max_workers=7) as p:list(p.map(probe,urls.items()))
+  with urllib.request.urlopen(urllib.request.Request(base+"/rds/"+id,headers={"Origin":"https://amigantomek.github.io"}),timeout=24) as r:
+   j=json.load(r)
+   print("WORKER",id,r.status,json.dumps({k:j.get(k) for k in ("version","ok","kind","source","title","attempts")},ensure_ascii=False),flush=True)
+ except Exception as e: print("ERROR",id,repr(e),flush=True)
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as p:list(p.map(probe,ids))
