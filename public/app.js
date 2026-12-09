@@ -320,7 +320,8 @@ function noteStable072(r,title){
   logAttempt(r.station,r.url,r.cors,r.attempt,r.started,'RDS_STABILITY_CONFIRMED','Two different titles; continuous successful polling >=120 s');updateList();
  }
 }
-function isTestStation(s){const k=JSON.stringify([s.name,s.url]);return (PENDING_072_KEYS.has(k)||RETEST_072_KEYS.has(k))&&!PASSED_TEST_STATION_KEYS.has(k)&&!(RETEST_072_KEYS.has(k)&&stable072[k]===true)&&!noMetadata(s)}
+// Radio Gniezno: official player still displays the same stale song on 2026-12-09; retain playback and RDS parsing, exclude from pending tests only.
+function isTestStation(s){const k=JSON.stringify([s.name,s.url]);return k!==JSON.stringify(['Radio Gniezno','http://stream3.nadaje.com:8012/;'])&&(PENDING_072_KEYS.has(k)||RETEST_072_KEYS.has(k))&&!PASSED_TEST_STATION_KEYS.has(k)&&!(RETEST_072_KEYS.has(k)&&stable072[k]===true)&&!noMetadata(s)}
 function visibleStations(){return tab==='test'&&autoTest?.active?autoTest.queue:stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
 let multiSelect078=false,selected078=new Set(),pendingImport078=null;
 function filteredStations078(){const q=$('search').value.toLocaleLowerCase('pl');return visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q));}

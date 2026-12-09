@@ -153,7 +153,7 @@ test('test queue includes all unconfirmed stations, except explicit no-RDS',()=>
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,20);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,19);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),true);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -264,7 +264,7 @@ test('0.1.74 background clock excludes suspension and unverified playback',()=>{
 test('0.1.75 completed Bezpieczna Podróż excluded and retests kept',()=>{
  assert.equal(sandbox.isTestStation({name:'Bezpieczna Podróż',url:'https://ssl-1.radiohost.pl:9162/;'}),false);
  assert.equal(sandbox.isTestStation({name:'Radio Kolor FM',url:'https://stream.rcs.revma.com/zbq79057xd3vv'}),true);
- assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),true);
+ assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);
 });
 test('0.1.75 reports distinguish requested and actual decoders',()=>{
  assert.equal(sandbox.autoTestSummary([{result:'WASM_PCM_CONFIRMED'}],[],1000).engine,'WASM');
@@ -305,3 +305,5 @@ test('0.1.78 PCM shaping continuous and bounded',()=>{const s=fs.readFileSync('p
 
 test('0.1.79 keeps 0.1.78 checkpoints and excludes real suspension',()=>{const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function testSchema079('),s.indexOf('function testAudioHealthy074(')),c);assert.equal(c.testSchema079(78),true);assert.equal(c.testSchema079(79),true);assert.equal(c.testSchema079(77),false);assert.equal(c.testGap079(60000,10000),50000);assert.equal(c.testGap079(60000,undefined),0);assert.equal(c.testGap079(10000,60000),0);assert.equal(c.testClock074(50000,true,true,'play',true),0);});
 test('0.1.79 background recovery respects manual pause, network and backoff',()=>{const s=fs.readFileSync('public/app.js','utf8');let starts=0;const c={isIOS:false,mode:'stop',navigator:{onLine:true},document:{hidden:true},testEvent079(){},saveAutoTest(){},start(){starts++}};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function testRetry079('),s.indexOf('function testSystemPause079(')),c);const t={background:true},i={station:{url:'x'},unhealthySince:1000,manualPause:true};assert.equal(c.testRetry079(t,i,false,5000),false);i.manualPause=false;c.navigator.onLine=false;assert.equal(c.testRetry079(t,i,false,5000),false);c.navigator.onLine=true;assert.equal(c.testRetry079(t,i,false,5000),true);assert.equal(starts,1);assert.equal(c.testRetry079(t,i,false,6000),false);assert.equal(c.testRetry079(t,i,true,7000),false);assert.equal(i.retryCount,0);});
+
+test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=>{const csv=fs.readFileSync('public/default_playlist.csv','utf8');assert.ok(csv.includes('Radio Gniezno\thttp://stream3.nadaje.com:8012/;\t'));assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);});
