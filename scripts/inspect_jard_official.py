@@ -11,7 +11,7 @@ def probe(item):
     j=json.loads(data)
     if k=="rmf":
      rows=j if isinstance(j,list) else j.get("stations",[])
-     detail=str([v for v in rows if re.search(r'vibe|rmf_funk',str(v),re.I)])[:2500]
+     detail=str([{a:v.get(a) for a in ("id","name","mountpoint_mp3","mountpoint_aac")} for v in rows if re.search(r"vibe|funk",str(v.get("mountpoint_mp3",""))+" "+str(v.get("name","")),re.I)])
     elif k.endswith("-status"):
      v=j.get("icestats",{}).get("source",[]);v=v if isinstance(v,list) else [v]
      detail=str([{a:x.get(a) for a in ("listenurl","artist","title","server_name")} for x in v])[:2000]
