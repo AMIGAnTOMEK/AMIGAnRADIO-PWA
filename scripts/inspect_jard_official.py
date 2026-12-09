@@ -20,15 +20,23 @@ for url in (BASE+"/",BASE+"/gralismy/"):
     try: html=get(url)
     except Exception as e: print("ERROR",e); continue
     p=Scripts();p.feed(html)
+    for m in re.finditer(r'<script\b[^>]*>',html,re.I):
+        print("RAW_SCRIPT_TAG",m.group(0)[:400],flush=True)
+    for m in re.finditer(r'[^\s"\x27<>]{1,250}\.js(?:\?[^\s"\x27<>]{0,100})?',html,re.I):
+        u=urllib.parse.urljoin(url,m.group(0))
+        if urllib.parse.urlsplit(u).hostname=="radio.jard.pl" and u not in seen and "/wp-content/" in u:
+            print("HTML_JS",u,flush=True)
+    for m in re.finditer(r'[^\n]{0,100}Teraz gramy[^\n]{0,200}',html,re.I):print("PLAYER",m.group(0)[:350])
     for m in re.finditer(r'[^<>\n]{0,100}(?:Teraz gramy|now-playing|nowPlaying|jard1)[^<>\n]{0,100}',html,re.I):
         print("HTML",m.group(0)[:250])
     for attrs,body in p.scripts:
-        src=attrs.get("src")
+        print("SCRIPT_TAG", {k:str(v)[:250] for k,v in attrs.items() if k not in ("nonce","integrity")},flush=True)
+        src=attrs.get("src") or attrs.get("data-src") or attrs.get("data-litespeed-src") or attrs.get("data-rocket-src")
         if src:
             u=urllib.parse.urljoin(url,src)
             if urllib.parse.urlsplit(u).hostname!="radio.jard.pl" or u in seen: continue
             seen.add(u)
-            if re.search(r'jquery|cookie|wordfence|gtm|analytics|wp-includes|litespeed|contact-form|accessibility|wp-embed',u,re.I): continue
+            if re.search(r'jquery|cookie|wordfence|gtm|analytics|wp-includes|contact-form|accessibility|wp-embed',u,re.I): continue
             print("SCRIPT",u,flush=True)
             try: body=get(u)
             except Exception as e: print("ERROR",e); continue
