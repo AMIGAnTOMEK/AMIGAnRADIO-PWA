@@ -322,8 +322,8 @@ function noteStable072(r,title){
 }
 // Radio Gniezno: official player still displays the same stale song on 2026-12-09; retain playback and RDS parsing, exclude from pending tests only.
 // Only stations with materially new metadata routes in this release. The other unresolved keys remain in PENDING_072_KEYS.
-const RDS_TRIAL_081_KEYS=new Set([['Muzyczne Radio','https://stream.rcs.revma.com/umvz3dg5072vv'],['Radio Jard','http://online.jard.pl:8744/jard1'],['Radio Kraków','https://stream3.nadaje.com:9117/radiokrakow'],['Radio Kolor FM','https://stream.rcs.revma.com/zbq79057xd3vv'],['Folk Radio','https://streaming.g-news.pl:8030/fr1']].map(x=>JSON.stringify(x)));
-function isTestStation(s){return RDS_TRIAL_081_KEYS.has(JSON.stringify([s.name,s.url]))&&!noMetadata(s)}
+const RDS_TRIAL_082_KEYS=new Set([['Muzyczne Radio','https://stream.rcs.revma.com/umvz3dg5072vv'],['Radio Jard','http://online.jard.pl:8744/jard1'],['Radio Kraków','https://stream3.nadaje.com:9117/radiokrakow'],['Folk Radio','https://streaming.g-news.pl:8030/fr1']].map(x=>JSON.stringify(x)));
+function isTestStation(s){return RDS_TRIAL_082_KEYS.has(JSON.stringify([s.name,s.url]))&&!noMetadata(s)}
 function visibleStations(){return tab==='test'&&autoTest?.active?autoTest.queue:stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='test'?isTestStation(s):true)}
 let multiSelect078=false,selected078=new Set(),pendingImport078=null;
 function filteredStations078(){const q=$('search').value.toLocaleLowerCase('pl');return visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q));}
@@ -366,7 +366,7 @@ function confirmRds(s){
 let rdsSession=null;
 function endRds(clear=true){
  const old=rdsSession;rdsSession=null;
- if(old){clearTimeout(old.timer);old.controller?.abort();old.cleanup?.();}
+ if(old){clearTimeout(old.timer);clearTimeout(old.workerExpiry082);old.controller?.abort();old.cleanup?.();}
  if(clear){$('songTitle').textContent='';$('songTitle').title='';if(current)media(current);}
 }
 function cleanRds(value){
@@ -391,7 +391,7 @@ function publishRds(r,title,source,timed=false){
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
  const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed&&r.candidates.includes(source))r.preferred=source;confirmRds(r.station);noteStable072(r,title);recordAutoTestTitle(r,title,source);
  const music=!timed&&source===r.musicSource?.url?r.musicSource:null;
- const label=timed?'HLS ID3':source===MAXX_METADATA_URL?'RMF MAXX JSONP':source==='https://www.revma.com/api/stations/zbq79057xd3vv/now_playing/'?'Revma JSONP':source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'?'Revma JSONP':source==='https://malopolskie-media.info/playlista/teraz.html'?'Małopolskie-Media':source==='https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0'?'Online Radio Box':source==='https://uradio.pl/api/widget/16429/playlist?offset=0'?'URadio API':source==='https://a.tunzilla.com/http://stream3.nadaje.com:8012/stats?sid=1&json=1'?'SHOUTcast JSON':typeof source==='string'&&source.startsWith('https://scraper.onlineradiobox.com/pl.')?'Online Radio Box':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':broadcasterSource(r.station)?.id===source?'Oficjalne źródło':'ICY';
+ const label=timed?'HLS ID3':typeof source==='string'&&source.startsWith(WORKER_RDS_082_BASE)?'AMIGAnRADIO-RDS':source===MAXX_METADATA_URL?'RMF MAXX JSONP':source==='https://www.revma.com/api/stations/zbq79057xd3vv/now_playing/'?'Revma JSONP':source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'?'Revma JSONP':source==='https://malopolskie-media.info/playlista/teraz.html'?'Małopolskie-Media':source==='https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0'?'Online Radio Box':source==='https://uradio.pl/api/widget/16429/playlist?offset=0'?'URadio API':source==='https://a.tunzilla.com/http://stream3.nadaje.com:8012/stats?sid=1&json=1'?'SHOUTcast JSON':typeof source==='string'&&source.startsWith('https://scraper.onlineradiobox.com/pl.')?'Online Radio Box':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':broadcasterSource(r.station)?.id===source?'Oficjalne źródło':'ICY';
  $('songTitle').textContent=title;$('songTitle').title=music?.type==='tuba'?'Ostatni utwór zgłoszony przez Tuba API; może pozostać podczas przerw: '+title:label+' · '+title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',label+'; title='+title);
  return true;
@@ -1725,6 +1725,53 @@ function parseBroadcaster(x,j,now=Date.now()){
  }
 }
 // Independent, station-specific fallback requests. Never substitute another station.
+const WORKER_RDS_082_BASE='https://amiganradio-rds.amigatomek.workers.dev/rds/';
+const WORKER_RDS_082_STATIONS=[
+ ['Radio Kraków','https://stream3.nadaje.com:9117/radiokrakow','krakow'],
+ ['Muzyczne Radio','https://stream.rcs.revma.com/umvz3dg5072vv','muzyczne'],
+ ['Radio Jard','http://online.jard.pl:8744/jard1','jard'],
+ ['Folk Radio','https://streaming.g-news.pl:8030/fr1','folk']
+];
+function workerId082(s){return WORKER_RDS_082_STATIONS.find(x=>x[0]===s?.name&&x[1]===s?.url)?.[2]||null;}
+const workerLast082=new Map();
+function workerDue082(id,now=Date.now()){if(!WORKER_RDS_082_STATIONS.some(x=>x[2]===id))return false;const last=workerLast082.get(id);if(last!==undefined&&now-last<30000)return false;workerLast082.set(id,now);return true;}
+function rankRds082(r){return !r?.title?0:!r.kind||r.kind==='track'?4:r.kind==='partial'?3:r.kind==='history'?2:r.kind==='programme'?1:0;}
+function parseWorker082(s,j,now=Date.now()){
+ const id=workerId082(s),checked=Date.parse(j?.checkedAt),age=(now-checked)/1000;
+ if(!id||j?.id!==id||j.station!==s.name||!Number.isFinite(age)||age< -10||age>45)return emptyMeta('WORKER_ID_OR_STALE');
+ if(j.ok!==true)return emptyMeta('WORKER_UNAVAILABLE');
+ const title=cleanRds(j.title);
+ if(!title||title.toLocaleLowerCase('pl')===s.name.toLocaleLowerCase('pl'))return emptyMeta('WORKER_NO_TITLE');
+ const source=WORKER_RDS_082_BASE+id;
+ const allowed={krakow:['krakow-live','krakow-schedule'],muzyczne:['onlineradiobox','muzyczne-official'],jard:['myradioonline-live','myradioonline-history'],folk:['folk-live','folk-schedule']};
+ if(!allowed[id].includes(j.source))return emptyMeta('WORKER_UNVERIFIED_SOURCE');
+ if(j.kind==='track'){
+  if(!['krakow-live','onlineradiobox','muzyczne-official','myradioonline-live','folk-live'].includes(j.source))return emptyMeta('WORKER_KIND_SOURCE');
+  const m=combinedMeta(title);if(!m.title)return emptyMeta('WORKER_NOT_TRACK');
+  if(id==='folk'){
+   const remaining=Number(j.remainingSeconds)-Math.max(0,age);
+   if(j.freshness!=='timestamp-validated'||!Number.isFinite(remaining)||remaining<=0||remaining>7200)return emptyMeta('WORKER_FOLK_EXPIRED');
+   return {...m,source,expiresAt:now+remaining*1000};
+  }
+  return {...m,source,expiresAt:Math.min(now+45000,checked+45000)};
+ }
+ if(j.kind==='partial'&&id==='muzyczne'&&j.source==='muzyczne-official'){const m=partialMuzyczne081(title);return m.title?{...m,source,expiresAt:checked+45000}:m;}
+ if(j.kind==='history'&&id==='jard'&&j.source==='myradioonline-history'){
+  const historyAge=localAge(j.at,now);
+  return combinedMeta(title).title&&historyAge>=0&&historyAge<=360?{title,kind:'history',at:cleanRds(j.at),source,reason:'OK_HISTORY',expiresAt:Math.min(checked+45000,now+(360-historyAge)*1000)}:emptyMeta('WORKER_HISTORY_STALE');
+ }
+ if(j.kind==='programme'&&['krakow-schedule','folk-schedule'].includes(j.source))return {...programmeMeta(title),source,approximate:j.approximate===true,expiresAt:checked+45000};
+ return emptyMeta('WORKER_KIND_SOURCE');
+}
+async function fetchWorker082(s,controller){
+ const id=workerId082(s);if(!id)return emptyMeta('WORKER_NOT_ALLOWED');
+ const timer=setTimeout(()=>controller.abort(),16000);
+ try{const response=await boundedMetadataText(WORKER_RDS_082_BASE+id,controller,32768);if(response.text===undefined)return emptyMeta(response.reason||'WORKER_NETWORK');
+ const j=JSON.parse(response.text);const result=parseWorker082(s,j);
+ const detail=JSON.stringify({version:j.version,kind:j.kind,source:j.source,checkedAt:j.checkedAt,attempts:j.attempts}).slice(0,1400);
+ return {...result,workerDetail:detail};
+ }catch(e){return emptyMeta(controller.signal.aborted?'WORKER_CANCELLED_OR_TIMEOUT':'WORKER_NETWORK_OR_JSON');}finally{clearTimeout(timer);}
+}
 function nativeRdsTrials081(x){
  if(x.type==='krakow'&&x.url==='https://stream3.nadaje.com:9117/radiokrakow')return [{type:'media-panel-081',id:'https://malopolskie-media.info/playlista/teraz.html',path:'/playlista/lokalne/radio-krakow.html'},{type:'krakow-schedule-081',id:'https://radiokrakow.pl/api/schedule'}];
  if(x.type==='kolor'&&x.url==='https://stream.rcs.revma.com/zbq79057xd3vv')return [{type:'media-panel-081',id:'https://malopolskie-media.info/playlista/teraz.html',path:'/playlista/lokalne/radio-kolor.html'}];
@@ -1894,7 +1941,7 @@ function migratePlusGniezno062(){
 function beginRds(s,a,url,id,cors,attempt,started){
  endRds(false);
  if(noMetadata(s)){$('songTitle').textContent=s.name;$('songTitle').title='Stacja bez RDS';media(s);return}
- const broadcaster=broadcasterSource(s);
+ const broadcaster=broadcasterSource(s),workerId=workerId082(s);
  const statusSources=alternateStatusSources(s,url);
  const programSource=officialProgramSource(s),musicSource=officialMusicSource(s);
  const r={station:s,audio:a,url,id,cors,attempt,started,statusSources,programSource,musicSource,candidates:[...new Set([programSource,musicSource?.url,...statusSources.keys(),...rdsCandidates(s,url)].filter(Boolean))],cursor:0,preferred:null,title:'',kind:null,lastTimed:0,controller:null,timer:null,cleanup:null,lastMusicSuccess:0};
@@ -1947,6 +1994,45 @@ function beginRds(s,a,url,id,cors,attempt,started){
    if(result.reason==='BROADCASTER_UNCHANGED'&&broadcaster.type==='gniezno-shoutcast'){
     r.stability072=null;r.kind='history';r.title=primarySeen||'';$('songTitle').textContent='Nieaktualne RDS: '+(primarySeen||s.name);$('songTitle').title='Nadawca nie zmienia metadanych';media(s);logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_STALE',primarySeen||'');schedule(30000);return;
    }
+   if(workerId){
+    // Native HLS/ICY and exact browser-visible metadata always take precedence.
+    // Probe the same selected stream only, never relay audio through the Worker.
+    if(rankRds082(result)<4){
+     for(const [endpoint,entry] of statusSources){
+      const c=new AbortController();r.controller=c;
+      const direct=await fetchStatusTitle(entry,c);
+      if(!valid())return;r.controller=null;
+      logAttempt(s,endpoint,cors,attempt,started,'RDS_DIRECT_082_RESULT',direct.reason);
+      if(combinedMeta(direct.title).title&&!rdsNoise(direct.title,s)){result={...direct,source:endpoint};break;}
+     }
+     if(rankRds082(result)<4){
+      const c=new AbortController();r.controller=c;
+      const direct=await fetchIcyTitle(url,c);
+      if(!valid())return;r.controller=null;
+      logAttempt(s,url,cors,attempt,started,'RDS_DIRECT_082_RESULT',direct.reason);
+      if(combinedMeta(direct.title).title&&!rdsNoise(direct.title,s))result={...direct,source:url};
+     }
+    }
+    if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return;}
+    if(rankRds082(result)<4&&valid()&&mode==='play'&&workerDue082(workerId)){
+     const endpoint=WORKER_RDS_082_BASE+workerId,c=new AbortController();r.controller=c;
+     logAttempt(s,endpoint,cors,attempt,started,'RDS_WORKER_ATTEMPT','fallback; direct='+result.reason);
+     const alternative=await fetchWorker082(s,c);
+     if(!valid())return;r.controller=null;
+     logAttempt(s,endpoint,cors,attempt,started,'RDS_WORKER_RESULT',alternative.reason+'; kind='+(alternative.kind||(alternative.title?'track':'none'))+'; '+(alternative.workerDetail||''));
+     if(rankRds082(alternative)>rankRds082(result)&&!rdsNoise(alternative.title,s))result=alternative;
+    }
+    if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return;}
+    clearTimeout(r.workerExpiry082);
+    if(!result.title||rdsNoise(result.title,s)){
+     r.stability072=null;r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title='';media(s);
+     logAttempt(s,WORKER_RDS_082_BASE+workerId,cors,attempt,started,'RDS_UNAVAILABLE','NO_VALID_METADATA');schedule(30000);return;
+    }
+    if(result.expiresAt){
+     const expected=result.title,timedAt=r.lastTimed;
+     r.workerExpiry082=setTimeout(()=>{if(valid()&&r.title===expected&&r.lastTimed===timedAt){r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title='';media(s);}},Math.max(0,result.expiresAt-Date.now()));
+    }
+   }
    if(result.title&&result.kind&&['357','afera'].includes(broadcaster.type)&&!r.lastTimed){
     const directController=new AbortController();r.controller=directController;
     const direct=await fetchIcyTitle(url,directController);
@@ -1961,12 +2047,12 @@ function beginRds(s,a,url,id,cors,attempt,started){
    if(result.title&&(result.kind==='history'||result.kind==='partial')){
     const changed=r.title!==result.title||r.kind!==result.kind;r.title=result.title;r.kind=result.kind;r.lastNonTrack081=Date.now();
     $('songTitle').textContent=result.kind==='history'?'Ostatnio grano ('+result.at+'): '+result.title:'Częściowe RDS: '+result.title;
-    $('songTitle').title=result.source||broadcaster.id;media(s);
+    $('songTitle').title=result.source?.startsWith(WORKER_RDS_082_BASE)?'AMIGAnRADIO-RDS · '+result.title:result.source||broadcaster.id;media(s);
     if(changed)logAttempt(s,result.source||broadcaster.id,cors,attempt,started,result.kind==='history'?'RDS_HISTORY':'RDS_PARTIAL',result.title);
     schedule(30000);return;
    }
    if(result.title&&publishRds(r,result.title,result.source||broadcaster.id)){
-    $('songTitle').title=(result.source==='https://malopolskie-media.info/playlista/teraz.html'?'Małopolskie-Media · ':result.source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'?'Revma JSONP · ':broadcaster.type==='orb-rmf'?'Online Radio Box · ':broadcaster.type==='uradio'?'URadio · ':broadcaster.type==='gniezno-shoutcast'?'SHOUTcast JSON · ':'Oficjalne źródło · ')+result.title; schedule(broadcaster.type==='pr'||broadcaster.type==='orb-rmf'?30000:15000);return;
+    $('songTitle').title=(result.source?.startsWith(WORKER_RDS_082_BASE)?'AMIGAnRADIO-RDS · ':result.source==='https://malopolskie-media.info/playlista/teraz.html'?'Małopolskie-Media · ':result.source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'?'Revma JSONP · ':broadcaster.type==='orb-rmf'?'Online Radio Box · ':broadcaster.type==='uradio'?'URadio · ':broadcaster.type==='gniezno-shoutcast'?'SHOUTcast JSON · ':'Oficjalne źródło · ')+result.title; schedule(workerId||broadcaster.type==='pr'||broadcaster.type==='orb-rmf'?30000:15000);return;
    }
    // A live native ID3 update can arrive while the independent metadata request runs.
    if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return}
@@ -2663,7 +2749,7 @@ function populateAutoTestChoices(){
  }
  autoTestEstimate();
 }
-$('autoTestStart').onclick=()=>{$('autoTestScope').value='test';$('autoTestMinutes').value=read('autoTestMinutes073',5);$('autoTestBackground').checked=read('autoTestBackground074',true)===true;$('autoTestWasm').checked=wasmEnabled;populateAutoTestChoices();$('autoTestDialog').showModal();};
+$('autoTestStart').onclick=()=>{$('autoTestScope').value='test';$('autoTestMinutes').value=5;$('autoTestBackground').checked=read('autoTestBackground074',true)===true;$('autoTestWasm').checked=wasmEnabled;populateAutoTestChoices();$('autoTestDialog').showModal();};
 $('autoTestScope').onchange=populateAutoTestChoices;
 $('autoTestMinutes').oninput=autoTestEstimate;
 for(const [id,value] of [['autoTestAll',true],['autoTestNone',false]])$(id).onclick=()=>{for(const input of $('autoTestChoices').querySelectorAll('input'))input.checked=value;autoTestEstimate();};

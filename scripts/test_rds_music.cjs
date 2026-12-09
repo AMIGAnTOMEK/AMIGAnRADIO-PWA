@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,5);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,4);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -263,7 +263,7 @@ test('0.1.74 background clock excludes suspension and unverified playback',()=>{
 
 test('0.1.75 completed Bezpieczna Podróż excluded and retests kept',()=>{
  assert.equal(sandbox.isTestStation({name:'Bezpieczna Podróż',url:'https://ssl-1.radiohost.pl:9162/;'}),false);
- assert.equal(sandbox.isTestStation({name:'Radio Kolor FM',url:'https://stream.rcs.revma.com/zbq79057xd3vv'}),true);
+ assert.equal(sandbox.isTestStation({name:'Radio Kolor FM',url:'https://stream.rcs.revma.com/zbq79057xd3vv'}),false);
  assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);
 });
 test('0.1.75 reports distinguish requested and actual decoders',()=>{
@@ -308,10 +308,10 @@ test('0.1.79 background recovery respects manual pause, network and backoff',()=
 
 test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=>{const csv=fs.readFileSync('public/default_playlist.csv','utf8');assert.ok(csv.includes('Radio Gniezno\thttp://stream3.nadaje.com:8012/;\t'));assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);});
 
-test('0.1.81 tests exactly five stations with new routes',()=>{
+test('0.1.82 tests exactly four Worker stations',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),['Folk Radio','Muzyczne Radio','Radio Jard','Radio Kolor FM','Radio Kraków'].sort());
+ assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),['Folk Radio','Muzyczne Radio','Radio Jard','Radio Kraków'].sort());
  for(const s of stations.filter(sandbox.isTestStation))assert.ok(sandbox.nativeRdsTrials081(sandbox.broadcasterSource(s)).length);
  assert.equal(sandbox.nativeRdsTrials081({type:'krakow',url:'https://example.com/stream'}).length,0);
 });
@@ -340,4 +340,38 @@ test('0.1.81 history is not counted as current music',()=>{
  assert.equal(sandbox.autoTestSummary([{result:'RDS_PARTIAL'}],[],1000).rds,'PARTIAL');
  assert.equal(sandbox.parseKrakowSchedule081({schedule:[{startsAt:'2026-12-09T09:00:00Z',endsAt:'2026-12-09T10:00:00Z',title:'Audycja'}]},now).kind,'programme');
  assert.equal(sandbox.parseFolkSchedule081({days:[{date:'2026-12-09',items:[{startTime:'08:00',isdaypart:true,title:'Poranek'}]}]},now).kind,'programme');
+});
+
+test('0.1.82 Worker exact allowlist, response identity, source and expiry',()=>{
+ const now=Date.parse('2026-12-09T12:53:42Z');
+ const folk={name:'Folk Radio',url:'https://streaming.g-news.pl:8030/fr1'};
+ const v={ok:true,version:'0.1.7',id:'folk',station:folk.name,kind:'track',title:'DIKANDA – Zurawli',freshness:'timestamp-validated',remainingSeconds:70,source:'folk-live',checkedAt:new Date(now).toISOString()};
+ assert.equal(sandbox.workerId082(folk),'folk');
+ assert.equal(sandbox.workerId082({...folk,url:'https://example.com/fr1'}),null);
+ assert.equal(sandbox.workerId082({name:'Radio Kolor FM',url:'https://stream.rcs.revma.com/zbq79057xd3vv'}),null);
+ assert.equal(sandbox.parseWorker082(folk,v,now).title,v.title);
+ assert.equal(sandbox.parseWorker082(folk,v,now).expiresAt,now+70000);
+ assert.equal(sandbox.parseWorker082(folk,{...v,remainingSeconds:10},now+11000).title,'');
+ assert.equal(sandbox.parseWorker082(folk,v,now+46000).title,'');
+ assert.equal(sandbox.parseWorker082(folk,{...v,source:'folk-icecast',freshness:'unverified'},now).title,'');
+ assert.equal(sandbox.parseWorker082(folk,{...v,id:'jard'},now).title,'');
+ assert.equal(sandbox.parseWorker082(folk,{...v,ok:false},now).title,'');
+ assert.equal(sandbox.parseWorker082(folk,{...v,kind:'programme',title:'Audycja',source:'folk-schedule',approximate:true},now).kind,'programme');
+ const jard={name:'Radio Jard',url:'http://online.jard.pl:8744/jard1'};
+ const history={...v,id:'jard',station:jard.name,kind:'history',source:'myradioonline-history',title:'ROBBIE WILLIAMS – Supreme',at:'2026-12-09 13:53:01'};
+ assert.equal(sandbox.parseWorker082(jard,history,now).kind,'history');
+ assert.equal(sandbox.parseWorker082(jard,{...history,at:'2026-12-09 13:40:00'},now).title,'');
+ const muzyczne={name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'};
+ assert.equal(sandbox.parseWorker082(muzyczne,{...v,id:'muzyczne',station:muzyczne.name,kind:'partial',source:'muzyczne-official',title:'DENIS FIRST, TYRON DIXON & IAGO'},now).kind,'partial');
+ assert.equal(sandbox.rankRds082({title:'Track'}),4);
+ assert.equal(sandbox.rankRds082({title:'Artist',kind:'partial'}),3);
+ assert.equal(sandbox.rankRds082({title:'History',kind:'history'}),2);
+ assert.equal(sandbox.rankRds082({title:'Programme',kind:'programme'}),1);
+});
+test('0.1.82 Worker rate limit across sessions, per station, 30 seconds',()=>{
+ assert.equal(sandbox.workerDue082('krakow',100000),true);
+ assert.equal(sandbox.workerDue082('krakow',129999),false);
+ assert.equal(sandbox.workerDue082('krakow',130000),true);
+ assert.equal(sandbox.workerDue082('folk',130000),true);
+ assert.equal(sandbox.workerDue082('kolor',130000),false);
 });
