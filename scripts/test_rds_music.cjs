@@ -219,8 +219,9 @@ test('0.1.72 Android fallback identity',()=>{
  const s={name:'Radio Hit',url:'http://oxr85.internetdsl.tpnet.pl:8000/;'};
  const x=sandbox.broadcasterSource(s),now=1796722722000;
  assert.equal(x.type,'hit-official');
- assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.radiohit1076',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'A – B');
- assert.equal(sandbox.parseBroadcaster(x,{alias:'pl.other',updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'');
+ const fallback={type:'hit-orb'};
+ assert.equal(sandbox.parseBroadcaster(fallback,{alias:'pl.radiohit1076',stationId:46153,updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'A – B');
+ assert.equal(sandbox.parseBroadcaster(fallback,{alias:'pl.other',stationId:46153,updated:now/1000-30,iArtist:'A',iName:'B'},now).title,'');
  assert.equal(sandbox.broadcasterSource({name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'}).type,'muzyczne-text');
 });
 
