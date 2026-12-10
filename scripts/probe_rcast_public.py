@@ -47,6 +47,15 @@ def audit(entry):
         for u in re.findall(r"""https?://[^\s"'<>\\]+""",e):
             h=up.urlparse(u).hostname or ''
             if h.endswith('.rcast.net') and any(v in up.urlparse(u).path.lower() for v in ('stream','proxy','listen','audio')):candidates.append(u)
+    panel=re.search(r'<h2>Audio source</h2>[\s\S]{0,8000}?</section>',raw,re.I)
+    panelText=panel[0] if panel else ''
+    if not panelText:
+        at=raw.find('<h2>Audio source</h2>');panelText=raw[at:at+2500] if at>=0 else ''
+    # Audio source panel shows the exact URL; don't construct proxy paths.
+    for u in re.findall(r"""https?://[^\s"'<>\\]+""",panelText):
+        h=up.urlparse(u).hostname or ''
+        if h.endswith('.rcast.net') and h!='www.rcast.net':candidates.append(u)
+    emit({'stage':'source-panel','id':id,'panel':panelText[:5000],'rcastUrls':list(dict.fromkeys(re.findall(r"""https?://[^\s"'<>\\]*rcast\.net[^\s"'<>\\]*""",raw)))[:30]})
     candidates=list(dict.fromkeys(candidates))[:8]
     emit({'stage':'page','id':id,**r,'attrs':p.attrs[:30],'excerpts':excerpts,'candidates':candidates})
     for u in candidates:
