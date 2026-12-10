@@ -51,11 +51,11 @@ def probe(pair):
                 ["curl", "--silent", "--show-error", "--location", "--max-redirs", "4",
                  "--connect-timeout", "4", "--max-time", "8", "--max-filesize", "1048576",
                  "--header", "Origin: " + ORIGIN, "--dump-header", str(headers),
-                 "--output", str(sample), "--write-out", "%{http_code}\\t%{url_effective}", url],
+                 "--output", str(sample), "--write-out", "%{http_code}|%{url_effective}", url],
                 capture_output=True, text=True, timeout=12,
             )
             result["curl_exit"] = proc.returncode
-            status, _, effective = proc.stdout.partition("\\t")
+            status, _, effective = proc.stdout.partition("|")
             result["http"] = status
             result["effective_url"] = effective
             result["bytes"] = sample.stat().st_size if sample.exists() else 0
