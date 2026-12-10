@@ -1,0 +1,87 @@
+name: RMF 20s directory submission (one time)
+on:
+  push:
+    paths:
+      - '.github/workflows/rmf20s-directory-submission.yml'
+permissions:
+  contents: read
+jobs:
+  submit:
+    if: github.event.head_commit.message == 'Submit one verified missing RMF 20s directory entry'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify public stream and directory duplicates, submit once if absent
+        run: |
+          python3 -u - <<'PY'
+          import json, re, sys, time
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlparse, urlencode
+          from urllib.error import HTTPError
+          base='https://de1.api.radio-browser.info'
+          stream='https://rs103-krk.rmfstream.pl/rmf_20s'
+          headers={'User-Agent':'AMIGAnRADIO/0.1.98 (public station directory contribution)','Accept':'application/json'}
+          def get(url):
+              with urlopen(Request(url,headers=headers),timeout=12) as r:
+                  return json.loads(r.read(3000001))
+          def emit(stage,**kw):
+              print(json.dumps(dict(stage=stage,**kw),ensure_ascii=False),flush=True)
+          def mount(s):
+              u=urlparse(s or '')
+              return u.path.strip('/').lower()
+          def stop(reason):
+              emit('stop',reason=reason)
+              sys.exit(0)
+          # Fail closed on any lookup failure; never retry the write.
+          try:
+              official=get('https://api.rmfon.pl/stations/236/streams')
+              def strings(x):
+                  if isinstance(x,str): yield x
+                  elif isinstance(x,list):
+                      for v in x: yield from strings(v)
+                  elif isinstance(x,dict):
+                      for v in x.values(): yield from strings(v)
+              public=official.get('playlistMp3',[]) if isinstance(official,dict) else []
+              public+=official.get('playlist',[]) if isinstance(official,dict) else []
+              urls=[s for s in strings(public) if s.startswith(('http://','https://')) and mount(s)=='rmf_20s' and (urlparse(s).hostname or '').endswith('.rmfstream.pl')]
+              emit('official',public_mount_count=len(set(urls)))
+              if not urls: stop('No matching official public stream')
+              candidates=[]
+              for q in [{'name':'RMF 20s','limit':100},{'name':'20s','limit':1000},{'url':'rmf_20s','limit':1000}]:
+                  rows=get(base+'/json/stations/search?'+urlencode(q))
+                  if not isinstance(rows,list): stop('Unexpected search response')
+                  candidates.extend(rows)
+              rows=get(base+'/json/stations/byurl?'+urlencode({'url':stream}))
+              if not isinstance(rows,list): stop('Unexpected exact URL response')
+              candidates.extend(rows)
+              for row in candidates:
+                  n=re.sub(r'[^a-z0-9]','',row.get('name','').lower())
+                  if any(mount(row.get(k))=='rmf_20s' for k in ('url','url_resolved')) or n in ('rmf20s','radiormf20s','rmffm20s'):
+                      emit('existing',uuid=row.get('stationuuid'),name=row.get('name'),url=row.get('url'))
+                      stop('Existing station or alias; do not duplicate')
+              emit('duplicates',matches=0,records=len(candidates))
+              with urlopen(Request(stream,headers={'User-Agent':headers['User-Agent'],'Icy-MetaData':'1'}),timeout=12) as r:
+                  ct=r.headers.get('Content-Type','')
+                  metaint=r.headers.get('icy-metaint')
+                  sample=r.read(1024)
+                  emit('stream',status=r.status,contentType=ct,icyMetaint=metaint,bytes=len(sample))
+                  if not ct.startswith('audio/') or not sample: stop('Public stream not confirmed')
+          except Exception as e:
+              stop('Precheck failed: '+str(e))
+          payload=urlencode({'name':'RMF 20s','url':stream,'homepage':'https://www.rmfon.pl/','countrycode':'PL','tags':'pop,2020s'}).encode()
+          try:
+              with urlopen(Request(base+'/json/add',data=payload,headers={**headers,'Content-Type':'application/x-www-form-urlencoded'},method='POST'),timeout=15) as r:
+                  result=json.loads(r.read(65536))
+                  emit('submission',status=r.status,result=result)
+          except Exception as e:
+              stop('Submission outcome uncertain or rejected: '+str(e)+'; do not retry automatically')
+          uid=result.get('uuid') or result.get('stationuuid')
+          if not result.get('ok') or not uid: stop('No confirmed UUID')
+          # Only read after write. No second submission.
+          for url in [base+'/json/stations/byuuid?'+urlencode({'uuids':uid}),'https://api.tuneping.com/v1/stations?'+urlencode({'q':'RMF 20s','country':'PL','limit':20}),'https://api.tuneping.com/v1/now-playing?'+urlencode({'station_ids':uid,'max_age_seconds':180})]:
+              try:
+                  d=get(url)
+                  emit('readback',url=url,data=d)
+              except Exception as e:
+                  emit('readback',url=url,error=str(e))
+          PY
