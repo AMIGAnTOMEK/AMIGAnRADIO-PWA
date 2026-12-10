@@ -562,3 +562,8 @@ test('0.1.95 film chart programme marker is not a track; progressive age remains
  const p=sandbox.broadcasterSource({name:'RMF Rock progresywny',url:'https://rs103-krk.rmfstream.pl/rmf_rock_progresywny'});
  assert.equal(sandbox.parseBroadcaster(p,{alias:p.alias,stationId:p.orbId,updated:now/1000-601,title:'Duel With The Devil - Transatlantic'},now).reason,'ORB_STALE');
 });
+
+test('0.1.95 reverified RMF aliases and reject repeated film selector',()=>{
+ const entries={"RMF Classic rock":{"url":"https://rs103-krk.rmfstream.pl/rmf_classic_rock","alias":"pl.rfmclassicrock","orbId":1514},"RMF Mainstage":{"url":"https://rs103-krk.rmfstream.pl/rmf_club","alias":"pl.rfmclub","orbId":1511},"RMF Top 2026 disco polo":{"url":"https://rs103-krk.rmfstream.pl/rmf_top2","alias":"pl.2019discopolo","orbId":88927}};for(const [name,x] of Object.entries(entries)){const source=sandbox.broadcasterSource({name,url:x.url});assert.equal(source.alias,x.alias);assert.equal(source.orbId,x.orbId);assert.equal(sandbox.workerId082({name,url:x.url}),null);}
+ const now=Date.parse('2026-12-10T14:00:00Z'),x=sandbox.broadcasterSource({name:'RMF - Lista Przebojów Muzyki Filmowej RMF Classic',url:'https://rs103-krk.rmfstream.pl/rmf_top3'});assert.equal(sandbox.parseBroadcaster(x,{alias:x.alias,stationId:x.orbId,updated:now/1000-60,title:'fPAT02A - fPAT02A'},now).reason,'ORB_TECHNICAL_CODE');
+});
