@@ -26,6 +26,8 @@ on:
       - '.github/workflows/browser-radio-audit.yml'
       - 'scripts/browser_radio_audit.cjs'
       - 'assets/native-import/manifest.json'
+      - 'scripts/test_rds_music.cjs'
+      - 'scripts/prepare_native_import.py'
 permissions:
   contents: read
 concurrency:
