@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/rmf-relay-audit.yml'
       - 'scripts/audit_rmf_relays.py'
+      - 'scripts/probe_rcast_public.py'
 permissions:
   contents: read
 jobs:
@@ -17,7 +18,12 @@ jobs:
           set -o pipefail
           mkdir -p metadata-audit
           python3 -m py_compile scripts/audit_rmf_relays.py
-          python3 scripts/audit_rmf_relays.py | tee metadata-audit/rmf-relays.jsonl
+          if [[ "${{ contains(github.event.head_commit.message, '[rcast-probe]') }}" == "true" ]]; then
+            python3 -m py_compile scripts/probe_rcast_public.py
+            python3 scripts/probe_rcast_public.py | tee metadata-audit/rcast-public.jsonl
+          else
+            python3 scripts/audit_rmf_relays.py | tee metadata-audit/rmf-relays.jsonl
+          fi
       - uses: actions/upload-artifact@v6
         if: always()
         with:
