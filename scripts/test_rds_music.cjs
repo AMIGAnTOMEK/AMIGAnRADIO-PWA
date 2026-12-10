@@ -567,3 +567,23 @@ test('0.1.95 reverified RMF aliases and reject repeated film selector',()=>{
  const entries={"RMF Classic rock":{"url":"https://rs103-krk.rmfstream.pl/rmf_classic_rock","alias":"pl.rfmclassicrock","orbId":1514},"RMF Mainstage":{"url":"https://rs103-krk.rmfstream.pl/rmf_club","alias":"pl.rfmclub","orbId":1511},"RMF Top 2026 disco polo":{"url":"https://rs103-krk.rmfstream.pl/rmf_top2","alias":"pl.2019discopolo","orbId":88927}};for(const [name,x] of Object.entries(entries)){const source=sandbox.broadcasterSource({name,url:x.url});assert.equal(source.alias,x.alias);assert.equal(source.orbId,x.orbId);assert.equal(sandbox.workerId082({name,url:x.url}),null);}
  const now=Date.parse('2026-12-10T14:00:00Z'),x=sandbox.broadcasterSource({name:'RMF - Lista Przebojów Muzyki Filmowej RMF Classic',url:'https://rs103-krk.rmfstream.pl/rmf_top3'});assert.equal(sandbox.parseBroadcaster(x,{alias:x.alias,stationId:x.orbId,updated:now/1000-60,title:'fPAT02A - fPAT02A'},now).reason,'ORB_TECHNICAL_CODE');
 });
+
+test('0.1.97 RMF URadio exact identities and explicitly labelled history',()=>{
+ const entries={"RMF Disco polo":{"url":"https://rs103-krk.rmfstream.pl/rmf_disco_polo","uid":83,"rmfId":"110"},"RMF - FRESH Polskie":{"url":"https://rs103-krk.rmfstream.pl/rmf_top20","uid":165,"rmfId":"271"},"RMF MAXX Dance":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_dance","uid":113695,"rmfId":"272"},"RMF - TOP 100 Muzyki Filmowej":{"url":"https://rs103-krk.rmfstream.pl/rmf_top11","uid":113674,"rmfId":"245"},"RMF Crush":{"url":"https://rs103-krk.rmfstream.pl/rmf_top9","uid":113679,"rmfId":"243"}};
+ const now=Date.parse('2026-12-10T14:00:00Z'),time=now/1000-60;
+ for(const [name,m] of Object.entries(entries)){
+  const s={name,url:m.url},primary=sandbox.broadcasterSource(s);
+  assert.equal(primary.type,'rmf',name);
+  const routes=sandbox.nativeRdsTrials081(primary);
+  assert.equal(routes.length,1);assert.equal(routes[0].id,'https://uradio.pl/api/widget/'+m.uid+'/playlist?offset=0');
+  assert.equal(sandbox.workerId082(s),null);
+  assert.equal(sandbox.nativeRdsTrials081({...primary,url:'https://example.test/other'}).length,0);
+ }
+ const j={songs:[{time,song:'Kaipa',artist:'Total Förvirring'}]};
+ const r=sandbox.parseRmfUradioHistory097(j,now);
+ assert.equal(r.title,'Kaipa – Total Förvirring');assert.equal(r.kind,'history');assert.equal(r.at,'2026-12-10T14:59');
+ assert.equal(sandbox.parseRmfUradioHistory097(j,now+300000).title,'');
+ assert.equal(sandbox.parseRmfUradioHistory097({songs:[{time,song:'unknown',artist:'Track'}]},now).title,'');
+ assert.equal(sandbox.parseRmfUradioHistory097({songs:[{time:time+10,song:'',artist:'Track'},j.songs[0]]},now).title,'');
+ assert.equal(sandbox.parseRmfUradioHistory097({songs:[]},now).title,'');
+});
