@@ -43,6 +43,7 @@ def parse(t):
     return p
 seeds=['https://www.rcast.net/dir/230765/rmf-fm','https://www.rcast.net/dir/250062/rmf-classic','https://dir.rcast.net/radio/252869/rmf-maxxx','https://dir.rcast.net/radio/249318/rmf-classic-rock','https://dir.rcast.net/radio/254520/rmf-top-30-dance']
 found={up.urlparse(u).path.split('/')[2]:u for u in seeds}
+found['238925']='https://www.rcast.net/dir/238925/rmf-vibe'
 # Target known published directory records first, including entries whose old names hide newer channels.
 targeted='--targeted' in sys.argv
 if targeted:
@@ -50,7 +51,7 @@ if targeted:
         ('252869','rmf-maxxx'),('254520','rmf-top-30-dance'),('254526','rmf-top-30-pl'),
         ('254519','rmf-top-30-pop'),('2623351','rmf-klasyka-polskiego-hip-hopu'),
         ('1014807','rmf-polska-alternatywa'),('254510','rmf-hop-bec'),('250114','rmf-top5'),
-        ('250166','rmf-top3'),('250579','rmf-top4')]})
+        ('250166','rmf-top3'),('250579','rmf-top4'),('238925','rmf-vibe')]})
 else:
     for q,p in [('rmf',1),('rmf',2),('rmf',3),('rmf',4),('rmf',5),('rmf',6),('rmf rock',1),('rmf fresh',1),('rmf maxx',1),('rmf classic',1)]:
         u='https://www.rcast.net/dir?'+up.urlencode({'p':p,'q':q});r,t=get(u)
@@ -77,10 +78,11 @@ def page(entry):
     source=values[0].strip() if values else ''
     rawPanel=[source if source.startswith(('https://','http://')) else 'https://'+source] if source else []
     panelIds=sorted(set(x for u in rawPanel if (x:=identity(u))),key=int)
-    return {'stage':'entry','rid':rid,**r,'metaPublished':meta in allurls,'ids':panelIds or ids,'panelIds':panelIds,'sources':[u for u in allurls if identity(u)][:10]}
-with cf.ThreadPoolExecutor(max_workers=3) as pool:
-    entries=list(pool.map(page,list(found.items())[:15] if targeted else list(found.items())))
-for e in entries:emit(e)
+    return {'stage':'entry','rid':rid,**r,'metaPublished':meta in allurls,'ids':panelIds or ids,'panelIds':panelIds,'panelSource':source,'sources':[u for u in allurls if identity(u)][:10]}
+entries=[]
+with cf.ThreadPoolExecutor(max_workers=2) as pool:
+    for e in pool.map(page,list(found.items())[:15] if targeted else list(found.items())):
+        entries.append(e);emit(e)
 # Prefer unmet channels and progressive rock; at most 12 endpoints, two short samples.
 candidates=[]
 for e in entries:
@@ -89,7 +91,7 @@ for e in entries:
     if id not in stations:continue
     if not stations[id]['mapped'] or id in ('84','5','7') or targeted:
         if not any(x[0]==id for x in candidates):candidates.append((id,e['rid']))
-candidates=candidates[:12]
+candidates=candidates[:12] # deliberately bounded live metadata requests
 def sample(x):
     id,rid=x;r,j=jget('https://meta.rcast.net/'+rid)
     d=j.get('data',{}) if isinstance(j,dict) else {}
@@ -104,4 +106,4 @@ for cycle in range(2):
     with cf.ThreadPoolExecutor(max_workers=2) as pool:
         for x in pool.map(sample,candidates):emit({'cycle':cycle,**x})
     if cycle==0 and candidates:time.sleep(20)
-emit({'stage':'summary','catalogueEntries':len(found),'inspected':len(entries),'candidates':len(candidates)})
+emit({'stage':'summary','catalogueEntries':len(found),'inspected':len(entries),'candidates':len(candidates),'panelMatchedIds':sorted(set(id for e in entries if e['metaPublished'] for id in e['panelIds'] if id in stations),key=int),'unmappedPanelIds':sorted(set(id for e in entries if e['metaPublished'] for id in e['panelIds'] if id in stations and not stations[id]['mapped']),key=int),'failedPages':sum(e.get('status')!=200 for e in entries)})
