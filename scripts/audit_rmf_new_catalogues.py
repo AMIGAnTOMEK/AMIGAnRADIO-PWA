@@ -107,7 +107,7 @@ for v in scripts:
     if up.urlparse(v).hostname!='player.phonostar.de' or not re.search(r'/main[.\-].+\.js(?:\?|$)',v):continue
     rr,js=get(v,5000000)
     hits=[]
-    for pat in (r'now.?playing|now.?on.?air|current.?track|last.?played|trackinfo|streamtitle|song.?title',r'https?://[^"'\s<>]{5,150}|/api/|/ajax/|jsonp|EventSource\('):
+    for pat in (r'now.?playing|now.?on.?air|current.?track|last.?played|trackinfo|streamtitle|song.?title',r"""https?://[^"'\s<>]{5,150}|/api/|/ajax/|jsonp|EventSource\("""):
         for m in list(re.finditer(pat,js,re.I))[:100]:
             x=js[max(0,m.start()-110):m.end()+140]
             if re.search(r'authorization|password|secret|access.token|sessionid|csrf',x,re.I):continue
