@@ -55,42 +55,18 @@ def inspect_js(u):
     for pattern in (r'jsonp|callback\s*:',r'/js-data/|/api/|api\.rmfon\.pl',r'now.?playing|onair|playlist|playlista|xradiorow',r'fetch\(|\.ajax\(|\.getJSON\(|EventSource\('):
         hits[pattern]=[t[max(0,m.start()-120):m.end()+180] for m in list(re.finditer(pattern,t,re.I))[:14]]
     emit({'stage':'js',**r,'bytes':len(t),'hits':hits})
-emit({'stage':'targets','stations':list(targets.values())})
-# Official site lists music in HTML; inspect its actual published client JS and data attributes.
-u='https://www.rmf.fm/radio-internetowe.html'
-r,t=get(u);p=parse(t)
-rows=[]
-for href,label,title in p.links:
-    if 'rmfon.pl/stacja/' not in href:continue
-    k=norm(re.sub(r'^Słuchaj stacji\s*','',title,flags=re.I))
-    if k in targets:rows.append({'station':targets[k],'link':href,'text':label.strip()[:300]})
-emit({'stage':'rmf-page',**r,'targetRows':rows,'scripts':scripts(u,p,'www.rmf.fm'),'dataAttrs':p.attrs[:30]})
-for v in scripts(u,p,'www.rmf.fm')[:8]:inspect_js(v)
-# Public Classic+ landing page only; no sign-in, paid resources, or access workarounds.
-u='https://app.rmfon.pl/classicplus-dist/v1.7/index.html'
-r,t=get(u);p=parse(t)
-emit({'stage':'classic-public-shell',**r,'scripts':scripts(u,p,'app.rmfon.pl')})
-for v in scripts(u,p,'app.rmfon.pl')[:4]:inspect_js(v)
-# Discover real Radiospis station links, not guessed API routes.
-seeds=['https://radiospis.pl/stacja/rmf-ladies','https://radiospis.pl/stacja/rmf-20s/playlista','https://radiospis.pl/stacja/rmf-classic-srodziemie/playlista','https://radiospis.pl/stacja/rmf-leniwa-niedziela/playlista']
-r,t=get(seeds[0]);p=parse(t)
-catalogues=[up.urljoin(seeds[0],href) for href,label,title in p.links if norm(label)=='stacje' and up.urlparse(up.urljoin(seeds[0],href)).hostname=='radiospis.pl']
-links={}
-for u in list(dict.fromkeys(catalogues))[:1]+seeds:
-    r,t=get(u);p=parse(t)
-    for href,label,title in p.links:
-        v=up.urljoin(u,href);k=norm(label)
-        if up.urlparse(v).hostname=='radiospis.pl' and up.urlparse(v).path.startswith('/stacja/') and k in targets:links[k]=v
-    emit({'stage':'radiospis-discovery',**r,'matched':len(links),'scripts':scripts(u,p,'radiospis.pl'),'dataAttrs':p.attrs[:15]})
-    for v in scripts(u,p,'radiospis.pl')[:3]:
-        if v not in links.values():inspect_js(v)
-    if 'radiospis.pl' in blocked:break
-for k,u in list(links.items())[:21]:
-    if 'radiospis.pl' in blocked:break
-    r,t=get(u);p=parse(t)
-    records=[]
-    for href,label,title in p.links:
-        if '/piosenka/' in href and label.strip():records.append({'link':href,'label':label.strip()})
-    dates=re.findall(r'\b\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2}\b',t)
-    emit({'stage':'radiospis-station',**r,'station':targets[k],'songs':records[:8],'dates':dates[:8],'dataAttrs':p.attrs[:15]})
-emit({'stage':'summary','remaining':len(targets),'officialRows':len(rows),'radiospisLinks':len(links),'blocked':list(blocked)})
+
+# Inspect inline script tags omitted in the first pass, without executing scripts.
+for url in ('https://www.rmf.fm/radio-internetowe.html','https://app.rmfon.pl/classicplus-dist/v1.7/index.html','https://www.rmfon.pl/stacja/rmf_classicplus_zim','https://www.rmfon.pl/stacja/rmf-true-crime'):
+    r,t=get(url)
+    scripts_all=re.findall(r'<script\b([^>]*)>([\s\S]*?)</script\s*>',t,re.I)
+    hits=[]
+    for attrs,body in scripts_all:
+        if re.search(r'\bsrc\s*=',attrs,re.I):continue
+        for pattern in (r'api\.rmfon\.pl|/js-data/|/playlist|now.?playing|onair|jsonp|postMessage|fetch\(|\.ajax\(|\.getJSON\(|EventSource\(',r'iframe|playerConfig|stationId|stations\s*[:=]'):
+            for m in list(re.finditer(pattern,body,re.I))[:12]:
+                excerpt=body[max(0,m.start()-100):m.end()+140]
+                # Never log access tokens or account-specific data.
+                if re.search(r'token|authorization|password|secret|sessionid',excerpt,re.I):continue
+                hits.append({'pattern':pattern,'context':excerpt})
+    emit({'stage':'inline-script','url':url,'status':r.get('status'),'inlineCount':sum(not re.search(r'\bsrc\s*=',a,re.I) for a,b in scripts_all),'hits':hits[:45]})
