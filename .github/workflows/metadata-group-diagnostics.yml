@@ -1,0 +1,33 @@
+name: Metadata group diagnostics
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/metadata-group-diagnostics.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Validate JavaScript and regression fixtures
+        run: |
+          node --check public/app.js
+          node --test scripts/test_rds_music.cjs
+      - name: Inspect exact official endpoints and deployed Worker
+        if: always()
+        run: |
+          mkdir -p metadata-audit
+          python3 scripts/probe_metadata_groups.py | tee metadata-audit/results.jsonl
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: metadata-group-diagnostics
+          path: metadata-audit/results.jsonl
+          compression-level: 9
+          retention-days: 3
