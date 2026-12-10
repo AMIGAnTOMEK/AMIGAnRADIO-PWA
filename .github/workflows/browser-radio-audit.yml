@@ -42,6 +42,7 @@ jobs:
       AUDIT_SECONDS: ${{ (inputs.scope == 'new' || github.event_name == 'push') && 20 || inputs.seconds || 20 }}
       AUDIT_NAMES: ${{ inputs.names || '' }}
       AUDIT_WORKERS: 3
+      AUDIT_FOLLOWUP: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[regional-audit]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -66,7 +67,25 @@ jobs:
           npx playwright --version
           npx playwright install --with-deps chromium
       - name: Run real PWA radio tests
-        run: node scripts/browser_radio_audit.cjs
+        run: |
+          if [[ "$AUDIT_FOLLOWUP" == "true" ]]; then
+            export AUDIT_SCOPE=all
+            export AUDIT_SECONDS=20
+            export AUDIT_NAMES=
+      - name: Save audit report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: remote-radio-audit
+          path: |
+            radio-audit/results.jsonl
+            radio-audit/summary.md
+          compression-level: 9
+          if-no-files-found: warn
+          retention-days: 3
+Radio Opole\nRadio Lublin\nRadio Freee\nRadio Gorzów\nAntyradio Katowice\nRadio Zachód\nRadio Katowice\nRadio Kraków Kultura\nRadio Rzeszów\nRadio Olsztyn\nRadio Gdańsk\nRadio Gdańsk Regiony\nRadio Poland\nPolskie Radio Dla Zagranicy'
+          fi
+          node scripts/browser_radio_audit.cjs
       - name: Save audit report
         if: always()
         uses: actions/upload-artifact@v6
