@@ -1,0 +1,7 @@
+# PWA 0.1.91 — regional metadata and stream follow-up
+
+Baseline: Chromium run 48529568635, 152 imported candidates: 146 PCM confirmed, 3 HTML5 direct only (Opole, Lublin, Freee), 3 timeout (Gorzów, Zachód, Antyradio Katowice). RDS: 38 TITLE, 110 UNAVAILABLE, 4 NO_DATA; TITLE alone is not proof of fresh song metadata. Two stations permanently retired (Kraków Sportowy, Łódź Extra); 272 remaining default stations, 150 native-import candidates, 158 pending-test entries. Ukrainian Radio remains name-only.
+
+Worker routes from AMIGAnRADIO-RDS 0.1.15: katowice, rkk, rzeszow, olsztyn, gdansk, gdanskregiony, prwest and preast. Exact name+stream identity, source allowlist, expiry and strict current-day schedule for regional routes. West/East use distinct Worker station identities and keep existing playlist names and streams. Untimed Katowice/Olsztyn metadata expires and is rejected if unchanged too long. Rzeszów lone title is partial/unclassified, not a confirmed song. Worker repository source does not prove deployment; live validation remains required.
+
+Targeted Chromium run: 14 stations, 20 seconds observed playback per station, WASM requested; existing fallback remains. Bounded curl/ffprobe probes cover six problem stations and plausible alternative endpoints. Probe results are candidates only; no unverified audio URL was added to production. Report JSONL compressed at level 9, retained 3 days. Full test remains available separately. No native APK build.
