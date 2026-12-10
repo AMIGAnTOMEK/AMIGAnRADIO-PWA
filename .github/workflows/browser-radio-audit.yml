@@ -27,6 +27,7 @@ on:
       - 'assets/native-import/manifest.json'
       - 'scripts/test_rds_music.cjs'
       - 'scripts/prepare_native_import.py'
+      - '.github/workflows/browser-radio-audit.yml'
 permissions:
   contents: read
 concurrency:
@@ -74,20 +75,7 @@ jobs:
           if [[ "$AUDIT_FOLLOWUP" == "true" ]]; then
             export AUDIT_SCOPE=all
             export AUDIT_SECONDS=20
-            export AUDIT_NAMES=
-      - name: Save audit report
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: remote-radio-audit
-          path: |
-            radio-audit/results.jsonl
-            radio-audit/summary.md
-            radio-audit/stream-probes.jsonl
-          compression-level: 9
-          if-no-files-found: warn
-          retention-days: 3
-Radio Opole\nRadio Lublin\nRadio Freee\nRadio Gorzów\nAntyradio Katowice\nRadio Zachód\nRadio Katowice\nRadio Kraków Kultura\nRadio Rzeszów\nRadio Olsztyn\nRadio Gdańsk\nRadio Gdańsk Regiony\nRadio Poland\nPolskie Radio Dla Zagranicy'
+            export AUDIT_NAMES=$'Radio Opole\nRadio Lublin\nRadio Freee\nRadio Gorzów\nAntyradio Katowice\nRadio Zachód\nRadio Katowice\nRadio Kraków Kultura\nRadio Rzeszów\nRadio Olsztyn\nRadio Gdańsk\nRadio Gdańsk Regiony\nRadio Poland\nPolskie Radio Dla Zagranicy'
           fi
           node scripts/browser_radio_audit.cjs
       - name: Save audit report
@@ -98,6 +86,7 @@ Radio Opole\nRadio Lublin\nRadio Freee\nRadio Gorzów\nAntyradio Katowice\nRadio
           path: |
             radio-audit/results.jsonl
             radio-audit/summary.md
+            radio-audit/stream-probes.jsonl
           compression-level: 9
           if-no-files-found: warn
           retention-days: 3
