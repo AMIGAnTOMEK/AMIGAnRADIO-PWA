@@ -70,48 +70,29 @@ def readpage(u,stage):
     emit({'stage':stage,**r,'scripts':selected_scripts(u,p),'attrs':p.attrs[:15],'hits':snippets(t)[:12]})
     return r,t,p
 
-# RadioTrucker: use only the station slug and read-only route published by its own player.
-u='https://radiotrucker.com/pl/stations/rmf-20s'
-r,t=get(u);p=parse(t)
-stream=next((x.get('data-stream') for x in p.attrs if x.get('data-station-id')=='4356' and x.get('data-stream')),None)
-emit({'stage':'trucker-station',**r,'attrs':[x for x in p.attrs if x.get('data-station-id')=='4356' or x.get('data-station-song')=='rmf-20s'][:8]})
-if stream:
-    rr,_=get(up.urljoin(u,stream),read_body=False)
-    m=mounts.get(up.urlparse(rr.get('effective','')).path.strip('/').lower()) if (up.urlparse(rr.get('effective','')).hostname or '').endswith('.rmfstream.pl') else None
-    emit({'stage':'trucker-stream-identity',**rr,'officialId':m})
-endpoint='https://radiotrucker.com/api/now-playing?station=rmf-20s'
-def safe_json(t):
-    try:return json.loads(t)
-    except:return None
-def api(extra,label):
-    r,t=get(endpoint,100000,extra)
-    d=safe_json(t)
-    emit({'stage':'trucker-api',**r,'mode':label,'payload':{k:v for k,v in d.items() if not re.search(r'token|secret|password|session|authorization|cookie',k,re.I)} if isinstance(d,dict) else None,'preview':t[:200] if not isinstance(d,(dict,list)) else ''})
-api(None,'simple-get')
-if 'radiotrucker.com' not in blocked:api({'X-Requested-With':'RadioTrucker'},'published-header')
-if 'radiotrucker.com' not in blocked:
-    try:
-        rq=req.Request(endpoint,method='OPTIONS',headers={'Origin':ORIGIN,'Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'x-requested-with'})
-        with req.urlopen(rq,timeout=8) as r:
-            emit({'stage':'trucker-preflight','status':r.status,'acao':r.headers.get('Access-Control-Allow-Origin'),'allowHeaders':r.headers.get('Access-Control-Allow-Headers')})
-    except Exception as e:emit({'stage':'trucker-preflight','error':str(e)})
-r,t=get('https://api.rmfon.pl/stations/236/playlist')
-d=safe_json(t)
-emit({'stage':'official-reference',**r,'id':'236','tracks':[x for x in d if isinstance(x,dict) and str(x.get('order')) in ('0','-1','-2','-3')] if isinstance(d,list) else []})
-# Correct the previous relative JS resolution using the actual public player redirect.
-u='https://www.phonostar.de/online_player/channel/282898'
-r,t=get(u);p=parse(t);base=r.get('effective',u)
-scripts=list(dict.fromkeys(up.urljoin(base,x) for x in p.scripts))
-emit({'stage':'phonostar-player-shell',**r,'scripts':scripts})
-for v in scripts:
-    if up.urlparse(v).hostname!='player.phonostar.de' or not re.search(r'/main[.\-].+\.js(?:\?|$)',v):continue
-    rr,js=get(v,5000000)
-    hits=[]
-    for pat in (r'now.?playing|now.?on.?air|current.?track|last.?played|trackinfo|streamtitle|song.?title',r"""https?://[^"'\s<>]{5,150}|/api/|/ajax/|jsonp|EventSource\("""):
-        for m in list(re.finditer(pat,js,re.I))[:100]:
-            x=js[max(0,m.start()-110):m.end()+140]
-            if re.search(r'authorization|password|secret|access.token|sessionid|csrf',x,re.I):continue
-            if re.search(r'phonostar|trackinfo|current.?track|now.?playing|streamtitle|song.?title|/api/',x,re.I) and x not in hits:hits.append(x)
-            if len(hits)>=35:break
-    emit({'stage':'phonostar-player-js',**rr,'bytes':len(js),'hits':hits[:35]})
-emit({'stage':'summary','blocked':sorted(blocked),'note':'Public source discovery only; CORS, identity, freshness and usage terms must be verified before integration.'})
+
+# Inspect the actual public metadata client's call site, not bundled HLS library.
+u='https://player.phonostar.de/main.990584301c476f7a0ff0.js'
+r,t=get(u,5000000)
+hits=[]
+for pattern in (r'\.metaUrl\b',r'\bmetaUrl\s*:',r'metadata\.phonostar\.de',r'getTrackInfo|getNowPlaying|trackinfo|nowPlaying|songTitle|currentSong',r'getMetadata|loadMetadata|streamMetadata'):
+    found=[]
+    for m in re.finditer(pattern,t,re.I):
+        x=t[max(0,m.start()-220):m.end()+350]
+        if re.search(r'authorization|password|secret|access.token|sessionid|csrf',x,re.I):continue
+        if x not in found:found.append(x)
+        if len(found)>=16:break
+    hits.append({'pattern':pattern,'contexts':found})
+emit({'stage':'phonostar-call-sites',**r,'bytes':len(t),'hits':hits})
+# Inspect response headers on the exact public URL from the player configuration.
+# No guessed commands, credential handling or private access.
+u='https://metadata.phonostar.de/interfaces/phonostar_mobile_interface.json'
+r,t=get(u,100000)
+try:
+    d=json.loads(t)
+    shape=type(d).__name__
+    keys=list(d) if isinstance(d,dict) else []
+    preview={k:v for k,v in d.items() if k.lower() in ('error','message','status','code','result') and isinstance(v,(str,int,bool,type(None)))} if isinstance(d,dict) else {}
+except Exception:
+    shape='non-json';keys=[];preview={}
+emit({'stage':'phonostar-public-interface',**r,'shape':shape,'keys':keys,'summary':preview})
