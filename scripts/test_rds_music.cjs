@@ -357,7 +357,8 @@ test('0.1.82 Worker exact allowlist, response identity, source and expiry',()=>{
  assert.equal(sandbox.parseWorker082(folk,{...v,source:'folk-icecast',freshness:'unverified'},now).title,'');
  assert.equal(sandbox.parseWorker082(folk,{...v,id:'jard'},now).title,'');
  assert.equal(sandbox.parseWorker082(folk,{...v,ok:false},now).title,'');
- assert.equal(sandbox.parseWorker082(folk,{...v,kind:'programme',title:'Audycja',source:'folk-schedule',approximate:true},now).kind,'programme');
+ assert.equal(sandbox.parseWorker082(folk,{...v,kind:'programme',title:'Muzyka Inspirowana Folklorem',source:'folk-schedule',approximate:true},now).kind,'programme');
+ assert.equal(sandbox.parseWorker082(folk,{...v,kind:'programme',title:'Audycja',source:'folk-schedule',approximate:true},now).title,'');
  const jard={name:'Radio Jard',url:'http://online.jard.pl:8744/jard1'};
  const history={...v,id:'jard',station:jard.name,kind:'history',source:'myradioonline-history',title:'ROBBIE WILLIAMS – Supreme',at:'2026-12-09 13:53:01'};
  assert.equal(sandbox.parseWorker082(jard,history,now).kind,'history');
