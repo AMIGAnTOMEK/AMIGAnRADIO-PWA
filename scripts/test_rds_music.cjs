@@ -593,3 +593,9 @@ test('Both confirmed RMF24 stations are name only',()=>{
  assert.equal(vm.runInContext("noMetadata({name:'RMF - RADIO RMF24',url:'https://rs103-krk.rmfstream.pl/rmf_24'})",sandbox),true);
  assert.equal(vm.runInContext("noMetadata({name:'RMF24 WROCŁAW',url:'https://rs103-krk.rmfstream.pl/rmf_24_wroc'})",sandbox),true);
 });
+
+
+test('RMF MAXX Poznan name only, not nationwide MAXX',()=>{
+ assert.equal(vm.runInContext("noMetadata({name:'RMF MAXX Poznań',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx_poz'})",sandbox),true);
+ assert.equal(vm.runInContext("noMetadata({name:'RMF - Maxxx',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx'})",sandbox),false);
+});
