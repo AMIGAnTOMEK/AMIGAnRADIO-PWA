@@ -536,3 +536,11 @@ test('0.1.91 separate foreign programme snapshots cannot cross antennas',()=>{
  assert.equal(sandbox.scheduleSnapshot087(west,'prwest',{...j,station:'Polskie Radio dla Zagranicy – Wschód'},now),null);
  assert.equal(sandbox.scheduleSnapshot087(west,'prwest',{...j,date:'2026-12-03'},now),null);
 });
+
+test('0.1.92 RMF Worker rejects wrong station, expired or untrusted metadata',()=>{
+ const now=Date.parse('2026-12-10T13:00:00Z'),j={ok:true,id:'rmf208',station:'RMF #208',source:'rmf-official',kind:'track',freshness:'timestamp-validated',checkedAt:new Date(now-1000).toISOString(),remainingSeconds:20,title:'Artist – Song'};
+ const parse=sandbox.parseRmfWorker092;
+ assert.equal(parse('208',j,now).title,'Artist – Song');
+ assert.equal(parse('208',j,now).expiresAt,now+19000);
+ for(const q of [{...j,id:'rmf82'},{...j,station:'RMF #82'},{...j,source:'history'},{...j,kind:'history'},{...j,remainingSeconds:1},{...j,checkedAt:new Date(now-46000).toISOString()},{...j,freshness:'unverified'}])assert.equal(parse('208',q,now).title,'');
+});
