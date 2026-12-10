@@ -97,3 +97,5 @@ All 8 selected stations COMPLETE (~21 s observed each) with no page diagnostics;
 
 ### Confirmed name-only RMF24 stations
 User confirms both national RMF24 and RMF24 Wrocław display station name only in native application. Both exact playlist identities now use noMetadata in PWA, excluded from RDS tests and external metadata polling. Changes staged in 0.1.97 candidate; no deployment or fresh test yet.
+
+User confirms RMF MAXX Poznań also name-only in native. PWA exact station rule added; national MAXX unchanged. RCAST placeholder and empty URadio history do not justify further polling. Candidate 0.1.97 not yet deployed or retested after rule addition.
