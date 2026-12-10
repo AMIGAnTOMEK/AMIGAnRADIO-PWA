@@ -79,6 +79,25 @@ async function main(){
  try{
   const {context,page}=await open(browser);
   const all=await page.evaluate(scope=>stations.filter(s=>scope==='all'||(scope==='new'?isImported090(s):isTestStation(s))).map(s=>({name:s.name,url:s.url})),scope);
+  // One bounded, real browser CORS probe per verified RCAST candidate.
+  // This is diagnostic only; not a production route or continuous polling.
+  if(process.env.AUDIT_RMF_HISTORY==='true'){
+   const rcast=[['RMF Polska alternatywa',1014807,'235'],['RMF MAXX Hop Bęc',254510,'22'],['RMF - RADIO RMF24',233701,'190'],['RMF Rock progresywny',236461,'84']];
+   for(const [name,rid,rmfId] of rcast){
+    const row=await page.evaluate(async({name,rid,rmfId})=>{
+     const url='https://meta.rcast.net/'+rid;
+     try{
+      const response=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)});
+      if(!response.ok)return {stage:'rcast-browser',name,rid,status:response.status};
+      const j=await response.json(),d=j?.data;
+      let same=false;try{const u=new URL(d.stream_url),mount=u.pathname.replace(/^\/+|\/+$/g,'').toLowerCase();same=(u.hostname.endsWith('.rmfstream.pl')||['rmfstream1.interia.pl','rmfstream2.interia.pl'].includes(u.hostname)||/^(195\.150\.20\.|31\.192\.216\.|217\.74\.72\.)/.test(u.hostname))&&BROADCASTER_RMF_MOUNTS[mount]===rmfId;}catch{}
+      return {stage:'rcast-browser',name,rid,status:response.status,identity:d?.id===rid&&same,source:d?.source,raw:typeof d?.raw==='string'?d.raw.slice(0,300):''};
+     }catch(e){return {stage:'rcast-browser',name,rid,error:String(e.message||e)};}
+    },{name,rid,rmfId});
+    console.log(JSON.stringify(row));fs.appendFileSync(log,JSON.stringify(row)+'\n');
+    if(row.status===429)break;
+   }
+  }
   await context.close();
   const stations=all.filter(s=>!names.length||names.includes(s.name.toLocaleLowerCase('pl')));
   if(names.length){const missing=names.filter(n=>!stations.some(s=>s.name.toLocaleLowerCase('pl')===n));assert(!missing.length,'Unknown station(s) in scope: '+missing.join(', '));}
