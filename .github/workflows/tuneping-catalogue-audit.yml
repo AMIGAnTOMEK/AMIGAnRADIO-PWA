@@ -1,0 +1,95 @@
+name: Tuneping catalogue audit (log only)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tuneping-catalogue-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Match public catalogue station UUIDs and test live API
+        shell: bash
+        run: |
+          python3 -u - <<'PY'
+          import json, time, unicodedata
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          from urllib.parse import urlparse, urlencode
+          targets={
+            'rmf_classic_fmf':(261,'FMF CLASSIC'), 'rmf_20s':(236,'RMF 20s'),
+            'rmf_classicplus_sku':(255,'RMF Classic Czas skupienia'),
+            'rmf_classicplus_wer':(253,'RMF Classic Klasyka z werwą'),
+            'rmf_classicplus_min':(227,'RMF Classic Mindfulness'),
+            'rmf_classicplus_wes':(226,'RMF Classic Morricone Westerny'),
+            'rmf_classicplus_osc':(250,'RMF Classic Muzyka Oscarowa'),
+            'rmf_classicplus_pir':(225,'RMF Classic Na pirackich wodach'),
+            'rmf_classicplus_srd':(223,'RMF Classic Śródziemie'),
+            'rmf_classicplus_cza':(224,'RMF Classic Świat Czarodziejów'),
+            'rmf_classicplus_tar':(254,'RMF Classic Tarantino'),
+            'rmf_classicplus_tho':(222,'RMF Classic Thor'),
+            'rmf_top8':(242,'RMF Jesienny vibe'), 'rmf_ladies':(239,'RMF Ladies'),
+            'rmf_leniwa_niedziela':(237,'RMF Leniwa niedziela'),
+            'rmf_top14':(248,'RMF Na wiosnę'), 'rmf_top10':(244,'RMF Top 1000'),
+            'rmf_true_crime':(266,'RMF True Crime'), 'rmf_w_kuchni':(238,'RMF W kuchni'),
+            'rmf_classicplus_zim':(251,'RMF Classic Hans Zimmer'),
+            'rmf_classicplus_wil':(252,'RMF Classic John Williams')}
+          origin='https://amigantomek.github.io'
+          blocked=set()
+          def emit(**kw): print(json.dumps(kw,ensure_ascii=False),flush=True)
+          def fetch(url):
+              host=urlparse(url).hostname
+              if host in blocked: return None
+              try:
+                  with urlopen(Request(url,headers={'Origin':origin,'User-Agent':'AMIGAnRADIO/0.1.98 catalogue audit','Accept':'application/json'}),timeout=10) as r:
+                      b=r.read(4000001)
+                      emit(stage='http',url=url,status=r.status,acao=r.headers.get('Access-Control-Allow-Origin'),cache=r.headers.get('Cache-Control'),etag=r.headers.get('ETag'),bytes=len(b))
+                      if len(b)<=4000000: return json.loads(b)
+              except HTTPError as e:
+                  emit(stage='http',url=url,status=e.code,retry=e.headers.get('Retry-After'))
+                  if e.code in (401,403,429): blocked.add(host)
+              except Exception as e: emit(stage='error',url=url,error=str(e))
+              return None
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower().replace('ł','l')) if c.isalnum() and not unicodedata.combining(c))
+          def mount(s):
+              u=urlparse(s or '')
+              if (u.hostname or '').endswith('.rmfstream.pl'): return u.path.strip('/').lower()
+              return ''
+          names={norm(n):m for m,(i,n) in targets.items()}
+          rb=fetch('https://de1.api.radio-browser.info/json/stations/search?'+urlencode({'name':'RMF','countrycode':'PL','hidebroken':'false','limit':1000}))
+          matches={m:[] for m in targets}
+          if isinstance(rb,list):
+              for s in rb:
+                  ms={mount(s.get(k)) for k in ('url','url_resolved')}
+                  for m in ms & targets.keys():
+                      matches[m].append(s)
+                  n=norm(s.get('name',''))
+                  if n.startswith('radio'): n=n[5:]
+                  if n in names and names[n] not in ms:
+                      emit(stage='name-only',target=names[n],name=s.get('name'),uuid=s.get('stationuuid'),mounts=sorted(ms),working=s.get('lastcheckok'))
+              emit(stage='radio-browser-summary',records=len(rb),exact=sum(bool(x) for x in matches.values()),missing=[{'rmfId':i,'name':n,'stream':'https://rs103-krk.rmfstream.pl/'+m} for m,(i,n) in targets.items() if not matches[m]])
+              ids={}
+              for m,rows in matches.items():
+                  for s in rows:
+                      sid=s.get('stationuuid')
+                      emit(stage='exact',target=m,rmfId=targets[m][0],uuid=sid,name=s.get('name'),working=s.get('lastcheckok'))
+                      if sid and s.get('lastcheckok')==1: ids[sid]=m
+              # Add a known working catalogue control without modifying the user's name-only policy.
+              for s in rb:
+                  if mount(s.get('url'))=='rmf_fm' and s.get('lastcheckok')==1 and s.get('stationuuid'):
+                      ids[s['stationuuid']]='control-rmf_fm'
+                      break
+              base='https://api.tuneping.com/v1'
+              keys=list(ids)
+              for start in range(0,len(keys),20):
+                  data=fetch(base+'/now-playing?'+urlencode({'station_ids':','.join(keys[start:start+20]),'max_age_seconds':180}))
+                  if isinstance(data,dict):
+                      for row in data.get('data',[]):
+                          sid=(row.get('station') or {}).get('id')
+                          emit(stage='live',uuid=sid,target=ids.get(sid),artist=row.get('artist'),title=row.get('title'),raw=row.get('raw_title'),confirmed=row.get('confirmed_at'),stale=row.get('is_stale'),classification=row.get('classification'))
+                  time.sleep(1)
+          PY
