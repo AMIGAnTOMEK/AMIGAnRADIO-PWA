@@ -1,0 +1,125 @@
+name: RMF public API discovery (log only)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rmf-public-api-discovery.yml'
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Inspect documented public metadata APIs
+        shell: bash
+        run: |
+          python3 -u - <<'PY'
+          import json, time, unicodedata, re, html
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          from urllib.parse import urlparse, urlencode
+          from datetime import datetime, timezone
+          origin='https://amigantomek.github.io'
+          targets={
+            'rmf_classic_fmf':(261,'FMF CLASSIC'), 'rmf_20s':(236,'RMF 20s'),
+            'rmf_classicplus_sku':(255,'RMF Classic Czas skupienia'),
+            'rmf_classicplus_wer':(253,'RMF Classic Klasyka z werwą'),
+            'rmf_classicplus_min':(227,'RMF Classic Mindfulness'),
+            'rmf_classicplus_wes':(226,'RMF Classic Morricone Westerny'),
+            'rmf_classicplus_osc':(250,'RMF Classic Muzyka Oscarowa'),
+            'rmf_classicplus_pir':(225,'RMF Classic Na pirackich wodach'),
+            'rmf_classicplus_srd':(223,'RMF Classic Śródziemie'),
+            'rmf_classicplus_cza':(224,'RMF Classic Świat Czarodziejów'),
+            'rmf_classicplus_tar':(254,'RMF Classic Tarantino'),
+            'rmf_classicplus_tho':(222,'RMF Classic Thor'),
+            'rmf_top8':(242,'RMF Jesienny vibe'), 'rmf_ladies':(239,'RMF Ladies'),
+            'rmf_leniwa_niedziela':(237,'RMF Leniwa niedziela'),
+            'rmf_top14':(248,'RMF Na wiosnę'), 'rmf_top10':(244,'RMF Top 1000'),
+            'rmf_true_crime':(266,'RMF True Crime'), 'rmf_w_kuchni':(238,'RMF W kuchni'),
+            'rmf_classicplus_zim':(251,'RMF Classic Hans Zimmer'),
+            'rmf_classicplus_wil':(252,'RMF Classic John Williams')}
+          blocked=set()
+          def emit(**kw): print(json.dumps(kw,ensure_ascii=False),flush=True)
+          def fetch(url):
+              host=urlparse(url).hostname
+              if host in blocked: return None,False
+              try:
+                  with urlopen(Request(url,headers={'Origin':origin,'User-Agent':'AMIGAnRADIO metadata compatibility audit','Accept':'application/json'}),timeout=7) as r:
+                      a=r.headers.get('Access-Control-Allow-Origin')
+                      b=r.read(1500001)
+                      emit(stage='http',url=url,status=r.status,acao=a,contentType=r.headers.get('Content-Type'),bytes=len(b))
+                      if len(b)>1500000: return None,False
+                      return json.loads(b),a in ('*',origin)
+              except HTTPError as e:
+                  emit(stage='http',url=url,status=e.code)
+                  if e.code in (401,403,429): blocked.add(host)
+              except Exception as e: emit(stage='error',url=url,error=str(e))
+              return None,False
+          def norm(s):
+              s=unicodedata.normalize('NFKD',html.unescape(str(s or '')).lower().replace('ł','l'))
+              return ''.join(c for c in s if c.isalnum() and not unicodedata.combining(c))
+          def reference(rid):
+              d,_=fetch('https://api.rmfon.pl/stations/'+str(rid)+'/playlist')
+              return [{k:x.get(k) for k in ('order','author','title','timestamp','lenght')} for x in d if isinstance(x,dict) and str(x.get('order')) in ('0','-1')] if isinstance(d,list) else []
+          base='https://api.tuneping.com/v1'
+          query={'q':'RMF','country':'PL','limit':200}
+          matches={}
+          for page in range(3):
+              data,cors=fetch(base+'/stations?'+urlencode(query))
+              if not isinstance(data,dict): break
+              for s in data.get('data',[]):
+                  u=urlparse(s.get('stream_url') or '')
+                  m=u.path.strip('/').lower()
+                  if m not in targets or not (u.hostname or '').endswith('.rmfstream.pl'): continue
+                  rid,name=targets[m]
+                  sid=s.get('id')
+                  if not isinstance(sid,str) or not re.fullmatch(r'[0-9a-fA-F-]{36}',sid): continue
+                  emit(stage='tuneping-catalogue-match',rmfId=rid,target=name,station=s.get('name'),id=sid,stream=s.get('stream_url'),metadata=s.get('metadata'),catalogueCors=cors)
+                  matches[sid]=(rid,name)
+              cursor=data.get('next_cursor')
+              if not cursor: break
+              query['cursor']=cursor
+              time.sleep(1)
+          emit(stage='tuneping-coverage',matchedIds=sorted(set(r for r,n in matches.values())),targetCount=len(targets))
+          ids=list(matches)
+          for start in range(0,len(ids),20):
+              time.sleep(1)
+              data,cors=fetch(base+'/now-playing?'+urlencode({'station_ids':','.join(ids[start:start+20]),'max_age_seconds':180}))
+              if not isinstance(data,dict): break
+              for row in data.get('data',[]):
+                  sid=(row.get('station') or {}).get('id')
+                  if sid not in matches: continue
+                  rid,name=matches[sid]
+                  ref=reference(rid)
+                  fields=[row.get(k) for k in ('artist','title','raw_title','confirmed_at','observed_at','started_at','classification','is_stale')]
+                  pairs=[norm(str(x.get('author') or '')+' '+str(x.get('title') or '')) for x in ref if str(x.get('order'))=='0' and x.get('author') and x.get('title')]
+                  raw=norm(row.get('raw_title'))
+                  pair=norm(str(row.get('artist') or '')+' '+str(row.get('title') or ''))
+                  rev=norm(str(row.get('title') or '')+' '+str(row.get('artist') or ''))
+                  emit(stage='tuneping-now',rmfId=rid,name=name,cors=cors,fields=fields,exactCurrentTitle=any(p and p in (raw,pair,rev) for p in pairs),official=ref)
+              if not cors: break
+          ods='https://ods.lynx.re'
+          data,cors=fetch(ods+'/radiolst.php')
+          found={}
+          wanted={norm(n):i for i,n in targets.values()}
+          if isinstance(data,dict) and data.get('success'):
+              for group in data.get('summary',[]):
+                  if not isinstance(group,dict): continue
+                  for s in group.get('stations',[]):
+                      if not isinstance(s,dict): continue
+                      key=norm(s.get('name'))
+                      if key.startswith('radio'): key=key[5:]
+                      if key in wanted and str(s.get('id')).isdigit():
+                          found[str(s['id'])]=(wanted[key],s.get('name'))
+          emit(stage='ods-catalogue',cors=cors,matches=found)
+          # Known published selector IDs; use only three initial ordinary calls.
+          for oid,rid in [('455',236),('465',266),('470',239)]:
+              if 'ods.lynx.re' in blocked: break
+              d,c=fetch(ods+'/playlist.php?'+urlencode({'r':oid}))
+              if isinstance(d,dict):
+                  rows=d.get('summary')
+                  emit(stage='ods-history',rmfId=rid,odsId=oid,cors=c,success=d.get('success'),name=d.get('name'),date=d.get('date'),timeFrom=d.get('timeFrom'),first=rows[:3] if isinstance(rows,list) else rows,last=rows[-3:] if isinstance(rows,list) else None)
+              if not c: break
+              time.sleep(1)
+          PY
