@@ -46,6 +46,7 @@ jobs:
       AUDIT_FOLLOWUP: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[regional-audit]') }}
       AUDIT_RMF_ORB: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-orb-audit]') }}
       AUDIT_RMF_RECHECK: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-recheck]') }}
+      AUDIT_RMF_HISTORY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-history-browser]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -90,6 +91,12 @@ jobs:
             export AUDIT_ENGINE=direct
             export AUDIT_SECONDS=20
             export AUDIT_NAMES=$'RMF FM\nRMF Classic\nRMF - 50s\nRMF - 70s\nRMF - 80s\nRMF - 80s Disco\nRMF - 90s\nRMF - 90s Dance\nRMF - 2000s\nRMF - 2010s\nRMF - Ballady\nRMF - Chillout\nRMF - Dance\nRMF - Dance RnB\nRMF - Fitness\nRMF - Fitness Rock\nRMF - K-pop\nRMF - Gold\nRMF - Hard And Heavy\nRMF - Hip Hop\nRMF - Hot New\nRMF - Kolędy\nRMF - Latino\nRMF - Love\nRMF - Muzyka Klasyczna\nRMF - Niezapomniane Przeboje\nRMF - Party\nRMF - Piosenka Filmowa\nRMF - Piosenka Literacka\nRMF - Polska Prywatka\nRMF - Polski Rock\nRMF - Polskie Przeboje\nRMF - PRL\nRMF - Relaks\nRMF - Smooth Jazz\nRMF - Szanty\nRMF - W Pracy\nRMF Rock progresywny\nRMF - Lista Przebojów Muzyki Filmowej RMF Classic'
+          fi
+          if [[ "$AUDIT_RMF_HISTORY" == "true" ]]; then
+            export AUDIT_SCOPE=all
+            export AUDIT_ENGINE=direct
+            export AUDIT_SECONDS=20
+            export AUDIT_NAMES=$'RMF Disco polo\nRMF - FRESH Polskie\nRMF MAXX Dance\nRMF - TOP 100 Muzyki Filmowej\nRMF Crush\nRMF Classic rock\nRMF Mainstage\nRMF Top 2026 disco polo'
           fi
           node scripts/browser_radio_audit.cjs
       - name: Save audit report
