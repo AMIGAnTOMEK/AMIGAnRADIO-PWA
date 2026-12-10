@@ -2,11 +2,8 @@ name: Build and publish AMIGAnRADIO PWA
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - '.github/workflows/browser-radio-audit.yml'
-      - '.github/workflows/artifact-cleanup.yml'
-      - 'docs/**'
-      - 'README.md'
+    paths:
+      - 'PUBLISH_VERSION'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,12 +14,20 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-pwa]'))
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+      - name: Confirm explicit release version
+        if: github.event_name == 'push'
+        run: |
+          test "$(cat PUBLISH_VERSION | tr -d '[:space:]')" = "$(cat VERSION | tr -d '[:space:]')"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
       - uses: actions/configure-pages@v6
       - name: Validate JavaScript and prepare exact artwork
         run: |
@@ -55,36 +60,3 @@ jobs:
       - uses: actions/deploy-pages@v5
         id: deployment
 
-  audit-streams:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - name: Probe all stations and HTTPS alternatives
-        run: python3 scripts/audit_streams.py
-
-  weekend-diagnostics:
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - uses: actions/checkout@v6
-      - name: Inspect Weekend FM audio and CORS headers
-        run: python3 scripts/diagnose_weekend.py
-
-  startup-diagnostics:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-      - name: Measure slow stream HTTP timing and redirects
-        run: python3 scripts/diagnose_startup.py
-
-  rds-diagnostics:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-      - name: Inspect ICY metadata and browser preflight
-        run: python3 scripts/diagnose_rds.py
-      - name: Probe official metadata candidates and plain GET ICY
-        run: python3 scripts/probe_rds_sources.py
