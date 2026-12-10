@@ -6,6 +6,7 @@ on:
       - '.github/workflows/rmf-external-audit.yml'
       - 'scripts/audit_rmf_external.py'
       - 'scripts/probe_rmf_history_sources.py'
+      - 'scripts/audit_rmf_remaining.py'
 permissions:
   contents: read
 jobs:
@@ -20,6 +21,8 @@ jobs:
           mkdir -p metadata-audit
           if [[ "${{ contains(github.event.head_commit.message, '[rmf-history]') }}" == "true" ]]; then
             python3 scripts/probe_rmf_history_sources.py | tee metadata-audit/rmf-history.jsonl
+          elif [[ "${{ contains(github.event.head_commit.message, '[rmf-remaining]') }}" == "true" ]]; then
+            python3 scripts/audit_rmf_remaining.py | tee metadata-audit/rmf-remaining.jsonl
           else
             python3 scripts/audit_rmf_external.py | tee metadata-audit/rmf-external.jsonl
           fi
