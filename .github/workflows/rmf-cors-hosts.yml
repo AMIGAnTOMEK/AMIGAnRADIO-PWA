@@ -1,0 +1,27 @@
+name: RMF ICY host matrix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rmf-cors-hosts.yml'
+      - 'scripts/audit_rmf_cors_hosts.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          set -o pipefail
+          mkdir -p metadata-audit
+          python3 -m py_compile scripts/audit_rmf_cors_hosts.py
+          python3 scripts/audit_rmf_cors_hosts.py | tee metadata-audit/rmf-cors-hosts.jsonl
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: rmf-cors-hosts
+          path: metadata-audit/
+          compression-level: 9
+          retention-days: 3
