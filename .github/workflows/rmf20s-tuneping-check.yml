@@ -1,0 +1,36 @@
+name: RMF 20s Tuneping import check (read only)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rmf20s-tuneping-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Read public station directory and metadata
+        run: |
+          python3 -u - <<'PY'
+          import json, time
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode, urlparse
+          from urllib.error import HTTPError
+          def get(url):
+              try:
+                  with urlopen(Request(url,headers={'User-Agent':'AMIGAnRADIO/0.1.98 metadata audit','Origin':'https://amigantomek.github.io'}),timeout=10) as r:
+                      data=json.loads(r.read(1000000))
+                      print(json.dumps({'url':url,'status':r.status,'acao':r.headers.get('Access-Control-Allow-Origin'),'data':data},ensure_ascii=False),flush=True)
+                      return data
+              except Exception as e:
+                  print(json.dumps({'url':url,'error':str(e)}),flush=True)
+          rows=get('https://de1.api.radio-browser.info/json/stations/search?'+urlencode({'name':'RMF 20s','limit':20}))
+          found=[s for s in rows or [] if isinstance(s,dict) and any(urlparse(s.get(k) or '').path.strip('/').lower()=='rmf_20s' for k in ('url','url_resolved'))]
+          print(json.dumps({'exact':[(s.get('stationuuid'),s.get('lastcheckok')) for s in found]}))
+          get('https://api.tuneping.com/v1/stations?'+urlencode({'q':'RMF 20s','country':'PL','limit':20}))
+          for s in found[:1]:
+              time.sleep(1)
+              get('https://api.tuneping.com/v1/now-playing?'+urlencode({'station_ids':s['stationuuid'],'max_age_seconds':180}))
+          PY
