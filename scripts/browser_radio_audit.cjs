@@ -91,7 +91,7 @@ async function main(){
    while(next<tasks.length){
     const idx=next++;const [s,m]=tasks[idx];
     const r=await runStation(browser,s,m);results.push(r);fs.appendFileSync(log,JSON.stringify(r)+'\n');
-    console.log(JSON.stringify({station:r.station,requested:r.requested,status:r.status,observedMs:r.observedMs,actualModes:r.actualModes,pcm:r.summary?.pcm,sourcePCM:r.playback?.sourcePCM,outputSampleRate:r.playback?.outputSampleRate,rds:r.summary?.rds,rdsReasons:r.rdsReasons,tracks:r.summary?.tracks,programmes:r.summary?.programmes,diagnostics:r.diagnostics}));
+    console.log(JSON.stringify({station:r.station,requested:r.requested,status:r.status,observedMs:r.observedMs,actualModes:r.actualModes,pcm:r.summary?.pcm,sourcePCM:r.playback?.sourcePCM,outputSampleRate:r.playback?.outputSampleRate,rds:r.summary?.rds,rdsReasons:r.rdsReasons,network:r.summary?.pcm!=='OK'?r.network?.slice(-35):undefined,tracks:r.summary?.tracks,programmes:r.summary?.programmes,diagnostics:r.diagnostics}));
    }
   }));
  }finally{await browser.close();}
