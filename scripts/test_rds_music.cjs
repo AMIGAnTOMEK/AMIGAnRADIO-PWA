@@ -464,3 +464,14 @@ test('0.1.88 programme display uses one prefix and overflow scroll is proportion
  assert.ok(s.includes("programmeDisplay088(result.title)"));assert.ok(s.includes("programmeDisplay088(title)"));
  const h=fs.readFileSync('public/index.html','utf8');assert.ok(h.includes('id="rdsViewport088"'));
 });
+
+test('0.1.89 media progress requires same healthy session and plausible advancement',()=>{
+ const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.split('// BEGIN BG PROGRESS 089')[1].split('// END BG PROGRESS 089')[0],c);
+ const p={seq:1,position:100,healthy:true};
+ assert.equal(c.mediaProgress089(p,{...p,position:112},12000),12000);
+ assert.equal(c.mediaProgress089(p,{...p,position:100},12000),0);
+ assert.equal(c.mediaProgress089(p,{...p,seq:2,position:112},12000),0);
+ assert.equal(c.mediaProgress089(p,{...p,healthy:false,position:112},12000),0);
+ assert.equal(c.mediaProgress089(p,{...p,position:140},12000),0);
+ assert.equal(c.mediaProgress089(p,{...p,position:99},12000),0);
+});

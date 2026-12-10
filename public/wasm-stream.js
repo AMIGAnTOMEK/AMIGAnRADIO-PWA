@@ -29,6 +29,7 @@
    let lastLog=performance.now(),lastPCM=performance.now(),contextSuspendedAt=0;
    let buffering=false,normalizedPeak=0,normalizedBlocks=0,invalidSamples=0;
    const pending=[];let pendingFrames=0;
+   const maxBuffer=Math.max(2.7,Math.min(12,Number(this.options.bufferSeconds)||2.7));
    const flush=()=>{
     if(!pendingFrames)return;
     const buffer=this.ctx.createBuffer(channels,pendingFrames,rate);
@@ -101,7 +102,7 @@
     connect();lastPCM=performance.now();
     while(!this.stopped){
      if(this.paused)await this.waitWhilePaused();
-     while(this.next-this.ctx.currentTime>2.7||this.ctx.state!=='running'){
+     while(this.next-this.ctx.currentTime>maxBuffer||this.ctx.state!=='running'){
       this.check();if(this.paused)await this.waitWhilePaused();
       if(this.ctx.state!=='running'){
        if(!contextSuspendedAt)contextSuspendedAt=performance.now();
@@ -119,7 +120,7 @@
      for(let offset=0;offset<packet.value.length;offset+=8192){
       this.check();
       if(this.paused)await this.waitWhilePaused();
-      while(this.next-this.ctx.currentTime>2.7){this.check();if(this.paused)await this.waitWhilePaused();if(this.ctx.state!=='running'){if(this.engine==='legacy')throw Error('AudioContext wstrzymany');if(!contextSuspendedAt)contextSuspendedAt=performance.now();if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');}else contextSuspendedAt=0;await sleep(60);}
+      while(this.next-this.ctx.currentTime>maxBuffer){this.check();if(this.paused)await this.waitWhilePaused();if(this.ctx.state!=='running'){if(this.engine==='legacy'&&!this.options.bufferSeconds)throw Error('AudioContext wstrzymany');if(!contextSuspendedAt)contextSuspendedAt=performance.now();if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');}else contextSuspendedAt=0;await sleep(60);}
       const chunk=packet.value.subarray(offset,offset+8192);bytes+=chunk.length;
       const decoded=this.codec==='aac'?await decoder.decode(chunk):decoder.decode(chunk);
       if(this.codec==='aac')this.check();
