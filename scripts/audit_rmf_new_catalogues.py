@@ -71,28 +71,38 @@ def readpage(u,stage):
     return r,t,p
 
 
-# Inspect the actual public metadata client's call site, not bundled HLS library.
-u='https://player.phonostar.de/main.990584301c476f7a0ff0.js'
-r,t=get(u,5000000)
-hits=[]
-for pattern in (r'\.metaUrl\b',r'\bmetaUrl\s*:',r'metadata\.phonostar\.de',r'getTrackInfo|getNowPlaying|trackinfo|nowPlaying|songTitle|currentSong',r'getMetadata|loadMetadata|streamMetadata'):
-    found=[]
-    for m in re.finditer(pattern,t,re.I):
-        x=t[max(0,m.start()-220):m.end()+350]
-        if re.search(r'authorization|password|secret|access.token|sessionid|csrf',x,re.I):continue
-        if x not in found:found.append(x)
-        if len(found)>=16:break
-    hits.append({'pattern':pattern,'contexts':found})
-emit({'stage':'phonostar-call-sites',**r,'bytes':len(t),'hits':hits})
-# Inspect response headers on the exact public URL from the player configuration.
-# No guessed commands, credential handling or private access.
+
+# Exact read-only public player operation, no credentials. Check real browser preflight first.
 u='https://metadata.phonostar.de/interfaces/phonostar_mobile_interface.json'
-r,t=get(u,100000)
-try:
-    d=json.loads(t)
-    shape=type(d).__name__
-    keys=list(d) if isinstance(d,dict) else []
-    preview={k:v for k,v in d.items() if k.lower() in ('error','message','status','code','result') and isinstance(v,(str,int,bool,type(None)))} if isinstance(d,dict) else {}
-except Exception:
-    shape='non-json';keys=[];preview={}
-emit({'stage':'phonostar-public-interface',**r,'shape':shape,'keys':keys,'summary':preview})
+def request(method,body=None):
+    row={'method':method,'url':u,'checkedAt':int(time.time())}
+    headers={'Origin':ORIGIN,'User-Agent':'Mozilla/5.0'}
+    if method=='OPTIONS':headers.update({'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'})
+    if body is not None:headers['Content-Type']='application/json'
+    try:
+        with req.urlopen(req.Request(u,method=method,headers=headers,data=json.dumps(body).encode() if body is not None else None),timeout=10) as r:
+            row.update(status=r.status,acao=r.headers.get('Access-Control-Allow-Origin'),allowMethods=r.headers.get('Access-Control-Allow-Methods'),allowHeaders=r.headers.get('Access-Control-Allow-Headers'),contentType=r.headers.get('Content-Type'))
+            b=r.read(65537)
+            if len(b)<=65536 and method=='POST':
+                try:
+                    d=json.loads(b)
+                    row['payload']=d
+                except ValueError:row['nonJson']=True
+    except err.HTTPError as e:row.update(status=e.code,error=str(e))
+    except Exception as e:row['error']=str(e)
+    return row
+pre=request('OPTIONS');emit({'stage':'preflight',**pre})
+# A single ordinary public metadata lookup even if CORS is not advertised, to distinguish server support.
+pairs=[(282898,255),(282915,254),(282916,252),(282917,251),(282918,253),(282919,223),(282920,227)]
+if pre.get('status') not in (401,403,429):
+    for pid,rid in pairs:
+        row=request('POST',{'client':'WebApp','actionName':'getTitle','id':pid})
+        emit({'stage':'title','phonostarId':pid,'rmfId':rid,**row})
+        if row.get('status') in (401,403,429,500):break
+        ref,t=get('https://api.rmfon.pl/stations/'+str(rid)+'/playlist',100000)
+        try:
+            d=json.loads(t);tracks=[{k:x.get(k) for k in ('order','author','title','timestamp','lenght')} for x in d if isinstance(x,dict) and str(x.get('order')) in ('0','-1','-2','-3')] if isinstance(d,list) else []
+        except ValueError:tracks=[]
+        emit({'stage':'official-reference','rmfId':rid,**ref,'tracks':tracks})
+        if row.get('acao') not in ('*',ORIGIN):break
+        time.sleep(2)
