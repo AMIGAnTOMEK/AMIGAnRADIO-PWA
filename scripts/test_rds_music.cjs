@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,3);
+ assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,9);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -309,10 +309,10 @@ test('0.1.79 background recovery respects manual pause, network and backoff',()=
 
 test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=>{const csv=fs.readFileSync('public/default_playlist.csv','utf8');assert.ok(csv.includes('Radio Gniezno\thttp://stream3.nadaje.com:8012/;\t'));assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);});
 
-test('0.1.86 tests exactly three pending stations',()=>{
+test('0.1.87 tests eight daily schedules and Centrum',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),["Radio Centrum","Radio Hit","Radio Oko"].sort());
+ assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),["Radio Centrum","Radio Wnet","Radio Park FM","Radio Warta","Pop Radio","Radio Hit","Radio Oko","Radio Bayer FM","Wasze Radio FM"].sort());
  for(const s of stations.filter(sandbox.isTestStation))assert.ok(sandbox.workerId082(s));
  assert.equal(sandbox.nativeRdsTrials081({type:'krakow',url:'https://example.com/stream'}).length,0);
 });
@@ -441,4 +441,17 @@ test('0.1.86 report includes programme and provider without counting as track',(
  const r=c.autoTestSummary(events,[],60000);
  assert.equal(r.rds,'PROGRAM');assert.equal(r.trackCount,0);assert.equal(r.programmeCount,1);
  assert.equal(r.programmes[0],'MiŚ');assert.equal(r.programmeSources[0],url);assert.equal(r.sources[0],url);assert.equal(r.observations[0].provider,'wnet-schedule');
+});
+
+test('0.1.87 daily schedule validates station and date, local selection has real gaps',()=>{
+ const s=fs.readFileSync('public/app.js','utf8'),c={read:(k,v)=>v,uradioDay:()=> '2026-12-10',warsawTime:()=>({day:3,minute:600}),cleanRds:v=>typeof v==='string'?v:'',rdsNoise:()=>false};vm.createContext(c);vm.runInContext(s.split('// BEGIN DAILY SCHEDULE 087')[1].split('// END DAILY SCHEDULE 087')[0],c);
+ const now=Date.parse('2026-12-10T09:00:00Z'),station={name:'Radio Hit'},j={ok:true,kind:'schedule',id:'hit',station:station.name,source:'hit-schedule',date:'2026-12-10',day:3,checkedAt:new Date(now).toISOString(),slots:[{start:600,end:660,title:'Godzina z Polską muzyką'}]};
+ const r=c.scheduleSnapshot087(station,'hit',j,now);assert.equal(c.scheduleLocal087(r,600).title,j.slots[0].title);assert.equal(c.scheduleLocal087(r,660),null);
+ assert.equal(c.scheduleSnapshot087(station,'hit',{...j,date:'2026-12-09'},now),null);
+ assert.equal(c.scheduleSnapshot087(station,'hit',{...j,slots:[...j.slots,{start:620,end:700,title:'Overlap'}]},now),null);
+});
+test('0.1.87 quick duration is 20 seconds, schedule gap is not unavailable',()=>{
+ assert.equal(sandbox.testDurationMs(1/3),20000);
+ assert.equal(sandbox.autoTestSummary([{result:'RDS_SCHEDULE_GAP'}],[],19000).rds,'PROGRAM_GAP');
+ assert.equal(sandbox.autoTestSummary([{result:'RDS_SCHEDULE_UNAVAILABLE'}],[],19000).rds,'SCHEDULE_UNAVAILABLE');
 });
