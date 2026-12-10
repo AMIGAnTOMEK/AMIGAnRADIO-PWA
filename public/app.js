@@ -1988,7 +1988,7 @@ async function fetchBroadcaster(x,controller){
  const timer=setTimeout(()=>controller.abort(),16000);
  try{
   let u=x.id,j;
-  if(x.type==='regional-worker-091'){const station={name:x.station,url:x.url};const id=workerId082(station);return workerDue082(id)?await fetchWorker082(station,controller):cachedWorker083(id);}
+  if(x.type==='regional-worker-091'){const station={name:x.station,url:x.url};const id=workerId082(station);if(!workerDue082(id))return cachedWorker083(id);const result=await fetchWorker082(station,controller);if(result.title&&result.expiresAt>Date.now())workerCache083.set(id,result);else workerCache083.delete(id);return result;}
   if(x.type==='hit-official')return emptyMeta('HIT_NO_OFFICIAL_WEB_METADATA');
   if(x.type==='media-panel-081')return parseMediaPanel081(htmlDoc(await fetchBroadcasterText(u,controller)),x.path);
   if(x.type==='jard-history-081')return parseJardHistory081(await fetchBroadcasterText(u+'?t='+Date.now()+'&rid=190&rs_id=0&date='+uradioDay()+'&hash=',controller,500000));
@@ -2135,7 +2135,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
    logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_PRIMARY_ATTEMPT',broadcaster.type);
    let result=daily?await fetchDailySchedule087(r,workerId,controller):await fetchBroadcaster(broadcaster,controller);
    if(!valid())return;r.controller=null;
-   logAttempt(s,result.source||broadcaster.id,cors,attempt,started,'RDS_PRIMARY_RESULT',result.reason+'; kind='+(result.kind||(result.title?'track':'none')));
+   logAttempt(s,result.source||broadcaster.id,cors,attempt,started,'RDS_PRIMARY_RESULT',result.reason+'; kind='+(result.kind||(result.title?'track':'none'))+(result.workerDetail?'; '+result.workerDetail:''));
    if(broadcaster.type==='kolor'&&!result.title){
     const c=new AbortController();r.controller=c;
     c.rdsTrace=controller.rdsTrace;
