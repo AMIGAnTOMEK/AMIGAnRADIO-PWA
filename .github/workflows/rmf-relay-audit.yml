@@ -6,6 +6,7 @@ on:
       - '.github/workflows/rmf-relay-audit.yml'
       - 'scripts/audit_rmf_relays.py'
       - 'scripts/probe_rcast_public.py'
+      - 'scripts/audit_rmf_rcast_catalogue.py'
 permissions:
   contents: read
 jobs:
@@ -21,6 +22,9 @@ jobs:
           if [[ "${{ contains(github.event.head_commit.message, '[rcast-probe]') }}" == "true" ]]; then
             python3 -m py_compile scripts/probe_rcast_public.py
             python3 scripts/probe_rcast_public.py | tee metadata-audit/rcast-public.jsonl
+          elif [[ "${{ contains(github.event.head_commit.message, '[rcast-catalogue]') }}" == "true" ]]; then
+            python3 -m py_compile scripts/audit_rmf_rcast_catalogue.py
+            python3 scripts/audit_rmf_rcast_catalogue.py | tee metadata-audit/rcast-catalogue.jsonl
           else
             python3 scripts/audit_rmf_relays.py | tee metadata-audit/rmf-relays.jsonl
           fi
