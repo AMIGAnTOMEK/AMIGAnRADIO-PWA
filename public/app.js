@@ -1758,7 +1758,7 @@ function broadcasterSource(s){
  const mount=u.pathname.replace(/^\/+|\/+$/g,'').toLowerCase(),id=Object.hasOwn(BROADCASTER_RMF_MOUNTS,mount)?BROADCASTER_RMF_MOUNTS[mount]:null;
  return id?{url:s.url,type:'rmf',id,station:s.name}:null;}catch{return null}
 }
-const noMetadata=s=>NO_METADATA_STATIONS.has(s.name)||(s.name==='RMF - RADIO RMF24'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24')||(s.name==='RMF24 WROCŁAW'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24_wroc')||(s.name==='RMF MAXX Poznań'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_maxxx_poz')||(s.name==='Українське радіо'&&s.url==='https://stream85.polskieradio.pl/radio_ukraina/ukraina.stream/playlist.m3u8');
+const noMetadata=s=>NO_METADATA_STATIONS.has(s.name)||(s.name==='RMF - RADIO RMF24'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24')||(s.name==='RMF24 WROCŁAW'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24_wroc')||(s.name==='Українське радіо'&&s.url==='https://stream85.polskieradio.pl/radio_ukraina/ukraina.stream/playlist.m3u8');
 const officialOnly=x=>x&&x.type!=='jard';
 const emptyMeta=reason=>({title:'',reason:reason||'BROADCASTER_NO_TRACK'});
 function fullMeta(a,b){
