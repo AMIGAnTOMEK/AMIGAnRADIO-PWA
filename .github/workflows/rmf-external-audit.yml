@@ -1,0 +1,27 @@
+name: RMF external metadata audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rmf-external-audit.yml'
+      - 'scripts/audit_rmf_external.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - name: Audit ORB, MyRadioOnline, Tunzilla and odSluchane
+        run: |
+          set -o pipefail
+          mkdir -p metadata-audit
+          python3 scripts/audit_rmf_external.py | tee metadata-audit/rmf-external.jsonl
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: rmf-external-audit
+          path: metadata-audit/
+          compression-level: 9
+          retention-days: 3
