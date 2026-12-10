@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/rmf-external-audit.yml'
       - 'scripts/audit_rmf_external.py'
+      - 'scripts/probe_rmf_history_sources.py'
 permissions:
   contents: read
 jobs:
@@ -17,7 +18,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p metadata-audit
-          python3 scripts/audit_rmf_external.py | tee metadata-audit/rmf-external.jsonl
+          if [[ "${{ contains(github.event.head_commit.message, '[rmf-history]') }}" == "true" ]]; then
+            python3 scripts/probe_rmf_history_sources.py | tee metadata-audit/rmf-history.jsonl
+          else
+            python3 scripts/audit_rmf_external.py | tee metadata-audit/rmf-external.jsonl
+          fi
       - uses: actions/upload-artifact@v6
         if: always()
         with:
