@@ -1708,6 +1708,11 @@ function parseOrbRmf(x,j,now=Date.now()){
  if(typeof j.updated!=='number'||j.updated<=0||!freshAge(now/1000-j.updated,600))return emptyMeta('ORB_STALE');
  const title=cleanRds(j.title);
  if(!title||title.length>500||/\b(?:start|stop|continue|end)[ _-]+ad[ _-]+break\b|\b(?:jingle|reklama)\b|^RMF(?:\s|$)/i.test(title)||!title.includes(' - '))return emptyMeta('ORB_NO_TRACK');
+ // A station-specific programme identifier is not a song title.
+ if(x.alias==='pl.maxxx2019'&&x.orbId===88921&&x.station==='RMF - Lista Przebojów Muzyki Filmowej RMF Classic'){
+  const parts=title.split(/\s+-\s+/);
+  if(parts.length===2&&((/^ZLPMF\d+$/i.test(parts[1])&&/^Lista Przebojów Muzyki Filmowej$/i.test(parts[0]))||(/^ZLPMF\d+$/i.test(parts[0])&&/^Lista Przebojów Muzyki Filmowej$/i.test(parts[1]))))return programmeMeta('Lista Przebojów Muzyki Filmowej');
+ }
  // The raw title is verified against the actual ICY stream; ORB enrichment can abbreviate credits.
  return {title,reason:'OK_ORB_RMF'};
 }
