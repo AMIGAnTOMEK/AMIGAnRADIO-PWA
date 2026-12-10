@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,272);assert.equal(stations.filter(sandbox.isTestStation).length,158);assert.equal(stations.filter(sandbox.isImported090).length,150);
+ assert.equal(stations.length,272);assert.equal(stations.filter(sandbox.isTestStation).length,157);assert.equal(stations.filter(sandbox.isImported090).length,150);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -595,7 +595,8 @@ test('Both confirmed RMF24 stations are name only',()=>{
 });
 
 
-test('RMF MAXX Poznan remains eligible for metadata investigation',()=>{
- assert.equal(vm.runInContext("noMetadata({name:'RMF MAXX Poznań',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx_poz'})",sandbox),false);
+test('RMF MAXX Poznan is intentionally name only in PWA',()=>{
+ assert.equal(vm.runInContext("noMetadata({name:'RMF MAXX Poznań',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx_poz'})",sandbox),true);
+ assert.equal(sandbox.isTestStation({name:'RMF MAXX Poznań',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx_poz'}),false);
  assert.equal(vm.runInContext("noMetadata({name:'RMF - Maxxx',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx'})",sandbox),false);
 });
