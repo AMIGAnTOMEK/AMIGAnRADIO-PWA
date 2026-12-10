@@ -1,0 +1,27 @@
+name: Cloudflare station RCAST audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/worker-rcast-audit.yml'
+      - 'scripts/audit_worker_rcast.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          set -o pipefail
+          mkdir -p metadata-audit
+          python3 -m py_compile scripts/audit_worker_rcast.py
+          python3 scripts/audit_worker_rcast.py | tee metadata-audit/worker-rcast.jsonl
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: worker-rcast-audit
+          path: metadata-audit/
+          compression-level: 9
+          retention-days: 3
