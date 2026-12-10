@@ -1,0 +1,26 @@
+name: 1.fm ICY comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/onefm-icy-audit.yml'
+      - 'scripts/probe_onefm_icy.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          set -o pipefail
+          mkdir -p metadata-audit
+          python3 scripts/probe_onefm_icy.py | tee metadata-audit/onefm.jsonl
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: onefm-icy
+          path: metadata-audit/
+          compression-level: 9
+          retention-days: 3
