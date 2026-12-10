@@ -581,7 +581,7 @@ function publishProgram(r,title,source){
  if(rdsSession!==r||seq!==r.id||audio!==r.audio||!title)return false;
  const changed=r.title!==title||r.kind!=='programme';
  r.title=title;r.kind='programme';r.preferred=source;
- $('songTitle').textContent='Audycja: '+title;$('songTitle').title='Aktualna audycja · oficjalne API TOK FM';
+ $('songTitle').textContent=programmeDisplay088(title);$('songTitle').title='Aktualna audycja · oficjalne API TOK FM';
  media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_PROGRAM',title);
  return true;
@@ -2200,7 +2200,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
    }
    if(result.title&&result.kind==='programme'){
     const changed=r.title!==result.title||r.kind!=='programme';r.title=result.title;r.kind='programme';
-    $('songTitle').textContent=(result.approximate?'Ramówka (orientacyjna): ':'Audycja: ')+result.title;$('songTitle').title=result.history?'Ostatnio grano: '+result.history:result.staleSchedule?'Ostatnia zapisana ramówka (nieaktualizowana)':'Oficjalna ramówka';
+    $('songTitle').textContent=programmeDisplay088(result.title);$('songTitle').title=result.history?'Ostatnio grano: '+result.history:result.staleSchedule?'Ostatnia zapisana ramówka (nieaktualizowana)':'Oficjalna ramówka';
     media(s,result.title);if(changed)logAttempt(s,result.source||broadcaster.id,cors,attempt,started,'RDS_PROGRAM',result.title);schedule(30000);return;
    }
    if(result.title&&(result.kind==='history'||result.kind==='partial')){
@@ -2987,4 +2987,40 @@ window.addEventListener('pageshow',resumeLifecycle074);
 window.addEventListener('online',()=>{const t=autoTest;if(t?.active&&t.background&&t.item&&!t.frozen&&!t.item.manualPause&&!isIOS){const i=t.item;testEvent079(i,'TEST_NETWORK_ONLINE','hidden='+document.hidden);if(!testAudioHealthy074()){i.unhealthySince=Date.now()-90000;i.retryAt=0;testRetry079(t,i,false,Date.now());}saveAutoTest();}});
 window.addEventListener('offline',()=>{const t=autoTest;if(t?.active&&t.item){testEvent079(t.item,'TEST_NETWORK_OFFLINE','hidden='+document.hidden);saveAutoTest();}});
 
+// BEGIN RDS DISPLAY 088
+function programmeDisplay088(title){return 'Ramówka: '+title;}
+function rdsScrollPlan088(textWidth,availableWidth){
+ const distance=Math.ceil(textWidth-availableWidth);
+ if(!Number.isFinite(distance)||availableWidth<=0||distance<=1)return null;
+ const travel=Math.max(1000,distance/24*1000),hold=1500,duration=travel+hold*2;
+ return {distance,duration,keyframes:[
+  {transform:'translateX(0px)',offset:0},
+  {transform:'translateX(0px)',offset:hold/duration},
+  {transform:'translateX(-'+distance+'px)',offset:(hold+travel)/duration},
+  {transform:'translateX(-'+distance+'px)',offset:1}
+ ]};
+}
+function installRdsScroll088(){
+ const text=$('songTitle'),viewport=$('rdsViewport088');
+ if(!text||!viewport)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let animation=null,previous='',frame=0;
+ function refresh(){
+  frame=0;const width=viewport.clientWidth,content=text.scrollWidth,signature=JSON.stringify([text.textContent,width,content,reduced.matches,document.hidden]);
+  if(signature===previous)return;
+  previous=signature;animation?.cancel();animation=null;viewport.scrollLeft=0;
+  if(reduced.matches||document.hidden||typeof text.animate!=='function')return;
+  const plan=rdsScrollPlan088(content,width);
+  if(plan)animation=text.animate(plan.keyframes,{duration:plan.duration,iterations:Infinity,easing:'linear'});
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(refresh);}
+ new MutationObserver(schedule).observe(text,{childList:true,characterData:true,subtree:true});
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(schedule);observer.observe(viewport);observer.observe(text);}
+ window.addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);
+ if(reduced.addEventListener)reduced.addEventListener('change',schedule);else reduced.addListener?.(schedule);
+ document.fonts?.ready?.then(schedule);schedule();
+}
+// END RDS DISPLAY 088
+
+installRdsScroll088();
 init();

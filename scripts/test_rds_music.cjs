@@ -455,3 +455,12 @@ test('0.1.87 quick duration is 20 seconds, schedule gap is not unavailable',()=>
  assert.equal(sandbox.autoTestSummary([{result:'RDS_SCHEDULE_GAP'}],[],19000).rds,'PROGRAM_GAP');
  assert.equal(sandbox.autoTestSummary([{result:'RDS_SCHEDULE_UNAVAILABLE'}],[],19000).rds,'SCHEDULE_UNAVAILABLE');
 });
+
+test('0.1.88 programme display uses one prefix and overflow scroll is proportional',()=>{
+ const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.split('// BEGIN RDS DISPLAY 088')[1].split('// END RDS DISPLAY 088')[0],c);
+ assert.equal(c.programmeDisplay088('HITOGRANIE'),'Ramówka: HITOGRANIE');
+ assert.equal(c.rdsScrollPlan088(90,100),null);assert.equal(c.rdsScrollPlan088(200,0),null);
+ const p=c.rdsScrollPlan088(340,100);assert.equal(p.distance,240);assert.equal(p.duration,13000);assert.equal(p.keyframes.at(-1).transform,'translateX(-240px)');
+ assert.ok(s.includes("programmeDisplay088(result.title)"));assert.ok(s.includes("programmeDisplay088(title)"));
+ const h=fs.readFileSync('public/index.html','utf8');assert.ok(h.includes('id="rdsViewport088"'));
+});
