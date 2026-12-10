@@ -1344,8 +1344,13 @@ const BROADCASTER_SOURCES={
 };
 const BROADCASTER_RMF_MOUNTS={"2000":"81","2010":"159","rmf_top16":"267","top16":"267","rmf_top17":"268","top17":"268","rmf_top18":"269","top18":"269","rmf-top":"270","top19":"270","rmf_top20":"271","top20":"271","rmf_maxx_dance":"272","maxx_dance":"272","rmf_maxx_rap":"273","maxx_rap":"273","rmf_maxx_new_hits":"274","maxx_new_hits":"274","rmf_top14":"248","top14":"248","rmf_true_crime":"266","truecrime":"266","rmf_top9":"243","top9":"243","rmf_top10":"244","top10":"244","rmf_top11":"245","top11":"245","rmf_fm":"5","rmffm48":"5","rmf_maxxx":"6","rmfmaxxx48":"6","rmf_classic":"7","rmfclassic48":"7","rmf_24":"190","rmf24":"190","rmf_rock":"1","rock":"1","rmf_classic_rock":"2","classicrock":"2","rmf_dance":"3","dance":"3","rmf_poplista":"8","poplista":"8","rmf_polskie_przeboje":"9","pprzeboje":"9","rmf_sloneczne_przeboje":"10","sprzeboje":"10","rmf_top8":"242","top8":"242","rmf_classic_fmf":"261","rmfclassicfmf":"261","rmf_chillout":"11","chillout":"11","rmf_bravo":"12","bravo":"12","rmf_love":"14","love":"14","rmf_gold":"15","gold":"15","rmf_smooth_jazz":"16","sjazz":"16","rmf_swieta":"17","swieta":"17","rmf_przeboj_roku":"19","przebojroku":"19","rmf_hop_bec":"22","hopbec":"22","rmf_party":"23","party":"23","rmf_80s":"25","80s":"25","rmf_hot_new":"27","hotnew":"27","rmf_alternatywa":"28","alternatywa":"28","rmf_club":"29","club":"29","rmf_hard_heavy":"32","hardheavy":"32","rmf_muzyka_filmowa":"33","muzykafilmowa":"33","rmf_polski_rock":"36","polskirock":"36","rmf_hip_hop":"37","hiphop":"37","rmf_prl":"38","prl":"38","rmf_blues":"39","blues":"39","rmf_baby":"43","baby":"43","rmf_60s":"44","60s":"44","rmf_70s":"45","70s":"45","rmf_90s":"46","90s":"46","rmf_50s":"48","50s":"48","rmf_szanty":"49","szanty":"49","rmf_ziom":"52","ziom":"52","rmf_piosenka_literacka":"65","piosenkaliteracka":"65","rmf_styl":"79","styl":"79","rmf_koledy":"80","koledy":"80","rmf_2000":"81","rmf_20lat":"82","20lat":"82","rmf_rock_progresywny":"84","rockprogresywny":"84","rmf_muzyka_klasyczna":"86","muzykaklasyczna":"86","rmf_nostalgia":"93","nostalgia":"93","rmf_2":"94","rmf2":"94","rmf_3":"95","rmf3":"95","rmf_4":"96","rmf4":"96","rmf_5":"97","rmf5":"97","rmf_80s_disco":"109","80sdisco":"109","rmf_disco_polo":"110","discopolo":"110","rmf_niezapomniane_melodie":"111","niezapomnianemelodie":"111","rmf_w_pracy":"115","wpracy":"115","rmf_relaks":"116","relaks":"116","rmf_fitness":"117","fitness":"117","rmf_fitness_rock":"118","fitnessrock":"118","npp_rmf_on":"127","npprmfon":"127","rmf_top_30_swieta":"128","top30swieta":"128","rmf_90s_dance":"130","90sdance":"130","sizeer_fm":"148","sizeerfm":"148","radio_gra":"152","radiogra":"152","rmf_gamemusic":"156","gamemusic":"156","rmf_trend_sounds":"158","trendsounds":"158","rmf_2010":"159","rmf_latino":"161","latino":"161","rmf_24_wroc":"162","rmf24wroc":"162","rmf_studencka_impreza":"163","studenckaimpreza":"163","rmf_pobudka":"165","pobudka":"165","rmf_piosenka_filmowa":"166","piosenkafilmowa":"166","rmf_top":"168","top":"168","rmf_top2":"171","top2":"171","rmf_top3":"172","top3":"172","rmf_top4":"173","top4":"173","rmf_maxxx_byd":"194","maxxxbyd":"194","rmf_maxxx_cie":"195","maxxxcie":"195","rmf_maxxx_cze":"196","maxxxcze":"196","rmf_maxxx_gda":"197","maxxxgda":"197","rmf_maxxx_ino":"198","maxxxino":"198","rmf_maxxx_kie":"199","maxxxkie":"199","rmf_maxxx_knn":"200","maxxxknn":"200","rmf_maxxx_kra":"201","maxxxkra":"201","rmf_maxxx_ksn":"202","maxxxksn":"202","rmf_maxxx_lom":"203","maxxxlom":"203","rmf_maxxx_nsa":"204","maxxxnsa":"204","rmf_maxxx_ole":"205","maxxxole":"205","rmf_maxxx_opo":"206","maxxxopo":"206","rmf_maxxx_pil":"207","maxxxpil":"207","rmf_maxxx_poz":"208","maxxxpoz":"208","rmf_maxxx_slk":"209","maxxxslk":"209","rmf_maxxx_slu":"210","maxxxslu":"210","rmf_maxxx_szc":"211","maxxxszc":"211","rmf_maxxx_tmz":"262","maxxxtmz":"262","rmf_maxxx_wal":"212","maxxxwal":"212","rmf_maxxx_waw":"213","maxxxwaw":"213","rmf_maxxx_wlc":"214","maxxxwlc":"214","rmf_maxxx_zgr":"215","maxxxzgr":"215","rmf_classicplus_tho":"222","classicplustho":"222","rmf_classicplus_srd":"223","classicplussrd":"223","rmf_classicplus_cza":"224","classicpluscza":"224","rmf_classicplus_pir":"225","classicpluspir":"225","rmf_classicplus_wes":"226","classicpluswes":"226","rmf_classicplus_min":"227","classicplusmin":"227","rmf_vibe":"234","vibe":"234","rmf_polska_alternatywa":"235","polskaalternatywa":"235","rmf_20s":"236","rmf20s":"236","rmf_leniwa_niedziela":"237","leniwaniedziela":"237","rmf_w_kuchni":"238","wkuchni":"238","rmf_ladies":"239","ladies":"239","rmf_classicplus_osc":"250","classicplusosc":"250","rmf_classicplus_zim":"251","classicpluszim":"251","rmf_classicplus_wil":"252","classicpluswil":"252","rmf_classicplus_wer":"253","classicpluswer":"253","rmf_classicplus_tar":"254","classicplustar":"254","rmf_classicplus_sku":"255","classicplussku":"255","rmf_top19":"270"};
 const NO_METADATA_STATIONS=new Set(["Radio 90","Radio Nysa 93,1 FM","Twoje Radio","Twoja Polska Stacja","Trendy Radio","Radio Fest","Radio Bon Ton"]);
+// Expanded using exact player mount and current official track comparison: audit 48558191630.
 const RMF_ORB_VERIFIED = {
- "RMF - K-pop": {"url":"https://rs6-krk2.rmfstream.pl/rmf_gamemusic","alias":"pl.rmfgamemusic","orbId":46992},
+ "RMF - K-pop": {
+  "url": "https://rs6-krk2.rmfstream.pl/rmf_gamemusic",
+  "alias": "pl.rmfgamemusic",
+  "orbId": 46992
+ },
  "RMF FM": {
   "url": "https://rs6-krk2.rmfstream.pl/rmf_fm",
   "alias": "pl.radiormf",
@@ -1560,6 +1565,141 @@ const RMF_ORB_VERIFIED = {
   "url": "https://s1.slotex.pl:7358/;",
   "alias": "pl.radiovanessa1003",
   "orbId": 1425
+ },
+ "RMF - 36 lat RMF FM": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_20lat",
+  "alias": "pl.25latrmffm",
+  "orbId": 46988
+ },
+ "RMF - Sizeer FM": {
+  "url": "https://rs201-krk-cyfronet.rmfstream.pl/sizeer_fm",
+  "alias": "pl.rmfsizeerfm",
+  "orbId": 46966
+ },
+ "RMF 2 Pop": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_2",
+  "alias": "pl.rmf2pop",
+  "orbId": 46973
+ },
+ "RMF 3 Pop-Rock": {
+  "url": "https://rs203-krk-cyfronet.rmfstream.pl/rmf_3",
+  "alias": "pl.rmf3",
+  "orbId": 1486
+ },
+ "RMF 5 Łagodne przeboje": {
+  "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_5",
+  "alias": "pl.rmf5",
+  "orbId": 1488
+ },
+ "RMF 60s": {
+  "url": "https://rs201-krk.rmfstream.pl/rmf_60s",
+  "alias": "pl.rmf60s",
+  "orbId": 1872
+ },
+ "RMF Alternatywa": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_alternatywa",
+  "alias": "pl.rfmalternatywa",
+  "orbId": 1503
+ },
+ "RMF Blues": {
+  "url": "https://rs203-krk.rmfstream.pl/rmf_blues",
+  "alias": "pl.rmfblues",
+  "orbId": 1500
+ },
+ "RMF Cafe": {
+  "url": "https://rs203-krk.rmfstream.pl/rmf_studencka_impreza",
+  "alias": "pl.rmfstudenckaimpreza",
+  "orbId": 46918
+ },
+ "RMF Dla dzieci": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_baby",
+  "alias": "pl.audiobookdladzieci",
+  "orbId": 46987
+ },
+ "RMF Klasyka polskiego hip hopu": {
+  "url": "https://rs203-krk.rmfstream.pl/rmf_ziom",
+  "alias": "pl.rmfpolskihiphop",
+  "orbId": 47068
+ },
+ "RMF Muzyka filmowa": {
+  "url": "https://rs102-krk.rmfstream.pl/rmf_muzyka_filmowa",
+  "alias": "pl.rmfmuzykaflmowa",
+  "orbId": 1510
+ },
+ "RMF Największe polskie przeboje": {
+  "url": "https://rs103-krk.rmfstream.pl/npp_rmf_on",
+  "alias": "pl.najwiekszepolskieprzeboje",
+  "orbId": 46975
+ },
+ "RMF Pobudka": {
+  "url": "https://rs201-krk.rmfstream.pl/rmf_pobudka",
+  "alias": "pl.rmfpobudka",
+  "orbId": 46985
+ },
+ "RMF Polski hip hop": {
+  "url": "https://rs102-krk.rmfstream.pl/rmf_trend_sounds",
+  "alias": "pl.rmftrendsounds",
+  "orbId": 46986
+ },
+ "RMF Poplista": {
+  "url": "https://rs202-krk.rmfstream.pl/rmf_poplista",
+  "alias": "pl.rmfpoplista",
+  "orbId": 1502
+ },
+ "RMF Przeboje lata 2026": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_top4",
+  "alias": "pl.hitydekady2010",
+  "orbId": 88929
+ },
+ "RMF Przebój roku 2025": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_przeboj_roku",
+  "alias": "pl.przebjroku2019",
+  "orbId": 88930
+ },
+ "RMF Rock": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_rock",
+  "alias": "pl.rmfrock",
+  "orbId": 1501
+ },
+ "RMF Rock progresywny": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_rock_progresywny",
+  "alias": "pl.rfmrockprogresywny",
+  "orbId": 1517
+ },
+ "RMF Słoneczne przeboje": {
+  "url": "https://rs102-krk-cyfronet.rmfstream.pl/rmf_sloneczne_przeboje",
+  "alias": "pl.rmfsloneczneprzeboje",
+  "orbId": 1496
+ },
+ "RMF Styl": {
+  "url": "https://rs202-krk-cyfronet.rmfstream.pl/rmf_styl",
+  "alias": "pl.rmfstyl",
+  "orbId": 1482
+ },
+ "RMF Świąteczne nowości 2026": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_top",
+  "alias": "pl.fresh2020",
+  "orbId": 88923
+ },
+ "RMF Święta": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_swieta",
+  "alias": "pl.rfmswieta",
+  "orbId": 1515
+ },
+ "RMF Top 30 święta": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_top_30_swieta",
+  "alias": "pl.rmftop30swieta",
+  "orbId": 46981
+ },
+ "RMF Viral": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_bravo",
+  "alias": "pl.rfmbravo",
+  "orbId": 1504
+ },
+ "RMF - Lista Przebojów Muzyki Filmowej RMF Classic": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_top3",
+  "alias": "pl.maxxx2019",
+  "orbId": 88921
  }
 };
 function orbRmfSource(s){const x=RMF_ORB_VERIFIED[s.name];return x&&x.url===s.url?{...x,type:'orb-rmf',id:'https://scraper.onlineradiobox.com/'+x.alias,station:s.name}:null}
