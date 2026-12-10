@@ -309,10 +309,10 @@ test('0.1.79 background recovery respects manual pause, network and backoff',()=
 
 test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=>{const csv=fs.readFileSync('public/default_playlist.csv','utf8');assert.ok(csv.includes('Radio Gniezno\thttp://stream3.nadaje.com:8012/;\t'));assert.equal(sandbox.isTestStation({name:'Radio Gniezno',url:'http://stream3.nadaje.com:8012/;'}),false);});
 
-test('0.1.85 tests exactly five pending stations',()=>{
+test('0.1.86 tests exactly three pending stations',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),["Radio Centrum","Radio Wnet","Pop Radio","Radio Hit","Radio Oko"].sort());
+ assert.deepEqual(stations.filter(sandbox.isTestStation).map(s=>s.name).sort(),["Radio Centrum","Radio Hit","Radio Oko"].sort());
  for(const s of stations.filter(sandbox.isTestStation))assert.ok(sandbox.workerId082(s));
  assert.equal(sandbox.nativeRdsTrials081({type:'krakow',url:'https://example.com/stream'}).length,0);
 });
@@ -426,4 +426,19 @@ test('0.1.85 history title first, technical labels filtered, Pop assignment with
  }
  assert.equal(sandbox.rdsNoise(v.title,s),false);
  assert.equal(sandbox.popData085('window.PRPS_DATA = {"schedule":{"thursday":[]},"metadataEnabled":false}; /* ]]> */').metadataEnabled,false);
+});
+
+test('0.1.86 entity decoding is text only and handles Polish quotation marks',()=>{
+ const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function cleanRds('),s.indexOf('function rdsNoise(')),c);
+ assert.equal(c.cleanRds('Poranek z Radiem &#8222;OKO&#8221;'),'Poranek z Radiem „OKO”');
+ assert.equal(c.cleanRds('A &amp; B &#x2013; C &nbsp; D'),'A & B – C D');
+ assert.equal(c.cleanRds('&lt;img src=x&gt;'),'<img src=x>');
+ assert.equal(c.cleanRds('&#x110000;'),'�');
+});
+test('0.1.86 report includes programme and provider without counting as track',()=>{
+ const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.slice(s.indexOf('function autoTestSummary('),s.indexOf('function saveAutoTest(')),c);
+ const url='https://example.test/rds/wnet',events=[{result:'RDS_WORKER_RESULT',url,detail:'OK_PROGRAM; '+JSON.stringify({kind:'programme',source:'wnet-schedule'})},{result:'RDS_PROGRAM',url,detail:'MiŚ',time:'now'},{result:'RDS_PROGRAM',url,detail:'MiŚ',time:'later'}];
+ const r=c.autoTestSummary(events,[],60000);
+ assert.equal(r.rds,'PROGRAM');assert.equal(r.trackCount,0);assert.equal(r.programmeCount,1);
+ assert.equal(r.programmes[0],'MiŚ');assert.equal(r.programmeSources[0],url);assert.equal(r.sources[0],url);assert.equal(r.observations[0].provider,'wnet-schedule');
 });

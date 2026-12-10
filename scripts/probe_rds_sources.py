@@ -29,6 +29,9 @@ STREAMS += [["RMF - Vibe","https://rs6-krk2.rmfstream.pl/rmf_funk"],["Muzyczne R
 PAGES += [("Radio Kolor FM","https://radiokolor.pl/wp-json/radiokolor/v1/now-playing"),("Radio Kolor FM","https://www.revma.com/api/stations/zbq79057xd3vv/now_playing/?callback=amiganRds"),("Radio Kolor FM","https://malopolskie-media.info/playlista/teraz.html")]
 STREAMS += [("Radio Kolor FM","https://stream.rcs.revma.com/zbq79057xd3vv")]
 PAGES += [("Muzyczne Radio","https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0")]
+# New candidates are diagnostics only: no unverified metadata displayed.
+PAGES += [("Radio Hit official","https://www.radiohit.net.pl/"),("Radio Hit RadioTrucker","https://radiotrucker.com/pl/stations/radio-hit-wloclawek"),("Radio Hit GetMeRadio","https://svc.cluster.getmeradio.com/stations/radiohit-12609/"),("Radio Hit MyRadioOnline","https://myradioonline.pl/radio-hit"),("Radio Hit MyRadioOnline live","https://radioplayer.myradioonline.pl/radio/aktualis-statusz/radio-hit")]
+STREAMS += [("Radio Oko","https://stream3.nadaje.com:8029/radiooko"),("Radio Hit legacy via Tunzilla","https://a.tunzilla.com/http://oxr85.internetdsl.tpnet.pl:8000/;")]
 def probe(task):
  kind,name,url=task
  with tempfile.TemporaryDirectory() as d:
