@@ -94,3 +94,6 @@ User confirmed interface works. Completed Worker RCAST retest 48571807847: nine 
 
 ### Browser verification 0.1.97 — completed 48594439909
 All 8 selected stations COMPLETE (~21 s observed each) with no page diagnostics; direct HTML5 test does not confirm PCM. Three recent ORB mappings returned TITLE (Classic rock, Mainstage, Top 2026 disco polo); all five URadio routes returned HISTORY via OK_RMF_URADIO_HISTORY after official RMF browser fetch failed. Four one-shot RCAST browser requests returned HTTP 200, exact source identities and source icy: Polska alternatywa, Hop Bęc, Rock progresywny supplied song titles; RMF24 returned station name only. No independent live-time comparison in this browser pass. RCAST not enabled in production. No added Worker routing. All workflow steps succeeded. Publication of 0.1.97 not yet triggered as part of this verification.
+
+### Confirmed name-only RMF24 stations
+User confirms both national RMF24 and RMF24 Wrocław display station name only in native application. Both exact playlist identities now use noMetadata in PWA, excluded from RDS tests and external metadata polling. Changes staged in 0.1.97 candidate; no deployment or fresh test yet.
