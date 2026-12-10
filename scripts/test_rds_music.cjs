@@ -486,3 +486,18 @@ test('0.1.90 native import preserves custom stations and existing names/URLs',()
  assert.equal(rows.filter(r=>r[0]==='RMF MAXX Poznań').length,1);
  assert.equal(rows.filter(r=>r[0]==='RMF - Maxxx').length,0);
 });
+
+
+test('Native import official metadata candidates are exact and use known channel ID formats',()=>{
+ const imported=JSON.parse(fs.readFileSync('assets/native-import/manifest.json','utf8')).stations;
+ for(const s of imported){
+  const zpr=s.url.match(/^https:\/\/waw\.ic\.smcdn\.pl\/(\d+)-1\.aac$/);
+  const euro=s.url.match(/^https?:\/\/(?:ch|chi|ml|zt|an)\.cdn\.eurozet\.pl\/([A-Z0-9]+)\.mp3$/);
+  if(!zpr&&!euro)continue;
+  const x=sandbox.broadcasterSource(s);
+  assert.equal(x.type,zpr?'zpr':'euro',s.name);assert.equal(x.id,zpr?zpr[1]:euro[1].toLowerCase()+'_new');
+  assert.equal(sandbox.broadcasterSource({...s,url:'https://example.com/other'}),null);
+ }
+ assert.equal(sandbox.parseBroadcaster({type:'rmf'},[]).reason,'RMF_NO_CURRENT');
+ assert.equal(sandbox.parseBroadcaster({type:'rmf'},[{order:0,timestamp:1,lenght:'200',author:'A',title:'B'}]).reason,'RMF_STALE_OR_FUTURE');
+});

@@ -62,10 +62,11 @@ async function runStation(browser,station,requested){
    const summary=i?autoTestSummary(events,i.titles,i.playingMs):r;
    const playback={status:mode,context:ctx?.state||'none',position:audio?.currentTime??null,bridgePaused:wasmBridge?.element.paused??null,wasm:!!wasmSession,display:$('songTitle').textContent,sourcePCM:sourcePcm,outputSampleRate:ctx?.sampleRate??null};
    const actualModes=[...new Set(events.filter(e=>['PLAYING','DSP_CONFIRMED','WASM_PCM_CONFIRMED'].includes(e.result)).map(e=>e.result==='WASM_PCM_CONFIRMED'?'WASM':e.mode==='DSP'?'STANDARD_DSP':'HTML5_DIRECT'))];
+   const rdsReasons=events.filter(e=>/^RDS_.*(?:RESULT|ERROR|UNAVAILABLE|FILTERED)$/.test(e.result)).map(e=>({result:e.result,source:e.url,detail:e.detail}));
    const network=events.filter(e=>['START','WASM_START','WASM_HTTP','PLAYING','FAILED','WASM_FALLBACK','DSP_NO_SIGNAL','WASM_PCM_CONFIRMED','DSP_CONFIRMED','RDS_PRIMARY_RESULT','RDS_DIRECT_082_RESULT','RDS_WORKER_RESULT','RDS_SCHEDULE_CACHE','RDS_SCHEDULE_READY'].includes(e.result));
    const observedMs=Math.round(i?.playingMs??r.playingMs??0);
    if(t.active)finishAutoTest('zakończony przez audyt zdalny');
-   return {summary,events,observedMs,actualModes,playback,network};
+   return {summary,events,observedMs,actualModes,playback,network,rdsReasons};
   });
   return {station:station.name,url:station.url,requested,started,finished:new Date().toISOString(),targetSeconds:seconds,
    status:sample.observedMs>=seconds*1000?'COMPLETE':timedOut?'TIMEOUT':'INCOMPLETE',...sample,diagnostics};
@@ -90,7 +91,7 @@ async function main(){
    while(next<tasks.length){
     const idx=next++;const [s,m]=tasks[idx];
     const r=await runStation(browser,s,m);results.push(r);fs.appendFileSync(log,JSON.stringify(r)+'\n');
-    console.log(JSON.stringify({station:r.station,requested:r.requested,status:r.status,observedMs:r.observedMs,actualModes:r.actualModes,pcm:r.summary?.pcm,sourcePCM:r.playback?.sourcePCM,outputSampleRate:r.playback?.outputSampleRate,rds:r.summary?.rds,tracks:r.summary?.tracks,programmes:r.summary?.programmes,diagnostics:r.diagnostics}));
+    console.log(JSON.stringify({station:r.station,requested:r.requested,status:r.status,observedMs:r.observedMs,actualModes:r.actualModes,pcm:r.summary?.pcm,sourcePCM:r.playback?.sourcePCM,outputSampleRate:r.playback?.outputSampleRate,rds:r.summary?.rds,rdsReasons:r.rdsReasons,tracks:r.summary?.tracks,programmes:r.summary?.programmes,diagnostics:r.diagnostics}));
    }
   }));
  }finally{await browser.close();}
