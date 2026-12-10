@@ -47,6 +47,7 @@ jobs:
       AUDIT_RMF_ORB: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-orb-audit]') }}
       AUDIT_RMF_RECHECK: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-recheck]') }}
       AUDIT_RMF_HISTORY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-history-browser]') }}
+      AUDIT_RMF_HISTORY_EXPAND: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-history-expand-browser]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -97,6 +98,12 @@ jobs:
             export AUDIT_ENGINE=direct
             export AUDIT_SECONDS=20
             export AUDIT_NAMES=$'RMF Disco polo\nRMF - FRESH Polskie\nRMF MAXX Dance\nRMF - TOP 100 Muzyki Filmowej\nRMF Crush\nRMF Classic rock\nRMF Mainstage\nRMF Top 2026 disco polo'
+          fi
+          if [[ "$AUDIT_RMF_HISTORY_EXPAND" == "true" ]]; then
+            export AUDIT_SCOPE=all
+            export AUDIT_ENGINE=direct
+            export AUDIT_SECONDS=20
+            export AUDIT_NAMES=$'RMF - FRESH Pop\nRMF - FRESH Dance\nRMF - FRESH Hip Hop\nRMF - FRESH Polski Hip Hop\nRMF Vibe\nRMF MAXX Hop Bęc\nRMF MAXX New Hits\nRMF MAXX Rap\nRMF Polska alternatywa\nRMF MAXX Poznań'
           fi
           node scripts/browser_radio_audit.cjs
       - name: Save audit report
