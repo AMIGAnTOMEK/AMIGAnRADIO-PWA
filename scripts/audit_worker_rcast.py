@@ -78,27 +78,37 @@ def entry(st,rid,url):
     exact=any(same(x,st['url']) for x in srcs)
     # A different mount or port is not automatically equivalent.
     return {'stage':'entry','worker':st['worker'],'rid':rid,**r,'source':source,'exactPanel':exact,'metaPublished':meta in allurls}
-with cf.ThreadPoolExecutor(max_workers=3) as pool:dirs=list(pool.map(directory,stations))
-tasks=[(st,rid,url) for st,rows in dirs for rid,url in rows]
-with cf.ThreadPoolExecutor(max_workers=4) as pool:entries=list(pool.map(lambda x:entry(*x),tasks))
-for e in entries:emit(e)
-# Prioritize exact original source panels. At most one verified ID per station, two samples.
-chosen=[]
-for st in stations:
-    candidates=[e for e in entries if e['worker']==st['worker'] and e['exactPanel'] and e['metaPublished']]
-    if candidates:chosen.append((st,candidates[0]['rid']))
+# Reuse exact source panels from completed directory scan 48571495470 for a bounded retest.
+import sys
+if '--verified-only' in sys.argv:
+    verified={"nasze":"233639","wnet":"277916","rdc":"252854","wasze":"236660","warta":"270221","oko":"2651901","rzeszow":"281351","olsztyn":"237624","gdansk":"232964"}
+    chosen=[(st,verified[st['worker']]) for st in stations if st['worker'] in verified]
+    tasks=[];entries=[]
+else:
+    with cf.ThreadPoolExecutor(max_workers=3) as pool:dirs=list(pool.map(directory,stations))
+    tasks=[(st,rid,url) for st,rows in dirs for rid,url in rows]
+    with cf.ThreadPoolExecutor(max_workers=4) as pool:entries=list(pool.map(lambda x:entry(*x),tasks))
+    for e in entries:emit(e)
+    chosen=[]
+    for st in stations:
+        candidates=[e for e in entries if e['worker']==st['worker'] and e['exactPanel'] and e['metaPublished']]
+        if candidates:chosen.append((st,candidates[0]['rid']))
 def sample(x):
     st,rid=x
     r,t=get('https://meta.rcast.net/'+rid)
-    try:j=json.loads(t);d=j.get('data',{})
+    try:
+        j=json.loads(t);d=j.get('data',{}) if isinstance(j,dict) else {}
+        if not isinstance(d,dict):d={}
     except:d={}
     ref,_=get(st['url'],'icy')
-    title=d.get('raw') or d.get('metadata',{}).get('streamtitle') or ''
+    metadata=d.get('metadata');metadata=metadata if isinstance(metadata,dict) else {}
+    title=d.get('raw') or metadata.get('streamtitle') or ''
+    title=title if isinstance(title,str) else ''
     original=ref.get('title','')
     # No title comparisons from unrelated streams or guessed names.
     ident=str(d.get('id'))==rid and same(d.get('stream_url'),st['url'])
     generic=not title or norm(title) in (norm(st['name']),norm('Unknown - Track'),norm('no metadata')) or ' - ' not in title
-    return {'stage':'sample','worker':st['worker'],'station':st['name'],'rid':rid,'response':r,'identity':ident,'source':d.get('source'),'raw':title,'generic':generic,'original':ref,'exactTrack':bool(title and original and norm(title)==norm(original)),'schedule':st['worker'] in schedule}
+    return {'stage':'sample','worker':st['worker'],'station':st['name'],'rid':rid,'response':r,'identity':ident,'source':d.get('source'),'stationLabel':d.get('station'),'metadataShape':type(d.get('metadata')).__name__,'raw':title,'generic':generic,'original':ref,'exactTrack':bool(title and original and norm(title)==norm(original)),'schedule':st['worker'] in schedule}
 for cycle in range(2):
     with cf.ThreadPoolExecutor(max_workers=3) as pool:
         for x in pool.map(sample,chosen):emit({'cycle':cycle,**x})
