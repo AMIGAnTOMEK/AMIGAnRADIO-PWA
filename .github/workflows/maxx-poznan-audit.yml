@@ -1,0 +1,27 @@
+name: MAXX Poznan public metadata audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/maxx-poznan-audit.yml'
+      - 'scripts/audit_maxx_poznan.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          set -o pipefail
+          mkdir -p metadata-audit
+          python3 -m py_compile scripts/audit_maxx_poznan.py
+          python3 scripts/audit_maxx_poznan.py | tee metadata-audit/maxx-poznan.jsonl
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: maxx-poznan
+          path: metadata-audit/
+          compression-level: 9
+          retention-days: 3
