@@ -17,7 +17,7 @@ jobs:
           set -o pipefail
           mkdir -p metadata-audit
           python3 -m py_compile scripts/audit_worker_rcast.py
-          python3 scripts/audit_worker_rcast.py | tee metadata-audit/worker-rcast.jsonl
+          python3 scripts/audit_worker_rcast.py --verified-only | tee metadata-audit/worker-rcast.jsonl
       - uses: actions/upload-artifact@v6
         if: always()
         with:
