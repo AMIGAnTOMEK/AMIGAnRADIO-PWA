@@ -23,7 +23,6 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/browser-radio-audit.yml'
       - 'scripts/browser_radio_audit.cjs'
       - 'assets/native-import/manifest.json'
       - 'scripts/test_rds_music.cjs'
@@ -40,7 +39,7 @@ jobs:
     env:
       AUDIT_SCOPE: ${{ inputs.scope || 'new' }}
       AUDIT_ENGINE: ${{ inputs.engine || 'wasm' }}
-      AUDIT_SECONDS: ${{ inputs.seconds || 20 }}
+      AUDIT_SECONDS: ${{ (inputs.scope == 'new' || github.event_name == 'push') && 20 || inputs.seconds || 20 }}
       AUDIT_NAMES: ${{ inputs.names || '' }}
       AUDIT_WORKERS: 3
     steps:
@@ -73,6 +72,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: remote-radio-audit
-          path: radio-audit/
+          path: |
+            radio-audit/results.jsonl
+            radio-audit/summary.md
+          compression-level: 9
           if-no-files-found: warn
           retention-days: 3
