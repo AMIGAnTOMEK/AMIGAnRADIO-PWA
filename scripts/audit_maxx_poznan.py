@@ -25,21 +25,38 @@ def official(id):
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
-# Use exact public site's JSONP caller and its half-minute cache key.
-now=datetime.now(ZoneInfo('Europe/Warsaw'))
-cb=f'{now.year}{now.month}{now.day}-{now.hour}{now.minute}-{int(now.second>30)}'
-for section in ('other','index'):
-    u='https://rmfmaxx.pl/js-data/get?'+up.urlencode({'s':section,'cb':cb,'callback':'fdData'})
+import unicodedata
+# Inspect actual public city selector and callbacks, not guessed city parameters.
+for path in ('/','/muzyka/playlista','/strony/kontakt'):
+    u='https://www.rmfmaxx.pl'+path
+    r,t=get(u,1500000)
+    hits={}
+    for pattern in (r'Pozna[ńn]|Pozna\\u0144',r'location_id|setLocation|change_location|data-location|locationId',r'["\x27]onair["\x27]|wykonawcy_prezentacja|fdData'):
+        hits[pattern]=[t[max(0,m.start()-160):m.end()+200] for m in list(re.finditer(pattern,t,re.I))[:14]]
+    emit({'stage':'location-html',**r,'hits':hits})
+r,t=get('https://rmfmaxx.pl/assets-22/scripts/service.js?c=6a20b',150000)
+for pattern in (r'location_id|setLocation|change_location|Cookies\.set',r'["\x27]onair["\x27]|wykonawcy_prezentacja|js-data/get'):
+    emit({'stage':'location-js',**r,'pattern':pattern,'hits':[t[max(0,m.start()-130):m.end()+200] for m in list(re.finditer(pattern,t,re.I))[:30]]})
+def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s or '').casefold()) if c.isalnum() and not unicodedata.combining(c))
+def jsonp():
+    now=datetime.now(ZoneInfo('Europe/Warsaw'))
+    cb=f'{now.year}{now.month}{now.day}-{now.hour}{now.minute}-{int(now.second>30)}'
+    u='https://rmfmaxx.pl/js-data/get?'+up.urlencode({'s':'other','cb':cb,'callback':'fdData'})
     r,t=get(u,1500000)
     m=re.fullmatch(r'\s*(?:/\*\*/\s*)?fdData\(([\s\S]*)\);?\s*',t)
-    d=j(m[1]) if m else j(t)
-    datasets=d.get('datasets',[]) if isinstance(d,dict) else []
-    rows=[]
-    for item in datasets:
-        if not isinstance(item,list) or len(item)<2:continue
-        name,body=item[:2]
-        raw=json.dumps(body,ensure_ascii=False)
-        rows.append({'name':name,'length':len(raw),'sample':raw[:500],'musicHint':bool(re.search(r'now.?playing|artist|title|utwór|wykonawca|piosenk|poznań|playlist',raw,re.I))})
-    emit({'stage':'official-jsonp',**r,'section':section,'jsonp':bool(m),'datasets':rows,'unparsedPreview':t[:300] if not isinstance(d,dict) else ''})
-    if r.get('status') in (401,403,429):break
-emit(official('208'))
+    d=j(m[1]) if m else None
+    data=next((x[1] for x in d.get('datasets',[]) if isinstance(x,list) and len(x)>1 and x[0]=='onair'),[]) if isinstance(d,dict) else []
+    return {**r,'onair':data,'jsonp':bool(m)}
+for cycle in range(4):
+    q=jsonp()
+    if q.get('status') in (401,403,429):emit(q);break
+    ref=[official('6'),official('208')]
+    current=next((x for x in q['onair'] if isinstance(x,dict) and x.get('typ')=='teraz'),{})
+    checks=[]
+    for o in ref:
+        a=o.get('track') or {}
+        try:fresh=-10<=o['time']-int(a['timestamp'])<=int(a['lenght'])+30
+        except:fresh=False
+        checks.append({'id':o['id'],'track':a,'fresh':fresh,'exact':bool(a and norm(current.get('tytul'))==norm(a.get('title')) and norm(current.get('wykonawcy_prezentacja'))==norm(a.get('author')))})
+    emit({'stage':'compare','cycle':cycle,'jsonp':q,'reference':checks})
+    if cycle<3:time.sleep(30)
