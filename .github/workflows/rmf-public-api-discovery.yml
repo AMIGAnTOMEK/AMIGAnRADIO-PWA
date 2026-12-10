@@ -65,12 +65,14 @@ jobs:
           base='https://api.tuneping.com/v1'
           query={'q':'RMF','country':'PL','limit':200}
           matches={}
+          aliases=[]
           for page in range(3):
               data,cors=fetch(base+'/stations?'+urlencode(query))
               if not isinstance(data,dict): break
               for s in data.get('data',[]):
                   u=urlparse(s.get('stream_url') or '')
                   m=u.path.strip('/').lower()
+                  aliases.append({'name':s.get('name'),'stream':s.get('stream_url'),'metadata':(s.get('metadata') or {}).get('coverage')})
                   if m not in targets or not (u.hostname or '').endswith('.rmfstream.pl'): continue
                   rid,name=targets[m]
                   sid=s.get('id')
@@ -81,6 +83,7 @@ jobs:
               if not cursor: break
               query['cursor']=cursor
               time.sleep(1)
+          emit(stage='tuneping-catalogue-all',stations=aliases)
           emit(stage='tuneping-coverage',matchedIds=sorted(set(r for r,n in matches.values())),targetCount=len(targets))
           ids=list(matches)
           for start in range(0,len(ids),20):
