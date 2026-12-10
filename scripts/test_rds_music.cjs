@@ -411,7 +411,7 @@ test('0.1.84 Worker programme/history distinguished; Vibe exact catalogue ID',()
  const c={name:'Radio Centrum',url:'http://shot4.inten.pl:8888/rcfm.mp3'};
  assert.equal(sandbox.parseWorker082(c,{...v,id:'centrum',station:c.name,kind:'history',source:'rc-fm-history',at:'2026-12-09 23:53:00',title:'A – B'},now).kind,'history');
  const s={name:'RMF Vibe',url:'https://rs103-krk.rmfstream.pl/rmf_vibe'};
- assert.equal(sandbox.broadcasterSource(s).id,'234');assert.equal(sandbox.workerId082(s),'vibe');
+ assert.equal(sandbox.broadcasterSource(s).id,'234');assert.equal(sandbox.workerId082(s),null);
  assert.equal(sandbox.workerId082({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),null);
  assert.equal(sandbox.testDurationMs(1),60000);
 });
@@ -537,10 +537,13 @@ test('0.1.91 separate foreign programme snapshots cannot cross antennas',()=>{
  assert.equal(sandbox.scheduleSnapshot087(west,'prwest',{...j,date:'2026-12-03'},now),null);
 });
 
-test('0.1.92 RMF Worker rejects wrong station, expired or untrusted metadata',()=>{
- const now=Date.parse('2026-12-10T13:00:00Z'),j={ok:true,id:'rmf208',station:'RMF #208',source:'rmf-official',kind:'track',freshness:'timestamp-validated',checkedAt:new Date(now-1000).toISOString(),remainingSeconds:20,title:'Artist – Song'};
- const parse=sandbox.parseRmfWorker092;
- assert.equal(parse('208',j,now).title,'Artist – Song');
- assert.equal(parse('208',j,now).expiresAt,now+19000);
- for(const q of [{...j,id:'rmf82'},{...j,station:'RMF #82'},{...j,source:'history'},{...j,kind:'history'},{...j,remainingSeconds:1},{...j,checkedAt:new Date(now-46000).toISOString()},{...j,freshness:'unverified'}])assert.equal(parse('208',q,now).title,'');
+test('0.1.93 large broadcaster groups never use Worker routes',()=>{
+ const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
+ for(const st of rows){
+  const x=sandbox.broadcasterSource(st);
+  if(/^RMF/i.test(st.name)||['rmf','orb-rmf','maxx','euro','zpr'].includes(x?.type))assert.equal(sandbox.workerId082(st),null,st.name);
+ }
+ const app=fs.readFileSync('public/app.js','utf8');
+ assert.ok(!app.includes('fetchRmf092'));assert.ok(!app.includes('parseRmfWorker092'));
 });
+
