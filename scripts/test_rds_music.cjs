@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,274);assert.equal(stations.filter(sandbox.isTestStation).length,161);assert.equal(stations.filter(sandbox.isImported090).length,152);
+ assert.equal(stations.length,272);assert.equal(stations.filter(sandbox.isTestStation).length,158);assert.equal(stations.filter(sandbox.isImported090).length,150);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -444,7 +444,7 @@ test('0.1.86 report includes programme and provider without counting as track',(
 });
 
 test('0.1.87 daily schedule validates station and date, local selection has real gaps',()=>{
- const s=fs.readFileSync('public/app.js','utf8'),c={read:(k,v)=>v,uradioDay:()=> '2026-12-10',warsawTime:()=>({day:3,minute:600}),cleanRds:v=>typeof v==='string'?v:'',rdsNoise:()=>false};vm.createContext(c);vm.runInContext(s.split('// BEGIN DAILY SCHEDULE 087')[1].split('// END DAILY SCHEDULE 087')[0],c);
+ const s=fs.readFileSync('public/app.js','utf8'),c={read:(k,v)=>v,uradioDay:()=> '2026-12-10',warsawTime:()=>({day:3,minute:600}),cleanRds:v=>typeof v==='string'?v:'',rdsNoise:()=>false,workerStation091:sandbox.workerStation091,REGIONAL_WORKER_091_IDS:new Set(['rkk','gdansk','gdanskregiony','prwest','preast'])};vm.createContext(c);vm.runInContext(s.split('// BEGIN DAILY SCHEDULE 087')[1].split('// END DAILY SCHEDULE 087')[0],c);
  const now=Date.parse('2026-12-10T09:00:00Z'),station={name:'Radio Hit'},j={ok:true,kind:'schedule',id:'hit',station:station.name,source:'hit-schedule',date:'2026-12-10',day:3,checkedAt:new Date(now).toISOString(),slots:[{start:600,end:660,title:'Godzina z Polską muzyką'}]};
  const r=c.scheduleSnapshot087(station,'hit',j,now);assert.equal(c.scheduleLocal087(r,600).title,j.slots[0].title);assert.equal(c.scheduleLocal087(r,660),null);
  assert.equal(c.scheduleSnapshot087(station,'hit',{...j,date:'2026-12-09'},now),null);
@@ -482,7 +482,7 @@ test('0.1.90 native import preserves custom stations and existing names/URLs',()
  const r=c.migrateNative090([{name:'old',url:'a'},{name:'custom-conflict',url:'custom'},{name:'private',url:'p'}],[{name:'maxx',url:'b'},{name:'new',url:'c'},{name:'custom-conflict',url:'d'}],'old','a','maxx','b');
  assert.equal(JSON.stringify(r.map(x=>[x.name,x.url])),JSON.stringify([['maxx','b'],['custom-conflict','custom'],['private','p'],['new','c']]));
  const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l&&!l.startsWith('#')).map(l=>l.split('\t'));
- assert.equal(new Set(rows.map(r=>r[1])).size,274);
+ assert.equal(new Set(rows.map(r=>r[1])).size,272);
  assert.equal(rows.filter(r=>r[0]==='RMF MAXX Poznań').length,1);
  assert.equal(rows.filter(r=>r[0]==='RMF - Maxxx').length,0);
 });
@@ -500,4 +500,26 @@ test('Native import official metadata candidates are exact and use known channel
  }
  assert.equal(sandbox.parseBroadcaster({type:'rmf'},[]).reason,'RMF_NO_CURRENT');
  assert.equal(sandbox.parseBroadcaster({type:'rmf'},[{order:0,timestamp:1,lenght:'200',author:'A',title:'B'}]).reason,'RMF_STALE_OR_FUTURE');
+});
+
+test('0.1.91 regional Worker routes validate exact stream, antenna and metadata kind',()=>{
+ const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
+ const station=name=>rows.find(x=>x.name===name),now=Date.parse('2026-12-10T09:00:00Z'),checkedAt=new Date(now).toISOString();
+ for(const [name,id] of [['Radio Katowice','katowice'],['Radio Kraków Kultura','rkk'],['Radio Rzeszów','rzeszow'],['Radio Olsztyn','olsztyn'],['Radio Gdańsk','gdansk'],['Radio Gdańsk Regiony','gdanskregiony'],['Radio Poland','prwest'],['Polskie Radio Dla Zagranicy','preast']]){
+  const st=station(name);assert.equal(sandbox.workerId082(st),id);assert.equal(sandbox.broadcasterSource(st).type,'regional-worker-091');assert.equal(sandbox.workerId082({...st,url:'https://example.test/other'}),null);
+ }
+ const kat=station('Radio Katowice'),k={ok:true,id:'katowice',station:kat.name,checkedAt,kind:'track',title:'Artist – Song',source:'katowice-official',freshness:'unverified'};
+ assert.equal(sandbox.parseWorker082(kat,k,now).untimed,true);
+ assert.equal(sandbox.parseWorker082(kat,{...k,source:'olsztyn-official'},now).title,'');
+ const r=station('Radio Rzeszów'),p={ok:true,id:'rzeszow',station:r.name,checkedAt,kind:'partial',title:'W dobrym tonie',metadataType:'unclassified',source:'rzeszow-official-icecast',freshness:'timestamp-validated',remainingSeconds:60};
+ assert.equal(sandbox.parseWorker082(r,p,now).kind,'partial');
+ assert.equal(sandbox.parseWorker082(r,{...p,remainingSeconds:0},now).title,'');
+ assert.equal(sandbox.parseWorker082(r,{...p,metadataType:'track'},now).title,'');
+ const west=station('Radio Poland'),east=station('Polskie Radio Dla Zagranicy');
+ const q={ok:true,id:'prwest',station:'Polskie Radio dla Zagranicy – Zachód',checkedAt,kind:'programme',title:'Central Europe Today',source:'pr-official-schedule',remainingSeconds:1200};
+ assert.equal(sandbox.parseWorker082(west,q,now).kind,'programme');
+ assert.equal(sandbox.parseWorker082(east,q,now).title,'');
+ assert.equal(sandbox.parseWorker082(west,{...q,station:'Polskie Radio dla Zagranicy – Wschód'},now).title,'');
+ const uk=station('Українське радіо');assert.equal(sandbox.noMetadata(uk),true);
+ assert.ok(!rows.some(x=>['Radio Łódź Extra','Radio Kraków Sportowy'].includes(x.name)));
 });
