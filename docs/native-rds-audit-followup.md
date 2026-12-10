@@ -130,3 +130,7 @@ Compare public JSONP with no location cookie and with published site preference 
 
 ### MAXX location cookie result — completed 48631504500
 Job 149456375760 success. Both paired requests with and without published lokalizacja=12 returned HTTP200, identical entire onair dataset SHA256 in both cycles. All four JSONP samples showed CA7RIEL / Paco Amoroso / PinkPantheress / Fred again.. — Sexy Magic, same as both official IDs 6 and 208, with local reference timestamps 6 seconds earlier than national in both cycles. JSONP top-level t current. Prior differences 83 s earlier and 48 s later rule out a fixed shift. No location effect demonstrated; public history page declares brak-lokalizacji and inspected links only hourly history, not a local live route. No production changes. Do not equate national metadata to exact Poznan live titles. Continue with other RMF stations or a separately verified exact local source; no Cloudflare for RMF.
+
+
+### User decision 2026-12-10 — RMF MAXX Poznań PWA
+Keep exact station and stream in playlist, show station name only, exclude from pending RDS tests. Official ID208 remains valid for native app, unchanged. No national metadata substitute. User allows reconsidering Cloudflare only if final unresolved set is small, not blanket broadcaster routing; no new Worker route now. Existing cached schedules may remain on Cloudflare. Code change e41d504e1e2f1b26700dac598d23e61c1015cdf7; test update a3eefde6939508eb511be0b7389e2c742759e19f. Verify release workflow before claiming live deployment.
