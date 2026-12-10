@@ -45,6 +45,7 @@ jobs:
       AUDIT_WORKERS: 3
       AUDIT_FOLLOWUP: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[regional-audit]') }}
       AUDIT_RMF_ORB: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-orb-audit]') }}
+      AUDIT_RMF_RECHECK: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rmf-recheck]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -83,6 +84,12 @@ jobs:
             export AUDIT_ENGINE=direct
             export AUDIT_SECONDS=20
             export AUDIT_NAMES=$'RMF - 36 lat RMF FM\nRMF - Sizeer FM\nRMF 2 Pop\nRMF 3 Pop-Rock\nRMF 5 Łagodne przeboje\nRMF 60s\nRMF Alternatywa\nRMF Blues\nRMF Cafe\nRMF Dla dzieci\nRMF Klasyka polskiego hip hopu\nRMF Muzyka filmowa\nRMF Największe polskie przeboje\nRMF Pobudka\nRMF Polski hip hop\nRMF Poplista\nRMF Przeboje lata 2026\nRMF Przebój roku 2025\nRMF Rock\nRMF Rock progresywny\nRMF Słoneczne przeboje\nRMF Styl\nRMF Świąteczne nowości 2026\nRMF Święta\nRMF Top 30 święta\nRMF Viral\nRMF - Lista Przebojów Muzyki Filmowej RMF Classic'
+          fi
+          if [[ "$AUDIT_RMF_RECHECK" == "true" ]]; then
+            export AUDIT_SCOPE=all
+            export AUDIT_ENGINE=direct
+            export AUDIT_SECONDS=20
+            export AUDIT_NAMES=$'RMF FM\nRMF Classic\nRMF - 50s\nRMF - 70s\nRMF - 80s\nRMF - 80s Disco\nRMF - 90s\nRMF - 90s Dance\nRMF - 2000s\nRMF - 2010s\nRMF - Ballady\nRMF - Chillout\nRMF - Dance\nRMF - Dance RnB\nRMF - Fitness\nRMF - Fitness Rock\nRMF - K-pop\nRMF - Gold\nRMF - Hard And Heavy\nRMF - Hip Hop\nRMF - Hot New\nRMF - Kolędy\nRMF - Latino\nRMF - Love\nRMF - Muzyka Klasyczna\nRMF - Niezapomniane Przeboje\nRMF - Party\nRMF - Piosenka Filmowa\nRMF - Piosenka Literacka\nRMF - Polska Prywatka\nRMF - Polski Rock\nRMF - Polskie Przeboje\nRMF - PRL\nRMF - Relaks\nRMF - Smooth Jazz\nRMF - Szanty\nRMF - W Pracy\nRMF Rock progresywny\nRMF - Lista Przebojów Muzyki Filmowej RMF Classic'
           fi
           node scripts/browser_radio_audit.cjs
       - name: Save audit report
