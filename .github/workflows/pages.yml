@@ -27,7 +27,8 @@ jobs:
       - name: Validate JavaScript and prepare exact artwork
         run: |
           node --check public/app.js
-          node --test scripts/test_rds_music.cjs
+          node --check public/i18n.js
+          node --test scripts/test_rds_music.cjs scripts/test_i18n.cjs
           node --check public/sw.js
           node --check public/wasm-stream.js
           node --check public/pcm-worklet.js
