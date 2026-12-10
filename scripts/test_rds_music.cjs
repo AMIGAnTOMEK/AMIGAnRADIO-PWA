@@ -523,3 +523,14 @@ test('0.1.91 regional Worker routes validate exact stream, antenna and metadata 
  const uk=station('Українське радіо');assert.equal(sandbox.noMetadata(uk),true);
  assert.ok(!rows.some(x=>['Radio Łódź Extra','Radio Kraków Sportowy'].includes(x.name)));
 });
+
+test('0.1.91 separate foreign programme snapshots cannot cross antennas',()=>{
+ const now=Date.parse('2026-12-10T09:00:00Z');
+ const west={name:'Radio Poland',url:'http://mp3.polskieradio.pl:8908/;'},east={name:'Polskie Radio Dla Zagranicy',url:'http://stream3.polskieradio.pl:8914/;'};
+ const j={ok:true,kind:'schedule',id:'prwest',station:'Polskie Radio dla Zagranicy – Zachód',source:'prwest-schedule',date:'2026-12-10',day:3,checkedAt:new Date(now).toISOString(),slots:[{start:600,end:660,title:'Central Europe Today'}]};
+ const r=sandbox.scheduleSnapshot087(west,'prwest',j,now);
+ assert.equal(r.station,west.name);
+ assert.equal(sandbox.scheduleSnapshot087(east,'preast',j,now),null);
+ assert.equal(sandbox.scheduleSnapshot087(west,'prwest',{...j,station:'Polskie Radio dla Zagranicy – Wschód'},now),null);
+ assert.equal(sandbox.scheduleSnapshot087(west,'prwest',{...j,date:'2026-12-03'},now),null);
+});
