@@ -2,18 +2,14 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs');
 const targets=[
- ['Katowice','https://radio.katowice.pl/player'],
- ['Lodz alternate','https://myradioonline.pl/radio-lodz'],
- ['Lodz historical','https://www.odsluchane.eu/szukaj.php?r=62'],
- ['Krakow Kultura','https://rkk.pl/ramowka/czwartek'],
  ['Olsztyn','https://radioolsztyn.pl/posluchaj/'],
- ['Rzeszow player','https://player.radio.rzeszow.pl/'],
- ['Rzeszow schedule','https://radio.rzeszow.pl/program/'],
  ['Gdansk schedule','https://radiogdansk.pl/ramowka-radia-gdansk/'],
- ['Gdansk local','https://radiogdansk.pl/sluchaj-online/'],
- ['Zachod alternate','https://myradioonline.pl/radio-zachod/program'],
- ['Polskie Radio','https://player.polskieradio.pl/'],
- ['Polskie Radio API','https://apipr.polskieradio.pl/api/stacje']
+ ['Rzeszow schedule','https://radio.rzeszow.pl/program/'],
+ ['PR external DAB','https://player.polskieradio.pl/anteny/externaldab'],
+ ['PR Ukraine','https://player.polskieradio.pl/anteny/ukraina'],
+ ['PR Chopin','https://player.polskieradio.pl/anteny/chopin'],
+ ['PR foreign','https://player.polskieradio.pl/anteny/zagranica'],
+ ['PR Poland','https://player.polskieradio.pl/anteny/radiopoland']
 ];
 const label=/aktualnie gramy|teraz gramy|na antenie|wkrótce|za chwilę|current track|now playing|program poniedziałek|program sobota|program niedziela|stacja kaszuby|radio gdańsk regiony/i;
 const paths=/metadata|now.?playing|current|song|track|schedule|ramow|program|player|playlist|onair|api|ajax|rds|live/i;
@@ -50,6 +46,11 @@ async function inspect(browser,[name,url]){
     if(res.status()===200&&/^(www\.radio\.katowice\.pl|radioolsztyn\.pl|rkk\.pl|streaming\.g-news\.pl|apipr\.polskieradio\.pl)$/.test(u.hostname)&&/linia3\.txt|ajax-mobi-onair\.php|\/ajaxnow$|articleroadmap\/dayarr|status-json\.xsl|\/api\/mainschedule\/?$|\/api\/stacje$/.test(u.pathname)&&size<=750000){
      try{const b=await res.body();if(b.length<=750000){row.sample=sample(u,b);row.publicParams=Object.fromEntries([...u.searchParams].filter(([k,v])=>/^(date|Program)$/.test(k)&&/^[0-9T: .-]{1,30}$/.test(v)));}}catch{}
     }
+    if(u.hostname==='radioolsztyn.pl'&&u.pathname.endsWith('/ajax-mobi-onair.php')){
+     const data=req.postData()||'';row.postBytes=data.length;row.postMime=(await req.allHeaders())['content-type']||null;
+     const fields=new URLSearchParams(data);row.postFields=[...fields.keys()].filter(k=>/^[a-zA-Z0-9_-]{1,40}$/.test(k));
+     row.publicPost=Object.fromEntries([...fields].filter(([k,v])=>/^(id|channel|station|radio|type|action|antenna|program|stream|mode|day|date)$/i.test(k)&&/^[a-zA-Z0-9_.-]{1,40}$/.test(v)));
+    }
     if(result.requests.length<60)result.requests.push(row);
    }catch{}
   })();pending.push(task);
@@ -69,9 +70,12 @@ async function inspect(browser,[name,url]){
    const rows=selected.map(e=>({tag:e.tagName,id:e.id||null,cls:typeof e.className==='string'?e.className.slice(0,150):null,text:normalize(e.innerText).slice(0,240),parent:normalize(e.parentElement?.innerText).slice(0,360),parentTag:e.parentElement?.tagName,parentId:e.parentElement?.id||null,parentClass:typeof e.parentElement?.className==='string'?e.parentElement.className.slice(0,150):null}));
    const ranges=[...document.querySelectorAll('p,li,h2,h3,h4,td,div')].filter(e=>e.children.length<=2&&/^\s*\d{1,2}[:.]\d{2}\s*[-–—]\s*\d{1,2}[:.]\d{2}/.test(normalize(e.innerText))).slice(0,35).map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className.slice(0,150):null,text:normalize(e.innerText).slice(0,240)}));
    const schedule=[...document.querySelectorAll('.GNews__Title3,.rr-ramowka')].slice(0,35).map(e=>({class:e.className,text:normalize(e.innerText).slice(0,220),ancestors:[e.parentElement,e.parentElement?.parentElement,e.parentElement?.parentElement?.parentElement].filter(Boolean).map(a=>({tag:a.tagName,cls:typeof a.className==='string'?a.className.slice(0,150):null,text:normalize(a.innerText).slice(0,900)}))}));
-   return {rows,ranges,schedule,scripts:[...document.scripts].map(s=>s.src).filter(Boolean).slice(0,50)};
+   const regional=[...document.querySelectorAll('.GNews__Title3,p,.rr-tab-content')].filter(e=>{
+    const t=normalize(e.innerText);return e.matches('.GNews__Title3,.rr-tab-content')||(/^\d{1,2}[:.]\d{2}\s*[-–—]\s*\d{1,2}[:.]\d{2}/.test(t)&&t.length<280);
+   }).slice(0,100).map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className.slice(0,150):null,id:e.id||null,text:normalize(e.innerText).slice(0,e.matches('.rr-tab-content')?400:240),children:e.matches('.rr-tab-content')?[...e.querySelectorAll('.rr-ramowka')].slice(0,30).map(a=>({text:normalize(a.innerText).slice(0,250),fields:[...a.children].map(c=>({class:typeof c.className==='string'?c.className:null,text:normalize(c.innerText).slice(0,180)}))})):undefined}));
+   return {rows,ranges,schedule,regional,scripts:[...document.scripts].map(s=>s.src).filter(Boolean).slice(0,50)};
   },{source:label.source,flags:label.flags});
-  result.dom=dom.rows;result.ranges=dom.ranges;result.schedule=dom.schedule;result.scripts=dom.scripts.map(safeUrl).filter(s=>paths.test(s)).slice(0,20);
+  result.dom=dom.rows;result.ranges=dom.ranges;result.schedule=dom.schedule;result.regional=dom.regional;result.scripts=dom.scripts.map(safeUrl).filter(s=>paths.test(s)).slice(0,20);
  }catch(e){result.errors.push(String(e.message).slice(0,300))}
  await Promise.race([Promise.allSettled(pending),new Promise(r=>setTimeout(r,3500))]);
  await context.close();
