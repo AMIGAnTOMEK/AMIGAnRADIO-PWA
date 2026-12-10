@@ -716,11 +716,6 @@
       "picon": "Radio Kraków Kultura.png"
     },
     {
-      "name": "Radio Kraków Sportowy",
-      "url": "http://stream3.nadaje.com:9128/radiokrakow",
-      "picon": "Radio Kraków Sportowy.png"
-    },
-    {
       "name": "Radio Łódź",
       "url": "http://217.113.224.171:80/RadioLodz-1-HQ.aac",
       "picon": "Radio Łódź.png"
@@ -1264,7 +1259,6 @@
       "Radio Kołobrzeg.png"
     ],
     "direct": {
-      "Radio Kraków Sportowy.png": "705c5518389f9edd7c3817d950878c0189dace72",
       "Українське радіо.png": "20bec193dff87bddfd5f1d11f87b4edb0ece9fa5",
       "Radio Poland.png": "c10c42db6eb576375a10df2e6abe65e8c1c1a16b",
       "Radio Kielce.png": "274fbab1d3b8ae3a20e57bb44424f5ad935287b7"
