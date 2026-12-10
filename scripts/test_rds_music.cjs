@@ -600,3 +600,21 @@ test('RMF MAXX Poznan is intentionally name only in PWA',()=>{
  assert.equal(sandbox.isTestStation({name:'RMF MAXX Poznań',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx_poz'}),false);
  assert.equal(vm.runInContext("noMetadata({name:'RMF - Maxxx',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx'})",sandbox),false);
 });
+
+test('0.1.98 nine additional exact RMF URadio history mappings, never live or Worker',()=>{
+ const entries={"RMF - FRESH Pop":{"url":"https://rs103-krk.rmfstream.pl/rmf_top16","uid":113680,"rmfId":"267"},"RMF - FRESH Dance":{"url":"https://rs103-krk.rmfstream.pl/rmf_top17","uid":113681,"rmfId":"268"},"RMF - FRESH Hip Hop":{"url":"https://rs103-krk.rmfstream.pl/rmf_top19","uid":113682,"rmfId":"270"},"RMF - FRESH Polski Hip Hop":{"url":"https://rs103-krk.rmfstream.pl/rmf_top18","uid":113684,"rmfId":"269"},"RMF Vibe":{"url":"https://rs103-krk.rmfstream.pl/rmf_vibe","uid":66,"rmfId":"234"},"RMF MAXX Hop Bęc":{"url":"https://rs103-krk.rmfstream.pl/rmf_hop_bec","uid":104,"rmfId":"22"},"RMF MAXX New Hits":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_new_hits","uid":113699,"rmfId":"274"},"RMF MAXX Rap":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_rap","uid":113698,"rmfId":"273"},"RMF Polska alternatywa":{"url":"https://rs103-krk.rmfstream.pl/rmf_polska_alternatywa","uid":113683,"rmfId":"235"}};
+ const csv=fs.readFileSync('public/default_playlist.csv','utf8');
+ for(const [name,m] of Object.entries(entries)){
+  assert.ok(csv.includes(name+'\t'+m.url+'\t'),name);
+  const s={name,url:m.url},primary=sandbox.broadcasterSource(s);
+  assert.equal(primary.type,'rmf',name);assert.equal(String(primary.id),m.rmfId);
+  assert.equal(sandbox.workerId082(s),null);
+  const routes=sandbox.nativeRdsTrials081(primary);
+  assert.equal(routes.length,1);assert.equal(routes[0].id,'https://uradio.pl/api/widget/'+m.uid+'/playlist?offset=0');
+  assert.equal(sandbox.nativeRdsTrials081({...primary,id:'0'}).length,0);
+  assert.equal(sandbox.nativeRdsTrials081({...primary,url:'https://example.test/other'}).length,0);
+ }
+ const now=Date.parse('2026-12-10T21:24:00Z'),time=now/1000;
+ assert.equal(sandbox.parseRmfUradioHistory097({songs:[{time:time-300,song:'Alan Walker / Raul',artist:'YUME'}]},now).kind,'history');
+ assert.equal(sandbox.parseRmfUradioHistory097({songs:[{time:time-325,song:'Alan Walker / Raul',artist:'YUME'}]},now).title,'');
+});
