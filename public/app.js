@@ -2104,7 +2104,7 @@ function cachedWorker083(id,now=Date.now()){
  return value?.title&&Number.isFinite(value.expiresAt)&&value.expiresAt>now?value:emptyMeta('WORKER_COOLDOWN_NO_FRESH_CACHE');
 }
 // Exact station and primary mount verified by three comparisons (48565995469).
-const RMF_URADIO_HISTORY_097={"RMF Disco polo":{"url":"https://rs103-krk.rmfstream.pl/rmf_disco_polo","uid":83,"rmfId":"110"},"RMF - FRESH Polskie":{"url":"https://rs103-krk.rmfstream.pl/rmf_top20","uid":165,"rmfId":"271"},"RMF MAXX Dance":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_dance","uid":113695,"rmfId":"272"},"RMF - TOP 100 Muzyki Filmowej":{"url":"https://rs103-krk.rmfstream.pl/rmf_top11","uid":113674,"rmfId":"245"},"RMF Crush":{"url":"https://rs103-krk.rmfstream.pl/rmf_top9","uid":113679,"rmfId":"243"}};
+const RMF_URADIO_HISTORY_097={"RMF Disco polo":{"url":"https://rs103-krk.rmfstream.pl/rmf_disco_polo","uid":83,"rmfId":"110"},"RMF - FRESH Polskie":{"url":"https://rs103-krk.rmfstream.pl/rmf_top20","uid":165,"rmfId":"271"},"RMF MAXX Dance":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_dance","uid":113695,"rmfId":"272"},"RMF - TOP 100 Muzyki Filmowej":{"url":"https://rs103-krk.rmfstream.pl/rmf_top11","uid":113674,"rmfId":"245"},"RMF Crush":{"url":"https://rs103-krk.rmfstream.pl/rmf_top9","uid":113679,"rmfId":"243"},"RMF - FRESH Pop":{"url":"https://rs103-krk.rmfstream.pl/rmf_top16","uid":113680,"rmfId":"267"},"RMF - FRESH Dance":{"url":"https://rs103-krk.rmfstream.pl/rmf_top17","uid":113681,"rmfId":"268"},"RMF - FRESH Hip Hop":{"url":"https://rs103-krk.rmfstream.pl/rmf_top19","uid":113682,"rmfId":"270"},"RMF - FRESH Polski Hip Hop":{"url":"https://rs103-krk.rmfstream.pl/rmf_top18","uid":113684,"rmfId":"269"},"RMF Vibe":{"url":"https://rs103-krk.rmfstream.pl/rmf_vibe","uid":66,"rmfId":"234"},"RMF MAXX Hop Bęc":{"url":"https://rs103-krk.rmfstream.pl/rmf_hop_bec","uid":104,"rmfId":"22"},"RMF MAXX New Hits":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_new_hits","uid":113699,"rmfId":"274"},"RMF MAXX Rap":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_rap","uid":113698,"rmfId":"273"},"RMF Polska alternatywa":{"url":"https://rs103-krk.rmfstream.pl/rmf_polska_alternatywa","uid":113683,"rmfId":"235"}};
 function rmfUradioHistory097(x){
  const m=RMF_URADIO_HISTORY_097[x?.station];
  return x?.type==='rmf'&&m&&m.url===x.url&&m.rmfId===String(x.id)?{type:'uradio-rmf-history',id:'https://uradio.pl/api/widget/'+m.uid+'/playlist?offset=0',station:x.station,url:x.url}:null;
@@ -2112,7 +2112,7 @@ function rmfUradioHistory097(x){
 function parseRmfUradioHistory097(j,now=Date.now()){
  const rows=arr(j?.songs).filter(v=>v&&Number.isSafeInteger(v.time)&&v.time>0).sort((a,b)=>b.time-a.time);
  const a=rows[0];if(!a||!freshAge(now/1000-a.time,300))return emptyMeta('RMF_URADIO_HISTORY_STALE');
- // Verified reversed fields on these five specific channels. Do not infer a live track from playlist history.
+ // Verified reversed fields on these specific channels. Do not infer a live track from playlist history.
  const artist=cleanRds(a.song),title=cleanRds(a.artist);
  const noise=v=>!v||/^(?:unknown|now playing info goes here|ad|reklam[ay]|jingiel|jingle|\d+|null|historia utworów|playlista|lista utworów|now playing)$/i.test(v)||/^https?:\/\/|^www\./i.test(v);
  if(noise(artist)||noise(title))return emptyMeta('RMF_URADIO_HISTORY_NO_TRACK');
