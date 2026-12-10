@@ -1,5 +1,5 @@
 """Verify public RCAST catalogue coverage and metadata against official current RMF."""
-import json,re,time,html,pathlib,urllib.request as req,urllib.parse as up,urllib.error as err,unicodedata,concurrent.futures as cf
+import sys,json,re,time,html,pathlib,urllib.request as req,urllib.parse as up,urllib.error as err,unicodedata,concurrent.futures as cf
 from html.parser import HTMLParser
 ORIGIN='https://amigantomek.github.io'
 app=pathlib.Path('public/app.js').read_text()
@@ -43,42 +43,57 @@ def parse(t):
     return p
 seeds=['https://www.rcast.net/dir/230765/rmf-fm','https://www.rcast.net/dir/250062/rmf-classic','https://dir.rcast.net/radio/252869/rmf-maxxx','https://dir.rcast.net/radio/249318/rmf-classic-rock','https://dir.rcast.net/radio/254520/rmf-top-30-dance']
 found={up.urlparse(u).path.split('/')[2]:u for u in seeds}
-for q,p in [('rmf',1),('rmf',2),('rmf',3),('rmf',4),('rmf',5),('rmf',6),('rmf rock',1),('rmf fresh',1),('rmf maxx',1),('rmf classic',1)]:
-    u='https://www.rcast.net/dir?'+up.urlencode({'p':p,'q':q});r,t=get(u)
-    links=[]
-    for href in parse(t).links:
-        v=up.urljoin(u,href);path=up.urlparse(v).path;m=re.match(r'^/(?:dir|radio)/(\d+)/([^/]+)',path)
-        if m and up.urlparse(v).hostname in ('www.rcast.net','dir.rcast.net') and re.search(r'rmf|fresh|fmf',m[2],re.I):
-            found.setdefault(m[1],v);links.append(m[1])
-    emit({'stage':'catalogue',**r,'q':q,'page':p,'links':len(set(links))})
-    time.sleep(.5)
+# Target known published directory records first, including entries whose old names hide newer channels.
+targeted='--targeted' in sys.argv
+if targeted:
+    found.update({rid:'https://www.rcast.net/dir/'+rid+'/'+slug for rid,slug in [
+        ('252869','rmf-maxxx'),('254520','rmf-top-30-dance'),('254526','rmf-top-30-pl'),
+        ('254519','rmf-top-30-pop'),('2623351','rmf-klasyka-polskiego-hip-hopu'),
+        ('1014807','rmf-polska-alternatywa'),('254510','rmf-hop-bec'),('250114','rmf-top5'),
+        ('250166','rmf-top3'),('250579','rmf-top4')]})
+else:
+    for q,p in [('rmf',1),('rmf',2),('rmf',3),('rmf',4),('rmf',5),('rmf',6),('rmf rock',1),('rmf fresh',1),('rmf maxx',1),('rmf classic',1)]:
+        u='https://www.rcast.net/dir?'+up.urlencode({'p':p,'q':q});r,t=get(u)
+        links=[]
+        for href in parse(t).links:
+            v=up.urljoin(u,href);path=up.urlparse(v).path;m=re.match(r'^/(?:dir|radio)/(\d+)/([^/]+)',path)
+            if m and up.urlparse(v).hostname in ('www.rcast.net','dir.rcast.net') and re.search(r'rmf|fresh|fmf',m[2],re.I):
+                found.setdefault(m[1],v);links.append(m[1])
+        emit({'stage':'catalogue',**r,'q':q,'page':p,'links':len(set(links))})
+        time.sleep(.5)
 emit({'stage':'catalogue-summary','uniquePublishedEntries':len(found)})
 def page(entry):
-    rid,url=entry;r,t=get(url);raw=html.unescape(t).replace('\\/','/')
+    rid,url=entry
+    path=up.urlparse(url).path.split('/')
+    if up.urlparse(url).hostname=='dir.rcast.net' and len(path)>=4:url='https://www.rcast.net/dir/'+rid+'/'+path[3]
+    r,t=get(url);raw=html.unescape(t).replace('\\/','/')
     allurls=list(dict.fromkeys(re.findall(r"""https?://[^\s"'<>\\]+""",raw)))
     meta='https://meta.rcast.net/'+rid
     ids=sorted(set(x for u in allurls if (x:=identity(u))),key=int)
     panel=re.search(r'<h2>Audio source</h2>[\s\S]{0,8000}?</section>',raw,re.I)
     panelText=panel[0] if panel else ''
     # Source panels sometimes omit scheme; only match published text, not related cards.
-    rawPanel=[('http://'+u) for u in re.findall(r'(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?/[A-Za-z0-9_/-]+',panelText)]
+    values=re.findall(r'<div class="rc-source-value">([^<]+)</div>',panelText)
+    source=values[0].strip() if values else ''
+    rawPanel=[source if source.startswith(('https://','http://')) else 'https://'+source] if source else []
     panelIds=sorted(set(x for u in rawPanel if (x:=identity(u))),key=int)
     return {'stage':'entry','rid':rid,**r,'metaPublished':meta in allurls,'ids':panelIds or ids,'panelIds':panelIds,'sources':[u for u in allurls if identity(u)][:10]}
 with cf.ThreadPoolExecutor(max_workers=3) as pool:
-    entries=list(pool.map(page,list(found.items())[:65]))
+    entries=list(pool.map(page,list(found.items())[:15] if targeted else list(found.items())))
 for e in entries:emit(e)
 # Prefer unmet channels and progressive rock; at most 12 endpoints, two short samples.
 candidates=[]
 for e in entries:
-    if not e['metaPublished'] or len(e['ids'])!=1:continue
+    if not e['metaPublished'] or len(e['panelIds'])!=1:continue
     id=e['ids'][0]
     if id not in stations:continue
-    if not stations[id]['mapped'] or id in ('84','5','7'):
+    if not stations[id]['mapped'] or id in ('84','5','7') or targeted:
         if not any(x[0]==id for x in candidates):candidates.append((id,e['rid']))
 candidates=candidates[:12]
 def sample(x):
     id,rid=x;r,j=jget('https://meta.rcast.net/'+rid)
     d=j.get('data',{}) if isinstance(j,dict) else {}
+    if not isinstance(d,dict):d={}
     off,oj=jget('https://api.rmfon.pl/stations/'+id+'/playlist')
     a=next((x for x in oj if isinstance(x,dict) and str(x.get('order'))=='0'),None) if isinstance(oj,list) else None
     match=bool(a and norm(d.get('raw')) in (norm(str(a.get('author',''))+' '+str(a.get('title',''))),norm(str(a.get('title',''))+' '+str(a.get('author','')))))
@@ -88,5 +103,5 @@ def sample(x):
 for cycle in range(2):
     with cf.ThreadPoolExecutor(max_workers=2) as pool:
         for x in pool.map(sample,candidates):emit({'cycle':cycle,**x})
-    if cycle==0:time.sleep(20)
+    if cycle==0 and candidates:time.sleep(20)
 emit({'stage':'summary','catalogueEntries':len(found),'inspected':len(entries),'candidates':len(candidates)})
