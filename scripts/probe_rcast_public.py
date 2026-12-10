@@ -56,6 +56,15 @@ def audit(entry):
         h=up.urlparse(u).hostname or ''
         if h.endswith('.rcast.net') and h!='www.rcast.net':candidates.append(u)
     emit({'stage':'source-panel','id':id,'panel':panelText[:5000],'rcastUrls':list(dict.fromkeys(re.findall(r"""https?://[^\s"'<>\\]*rcast\.net[^\s"'<>\\]*""",raw)))[:30]})
+    # Exact URL literals confirmed in public station page config, same station directory ID.
+    directoryId=up.urlparse(url).path.split('/')[2]
+    allPublic=list(dict.fromkeys(re.findall(r"""https?://[^\s"'<>\\]*rcast\.net[^\s"'<>\\]*""",raw)))
+    for u in allPublic:
+        parsed=up.urlparse(u)
+        if parsed.path=='/'+directoryId and parsed.hostname=='stream.rcast.net':candidates.append(u)
+        if parsed.path=='/'+directoryId and parsed.hostname in ('meta.rcast.net','status.rcast.net','playlist.rcast.net'):
+            meta,body=get(u)
+            emit({'stage':'metadata','id':id,**meta,'bodySample':body[:2500]})
     candidates=list(dict.fromkeys(candidates))[:8]
     emit({'stage':'page','id':id,**r,'attrs':p.attrs[:30],'excerpts':excerpts,'candidates':candidates})
     for u in candidates:
