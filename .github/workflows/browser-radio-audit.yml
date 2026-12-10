@@ -66,6 +66,9 @@ jobs:
           npm install --no-save --no-package-lock playwright
           npx playwright --version
           npx playwright install --with-deps chromium
+      - name: Probe candidate streams without changing the playlist
+        if: env.AUDIT_FOLLOWUP == 'true'
+        run: python3 scripts/probe_radio_followup.py
       - name: Run real PWA radio tests
         run: |
           if [[ "$AUDIT_FOLLOWUP" == "true" ]]; then
@@ -80,6 +83,7 @@ jobs:
           path: |
             radio-audit/results.jsonl
             radio-audit/summary.md
+            radio-audit/stream-probes.jsonl
           compression-level: 9
           if-no-files-found: warn
           retention-days: 3
