@@ -595,7 +595,7 @@ test('Both confirmed RMF24 stations are name only',()=>{
 });
 
 
-test('RMF MAXX Poznan name only, not nationwide MAXX',()=>{
- assert.equal(vm.runInContext("noMetadata({name:'RMF MAXX Poznań',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx_poz'})",sandbox),true);
+test('RMF MAXX Poznan remains eligible for metadata investigation',()=>{
+ assert.equal(vm.runInContext("noMetadata({name:'RMF MAXX Poznań',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx_poz'})",sandbox),false);
  assert.equal(vm.runInContext("noMetadata({name:'RMF - Maxxx',url:'https://rs103-krk.rmfstream.pl/rmf_maxxx'})",sandbox),false);
 });
