@@ -1,0 +1,75 @@
+name: Remote radio tests (Chromium)
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Playlist scope
+        type: choice
+        options: [test, all]
+        default: test
+      engine:
+        description: Playback engine (both = WASM + standard DSP)
+        type: choice
+        options: [both, wasm, standard, direct]
+        default: both
+      seconds:
+        description: Observed playback seconds per station (20–300)
+        type: number
+        default: 20
+      names:
+        description: Optional exact station names, one per line; empty = whole scope
+        type: string
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/browser-radio-audit.yml'
+      - 'scripts/browser_radio_audit.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: remote-radio-test
+  cancel-in-progress: false
+jobs:
+  browser-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      AUDIT_SCOPE: ${{ inputs.scope || 'test' }}
+      AUDIT_ENGINE: ${{ inputs.engine || 'both' }}
+      AUDIT_SECONDS: ${{ inputs.seconds || 20 }}
+      AUDIT_NAMES: ${{ inputs.names || '' }}
+      AUDIT_WORKERS: 3
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Validate code and prepare production decoders
+        run: |
+          node --check scripts/browser_radio_audit.cjs
+          node --check public/app.js
+          node --test scripts/test_rds_music.cjs
+          npm pack mpg123-decoder@0.4.8 --pack-destination "$RUNNER_TEMP"
+          tar -xOf "$RUNNER_TEMP/mpg123-decoder-0.4.8.tgz" package/dist/mpg123-decoder.min.js > public/mpg123-decoder.min.js
+          npm pack @wasm-audio-decoders/aac@0.0.1 --pack-destination "$RUNNER_TEMP"
+          tar -xOf "$RUNNER_TEMP/wasm-audio-decoders-aac-0.0.1.tgz" package/dist/aac-decoder.min.js > public/aac-decoder.min.js
+          npm pack hls.js@1.7.4 --pack-destination "$RUNNER_TEMP"
+          tar -xOf "$RUNNER_TEMP/hls.js-1.7.4.tgz" package/dist/hls.min.js > public/hls.min.js
+          python3 -m pip install --user Pillow
+          python3 scripts/prepare.py
+      - name: Install Chromium and Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright --version
+          npx playwright install --with-deps chromium
+      - name: Run real PWA radio tests
+        run: node scripts/browser_radio_audit.cjs
+      - name: Save audit report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: remote-radio-audit
+          path: radio-audit/
+          if-no-files-found: warn
+          retention-days: 3
