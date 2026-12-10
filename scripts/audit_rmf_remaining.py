@@ -58,7 +58,7 @@ for u in seeds:
     r,t=get(u);p=parse(t)
     for href,label in p.links:
         v=up.urljoin(u,href);h=up.urlparse(v)
-        if h.hostname=='uradio.pl' and re.match(r'^/\d+-.+\.html
+        if h.hostname=='uradio.pl' and re.match(r'^/\d+-.+\.html$',h.path) and re.search(r'rmf|fresh|fmf|top-100',h.path,re.I):links[up.urlunsplit((h.scheme,h.netloc,h.path,'',''))]=label.strip()
     emit({'provider':'uradio','stage':'catalogue',**r,'links':len(links)})
 # Names are used only for discovery; verify identity by explicit URL/mount, or public broadcaster station slug.
 def short(t):return norm(t).replace('rmf','').replace('classicplus','classic')
@@ -72,7 +72,7 @@ def uradio(u):
     raw=html.unescape(t).replace('\\/','/')
     allurls=list(dict.fromkeys(re.findall(r'https?://[^\s"\'<>\\]+',raw)))
     # Only the main player's first explicit data-stream-url; related station cards contaminate the rest.
-    primary=re.search(r'data-stream-url\s*=\s*["']([^"']+)["']',raw,re.I)
+    primary=re.search(r"""data-stream-url\s*=\s*["']([^"']+)["']""",raw,re.I)
     primaryUrl=primary[1] if primary else None
     primaryId=mount(primaryUrl) if primaryUrl else None
     officialLinks=[x for x in allurls if 'rmfon.pl/stacja/' in x][:5]
