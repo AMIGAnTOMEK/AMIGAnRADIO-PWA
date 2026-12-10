@@ -15,14 +15,14 @@ for line in pathlib.Path('public/default_playlist.csv').read_text().split('#FAVO
     if i:targets[norm(p[0])]={'name':p[0],'id':i,'url':p[1]}
 blocked=set()
 def emit(x):print(json.dumps(x,ensure_ascii=False),flush=True)
-def get(url,limit=2200000):
+def get(url,limit=2200000,extra=None,read_body=True):
     host=up.urlparse(url).hostname
     row={'url':url,'checkedAt':int(time.time())}
     if host in blocked:return {**row,'error':'provider access/rate limit'},''
     try:
-        with req.urlopen(req.Request(url,headers={'User-Agent':'Mozilla/5.0','Origin':ORIGIN}),timeout=8) as r:
+        with req.urlopen(req.Request(url,headers={'User-Agent':'Mozilla/5.0','Origin':ORIGIN,**(extra or {})}),timeout=8) as r:
             row.update(status=r.status,acao=r.headers.get('Access-Control-Allow-Origin'),contentType=r.headers.get('Content-Type'),effective=r.geturl())
-            b=r.read(limit+1);row['truncated']=len(b)>limit
+            b=r.read(limit+1) if read_body else b'';row['truncated']=len(b)>limit
             return row,b[:limit].decode('utf-8-sig','replace')
     except err.HTTPError as e:
         row.update(status=e.code,error=str(e))
@@ -69,38 +69,49 @@ def readpage(u,stage):
     r,t=get(u);p=parse(t)
     emit({'stage':stage,**r,'scripts':selected_scripts(u,p),'attrs':p.attrs[:15],'hits':snippets(t)[:12]})
     return r,t,p
-catalogue='https://www.phonostar.de/radio/rmfclassic/webradio'
-r,t,p=readpage(catalogue,'phonostar-catalogue')
-ph={}
-for href,label in p.links:
-    n=norm(label)
-    if n in targets:ph[n]=up.urljoin(catalogue,href)
-emit({'stage':'phonostar-mappings','stations':[{'station':targets[k],'page':v} for k,v in ph.items()]})
-# Only exact published player and playlist links; one player shell for discovery.
-player_done=False
-for k,u in list(ph.items())[:8]:
-    r,t,p=readpage(u,'phonostar-station')
-    children=[(up.urljoin(u,h),l.strip()) for h,l in p.links if '/online_player/channel/' in h or l.strip().casefold()=='zuletzt gespielte titel']
-    hist=next((v for v,l in children if l.casefold()=='zuletzt gespielte titel'),None)
-    player=next((v for v,l in children if '/online_player/channel/' in v),None)
-    emit({'stage':'phonostar-identity','station':targets[k],'page':u,'history':hist,'player':player})
-    if hist:
-        r2,t2,p2=readpage(hist,'phonostar-history')
-        titles=[re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',m.group(0)))).strip() for m in re.finditer(r'\d{1,2}:\d{2}\s*Uhr.{0,220}',t2,re.I)]
-        emit({'stage':'phonostar-history-sample','station':targets[k],'titles':titles[:6]})
-        inspect_scripts(hist,p2)
-    if player and not player_done:
-        player_done=True
-        r3,t3,p3=readpage(player,'phonostar-player')
-        inspect_scripts(player,p3)
-# RadioTrucker advertises recently played metadata on the RMF 20s public station page.
+
+# RadioTrucker: use only the station slug and read-only route published by its own player.
 u='https://radiotrucker.com/pl/stations/rmf-20s'
-r,t,p=readpage(u,'radiotrucker-rmf20s')
-inspect_scripts(u,p)
-emit({'stage':'radiotrucker-candidates','links':[{'station':targets[norm(l)],'page':up.urljoin(u,h)} for h,l in p.links if norm(l) in targets]})
-# odSluchane's home selector contains more channels than the separate station directory.
-u='https://www.odsluchane.eu/'
-r,t,p=readpage(u,'odsluchane-home')
-emit({'stage':'odsluchane-mappings','options':[{'id':v,'station':targets[norm(l)]} for v,l in p.options if norm(l) in targets]})
-inspect_scripts(u,p)
-emit({'stage':'summary','remaining':len(targets),'phonostarPages':len(ph),'publicScriptsInspected':len(inspected),'blocked':sorted(blocked)})
+r,t=get(u);p=parse(t)
+stream=next((x.get('data-stream') for x in p.attrs if x.get('data-station-id')=='4356' and x.get('data-stream')),None)
+emit({'stage':'trucker-station',**r,'attrs':[x for x in p.attrs if x.get('data-station-id')=='4356' or x.get('data-station-song')=='rmf-20s'][:8]})
+if stream:
+    rr,_=get(up.urljoin(u,stream),read_body=False)
+    m=mounts.get(up.urlparse(rr.get('effective','')).path.strip('/').lower()) if (up.urlparse(rr.get('effective','')).hostname or '').endswith('.rmfstream.pl') else None
+    emit({'stage':'trucker-stream-identity',**rr,'officialId':m})
+endpoint='https://radiotrucker.com/api/now-playing?station=rmf-20s'
+def safe_json(t):
+    try:return json.loads(t)
+    except:return None
+def api(extra,label):
+    r,t=get(endpoint,100000,extra)
+    d=safe_json(t)
+    emit({'stage':'trucker-api',**r,'mode':label,'payload':{k:v for k,v in d.items() if not re.search(r'token|secret|password|session|authorization|cookie',k,re.I)} if isinstance(d,dict) else None,'preview':t[:200] if not isinstance(d,(dict,list)) else ''})
+api(None,'simple-get')
+if 'radiotrucker.com' not in blocked:api({'X-Requested-With':'RadioTrucker'},'published-header')
+if 'radiotrucker.com' not in blocked:
+    try:
+        rq=req.Request(endpoint,method='OPTIONS',headers={'Origin':ORIGIN,'Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'x-requested-with'})
+        with req.urlopen(rq,timeout=8) as r:
+            emit({'stage':'trucker-preflight','status':r.status,'acao':r.headers.get('Access-Control-Allow-Origin'),'allowHeaders':r.headers.get('Access-Control-Allow-Headers')})
+    except Exception as e:emit({'stage':'trucker-preflight','error':str(e)})
+r,t=get('https://api.rmfon.pl/stations/236/playlist')
+d=safe_json(t)
+emit({'stage':'official-reference',**r,'id':'236','tracks':[x for x in d if isinstance(x,dict) and str(x.get('order')) in ('0','-1','-2','-3')] if isinstance(d,list) else []})
+# Correct the previous relative JS resolution using the actual public player redirect.
+u='https://www.phonostar.de/online_player/channel/282898'
+r,t=get(u);p=parse(t);base=r.get('effective',u)
+scripts=list(dict.fromkeys(up.urljoin(base,x) for x in p.scripts))
+emit({'stage':'phonostar-player-shell',**r,'scripts':scripts})
+for v in scripts:
+    if up.urlparse(v).hostname!='player.phonostar.de' or not re.search(r'/main[.\-].+\.js(?:\?|$)',v):continue
+    rr,js=get(v,5000000)
+    hits=[]
+    for pat in (r'now.?playing|now.?on.?air|current.?track|last.?played|trackinfo|streamtitle|song.?title',r'https?://[^"'\s<>]{5,150}|/api/|/ajax/|jsonp|EventSource\('):
+        for m in list(re.finditer(pat,js,re.I))[:100]:
+            x=js[max(0,m.start()-110):m.end()+140]
+            if re.search(r'authorization|password|secret|access.token|sessionid|csrf',x,re.I):continue
+            if re.search(r'phonostar|trackinfo|current.?track|now.?playing|streamtitle|song.?title|/api/',x,re.I) and x not in hits:hits.append(x)
+            if len(hits)>=35:break
+    emit({'stage':'phonostar-player-js',**rr,'bytes':len(js),'hits':hits[:35]})
+emit({'stage':'summary','blocked':sorted(blocked),'note':'Public source discovery only; CORS, identity, freshness and usage terms must be verified before integration.'})
