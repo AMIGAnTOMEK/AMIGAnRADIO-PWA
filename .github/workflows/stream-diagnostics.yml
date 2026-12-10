@@ -1,0 +1,47 @@
+name: PWA stream and RDS diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit_streams.py'
+      - 'scripts/diagnose_weekend.py'
+      - 'scripts/diagnose_startup.py'
+      - 'scripts/diagnose_rds.py'
+      - 'scripts/probe_rds_sources.py'
+permissions:
+  contents: read
+jobs:
+  audit-streams:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Probe all stations and HTTPS alternatives
+        run: python3 scripts/audit_streams.py
+
+  weekend-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v6
+      - name: Inspect Weekend FM audio and CORS headers
+        run: python3 scripts/diagnose_weekend.py
+
+  startup-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Measure slow stream HTTP timing and redirects
+        run: python3 scripts/diagnose_startup.py
+
+  rds-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Inspect ICY metadata and browser preflight
+        run: python3 scripts/diagnose_rds.py
+      - name: Probe official metadata candidates and plain GET ICY
+        run: python3 scripts/probe_rds_sources.py
