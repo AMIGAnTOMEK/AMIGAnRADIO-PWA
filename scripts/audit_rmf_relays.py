@@ -125,7 +125,7 @@ pages=[
 for provider,url,label in pages:
     r,t=get(url);p=parse(t);st=stations.get(label);streams=[]
     # Only explicit audio/player attributes or audio URL in page source. Never guess a generic proxy URL.
-    for tag,k,v in p.streams[:3]:
+    for tag,k,v in (p.streams[:1] if provider=='uradio' else p.streams[:3]):
         u=up.urljoin(r['url'],html.unescape(v));streams.append(u);add(provider,u,st)
     raw=html.unescape(t).replace('\\/','/')
     matches=re.findall(r"""(?:audio\s+source|audioSource|streamUrl|stream_url|audio_url|streamurl|streamURL|proxyurl|proxyUrl|audioUrl|file)\s*['"]?\s*[:=]\s*['"](https?://[^'"<>\s]+)""",raw,re.I)
