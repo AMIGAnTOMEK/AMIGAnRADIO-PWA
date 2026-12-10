@@ -259,5 +259,81 @@
   ],
   "https://pl01.cdn.eurozet.pl/plu-gnz.mp3": [
     "https://a.tunzilla.com/http://pl01.cdn.eurozet.pl/plu-gnz.mp3"
+  ],
+  "http://chi.cdn.eurozet.pl/CHIJAZ.mp3": [
+    "https://chi.cdn.eurozet.pl/CHIJAZ.mp3",
+    "https://a.tunzilla.com/http://chi.cdn.eurozet.pl/CHIJAZ.mp3"
+  ],
+  "http://ml.cdn.eurozet.pl/MELHDN.mp3": [
+    "https://ml.cdn.eurozet.pl/MELHDN.mp3",
+    "https://a.tunzilla.com/http://ml.cdn.eurozet.pl/MELHDN.mp3"
+  ],
+  "http://zt.cdn.eurozet.pl/ZETDBG.mp3": [
+    "https://zt.cdn.eurozet.pl/ZETDBG.mp3",
+    "https://a.tunzilla.com/http://zt.cdn.eurozet.pl/ZETDBG.mp3"
+  ],
+  "http://stream02.radiogorzow.pl:10115": [
+    "https://stream02.radiogorzow.pl:10115",
+    "https://a.tunzilla.com/http://stream02.radiogorzow.pl:10115"
+  ],
+  "http://193.47.151.4:8060/1": [
+    "https://a.tunzilla.com/http://193.47.151.4:8060/1"
+  ],
+  "http://stream4.nadaje.com:9230/rwkultura": [
+    "https://stream4.nadaje.com:9230/rwkultura",
+    "https://a.tunzilla.com/http://stream4.nadaje.com:9230/rwkultura"
+  ],
+  "http://stream4.nadaje.com:9240/prw": [
+    "https://stream4.nadaje.com:9240/prw",
+    "https://a.tunzilla.com/http://stream4.nadaje.com:9240/prw"
+  ],
+  "http://stream2.nadaje.com:13332/offradiokrakow": [
+    "https://stream2.nadaje.com:13332/offradiokrakow",
+    "https://a.tunzilla.com/http://stream2.nadaje.com:13332/offradiokrakow"
+  ],
+  "http://mp3.polskieradio.pl:8080/;": [
+    "https://mp3.polskieradio.pl:8080/;",
+    "https://a.tunzilla.com/http://mp3.polskieradio.pl:8080/;"
+  ],
+  "http://stream3.polskieradio.pl:8910/;": [
+    "https://stream3.polskieradio.pl:8910/;",
+    "https://a.tunzilla.com/http://stream3.polskieradio.pl:8910/;"
+  ],
+  "http://stream3.polskieradio.pl:8914/;": [
+    "https://stream3.polskieradio.pl:8914/;",
+    "https://a.tunzilla.com/http://stream3.polskieradio.pl:8914/;"
+  ],
+  "http://stream3.polskieradio.pl:8916/;": [
+    "https://stream3.polskieradio.pl:8916/;",
+    "https://a.tunzilla.com/http://stream3.polskieradio.pl:8916/;"
+  ],
+  "http://stream.task.gda.pl:8000/rg1": [
+    "https://stream.task.gda.pl:8000/rg1",
+    "https://a.tunzilla.com/http://stream.task.gda.pl:8000/rg1"
+  ],
+  "http://stream.task.gda.pl:8000/rg4": [
+    "https://stream.task.gda.pl:8000/rg4",
+    "https://a.tunzilla.com/http://stream.task.gda.pl:8000/rg4"
+  ],
+  "http://stream3.nadaje.com:9128/radiokrakow": [
+    "https://stream3.nadaje.com:9128/radiokrakow",
+    "https://a.tunzilla.com/http://stream3.nadaje.com:9128/radiokrakow"
+  ],
+  "http://217.113.224.171:80/RadioLodz-1-HQ.aac": [
+    "https://a.tunzilla.com/http://217.113.224.171:80/RadioLodz-1-HQ.aac"
+  ],
+  "http://217.113.224.171:80/RadioLodz-2-HQ.aac": [
+    "https://a.tunzilla.com/http://217.113.224.171:80/RadioLodz-2-HQ.aac"
+  ],
+  "http://217.113.224.171:80/RadioLodz-NW-HQ.aac": [
+    "https://a.tunzilla.com/http://217.113.224.171:80/RadioLodz-NW-HQ.aac"
+  ],
+  "http://mp3.polskieradio.pl:8908/;": [
+    "https://mp3.polskieradio.pl:8908/;",
+    "https://a.tunzilla.com/http://mp3.polskieradio.pl:8908/;"
+  ],
+  "http://stream02.zachod.pl:10113": [
+    "https://stream02.zachod.pl:10113",
+    "https://a.tunzilla.com/http://stream02.zachod.pl:10113"
   ]
 }

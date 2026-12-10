@@ -5,13 +5,13 @@ on:
       scope:
         description: Playlist scope
         type: choice
-        options: [test, all]
-        default: test
+        options: [new, test, all]
+        default: new
       engine:
         description: Playback engine (both = WASM + standard DSP)
         type: choice
         options: [both, wasm, standard, direct]
-        default: both
+        default: wasm
       seconds:
         description: Observed playback seconds per station (20–300)
         type: number
@@ -25,6 +25,7 @@ on:
     paths:
       - '.github/workflows/browser-radio-audit.yml'
       - 'scripts/browser_radio_audit.cjs'
+      - 'assets/native-import/manifest.json'
 permissions:
   contents: read
 concurrency:
@@ -35,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      AUDIT_SCOPE: ${{ inputs.scope || 'test' }}
-      AUDIT_ENGINE: ${{ inputs.engine || 'both' }}
+      AUDIT_SCOPE: ${{ inputs.scope || 'new' }}
+      AUDIT_ENGINE: ${{ inputs.engine || 'wasm' }}
       AUDIT_SECONDS: ${{ inputs.seconds || 20 }}
       AUDIT_NAMES: ${{ inputs.names || '' }}
       AUDIT_WORKERS: 3

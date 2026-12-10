@@ -1,0 +1,1273 @@
+{
+  "nativeCommit": "f668ba60b267575d7b9ed1cd3ce20adaaf7e1e4c",
+  "previousPwa": "4309f3673a939aca5711221b7cbccea07c3ac00a",
+  "oldMaxx": {
+    "name": "RMF - Maxxx",
+    "url": "https://rs103-krk.rmfstream.pl/rmf_maxxx"
+  },
+  "newMaxx": {
+    "name": "RMF MAXX Poznań",
+    "url": "https://rs103-krk.rmfstream.pl/rmf_maxxx_poz"
+  },
+  "stations": [
+    {
+      "name": "RMF - 36 lat RMF FM",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_20lat",
+      "picon": "RMF - 36 lat RMF FM.png"
+    },
+    {
+      "name": "RMF - FMF CLASSIC",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classic_fmf",
+      "picon": "RMF - FMF CLASSIC.png"
+    },
+    {
+      "name": "RMF - FRESH Dance",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top17",
+      "picon": "RMF - FRESH Dance.png"
+    },
+    {
+      "name": "RMF - FRESH Hip Hop",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top19",
+      "picon": "RMF - FRESH Hip Hop.png"
+    },
+    {
+      "name": "RMF - FRESH Polski Hip Hop",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top18",
+      "picon": "RMF - FRESH Polski Hip Hop.png"
+    },
+    {
+      "name": "RMF - FRESH Polskie",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top20",
+      "picon": "RMF - FRESH Polskie.png"
+    },
+    {
+      "name": "RMF - FRESH Pop",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top16",
+      "picon": "RMF - FRESH Pop.png"
+    },
+    {
+      "name": "RMF - RADIO RMF24",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_24",
+      "picon": "RMF - RADIO RMF24.png"
+    },
+    {
+      "name": "RMF - Sizeer FM",
+      "url": "https://rs201-krk-cyfronet.rmfstream.pl/sizeer_fm",
+      "picon": "RMF - Sizeer FM.png"
+    },
+    {
+      "name": "RMF - TOP 100 Muzyki Filmowej",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top11",
+      "picon": "RMF - TOP 100 Muzyki Filmowej.png"
+    },
+    {
+      "name": "RMF 2 Pop",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_2",
+      "picon": "RMF 2 Pop.png"
+    },
+    {
+      "name": "RMF 20s",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_20s",
+      "picon": "RMF 20s.png"
+    },
+    {
+      "name": "RMF 3 Pop-Rock",
+      "url": "https://rs203-krk-cyfronet.rmfstream.pl/rmf_3",
+      "picon": "RMF 3 Pop-Rock.png"
+    },
+    {
+      "name": "RMF 5 Łagodne przeboje",
+      "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_5",
+      "picon": "RMF 5 Łagodne przeboje.png"
+    },
+    {
+      "name": "RMF 60s",
+      "url": "https://rs201-krk.rmfstream.pl/rmf_60s",
+      "picon": "RMF 60s.png"
+    },
+    {
+      "name": "RMF Alternatywa",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_alternatywa",
+      "picon": "RMF Alternatywa.png"
+    },
+    {
+      "name": "RMF Blues",
+      "url": "https://rs203-krk.rmfstream.pl/rmf_blues",
+      "picon": "RMF Blues.png"
+    },
+    {
+      "name": "RMF Cafe",
+      "url": "https://rs203-krk.rmfstream.pl/rmf_studencka_impreza",
+      "picon": "RMF Cafe.png"
+    },
+    {
+      "name": "RMF Classic Czas skupienia",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_sku",
+      "picon": "RMF Classic Czas skupienia.png"
+    },
+    {
+      "name": "RMF Classic Klasyka z werwą",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wer",
+      "picon": "RMF Classic Klasyka z werwą.png"
+    },
+    {
+      "name": "RMF Classic Mindfulness",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_min",
+      "picon": "RMF Classic Mindfulness.png"
+    },
+    {
+      "name": "RMF Classic Morricone Westerny",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wes",
+      "picon": "RMF Classic Morricone Westerny.png"
+    },
+    {
+      "name": "RMF Classic Muzyka Oscarowa",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_osc",
+      "picon": "RMF Classic Muzyka Oscarowa.png"
+    },
+    {
+      "name": "RMF Classic Na pirackich wodach",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_pir",
+      "picon": "RMF Classic Na pirackich wodach.png"
+    },
+    {
+      "name": "RMF Classic rock",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classic_rock",
+      "picon": "RMF Classic rock.png"
+    },
+    {
+      "name": "RMF Classic Śródziemie",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_srd",
+      "picon": "RMF Classic Śródziemie.png"
+    },
+    {
+      "name": "RMF Classic Świat Czarodziejów",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_cza",
+      "picon": "RMF Classic Świat Czarodziejów.png"
+    },
+    {
+      "name": "RMF Classic Tarantino",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tar",
+      "picon": "RMF Classic Tarantino.png"
+    },
+    {
+      "name": "RMF Classic Thor",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tho",
+      "picon": "RMF Classic Thor.png"
+    },
+    {
+      "name": "RMF Crush",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top9",
+      "picon": "RMF Crush.png"
+    },
+    {
+      "name": "RMF Disco polo",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_disco_polo",
+      "picon": "RMF Disco polo.png"
+    },
+    {
+      "name": "RMF Dla dzieci",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_baby",
+      "picon": "RMF Dla dzieci.png"
+    },
+    {
+      "name": "RMF Jesienny vibe",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top8",
+      "picon": "RMF Jesienny vibe.png"
+    },
+    {
+      "name": "RMF Klasyka polskiego hip hopu",
+      "url": "https://rs203-krk.rmfstream.pl/rmf_ziom",
+      "picon": "RMF Klasyka polskiego hip hopu.png"
+    },
+    {
+      "name": "RMF Ladies",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_ladies",
+      "picon": "RMF Ladies.png"
+    },
+    {
+      "name": "RMF Leniwa niedziela",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela",
+      "picon": "RMF Leniwa niedziela.png"
+    },
+    {
+      "name": "RMF Mainstage",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_club",
+      "picon": "RMF Mainstage.png"
+    },
+    {
+      "name": "RMF MAXX Dance",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_maxx_dance",
+      "picon": "RMF MAXX Dance.png"
+    },
+    {
+      "name": "RMF MAXX Hop Bęc",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_hop_bec",
+      "picon": "RMF MAXX Hop Bęc.png"
+    },
+    {
+      "name": "RMF MAXX New Hits",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_maxx_new_hits",
+      "picon": "RMF MAXX New Hits.png"
+    },
+    {
+      "name": "RMF MAXX Poznań",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_maxxx_poz",
+      "picon": "RMF MAXX Poznań.png"
+    },
+    {
+      "name": "RMF MAXX Rap",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_maxx_rap",
+      "picon": "RMF MAXX Rap.png"
+    },
+    {
+      "name": "RMF Muzyka filmowa",
+      "url": "https://rs102-krk.rmfstream.pl/rmf_muzyka_filmowa",
+      "picon": "RMF Muzyka filmowa.png"
+    },
+    {
+      "name": "RMF Na wiosnę",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top14",
+      "picon": "RMF Na wiosnę.png"
+    },
+    {
+      "name": "RMF Największe polskie przeboje",
+      "url": "https://rs103-krk.rmfstream.pl/npp_rmf_on",
+      "picon": "RMF Największe polskie przeboje.png"
+    },
+    {
+      "name": "RMF Pobudka",
+      "url": "https://rs201-krk.rmfstream.pl/rmf_pobudka",
+      "picon": "RMF Pobudka.png"
+    },
+    {
+      "name": "RMF Polska alternatywa",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_polska_alternatywa",
+      "picon": "RMF Polska alternatywa.png"
+    },
+    {
+      "name": "RMF Polski hip hop",
+      "url": "https://rs102-krk.rmfstream.pl/rmf_trend_sounds",
+      "picon": "RMF Polski hip hop.png"
+    },
+    {
+      "name": "RMF Poplista",
+      "url": "https://rs202-krk.rmfstream.pl/rmf_poplista",
+      "picon": "RMF Poplista.png"
+    },
+    {
+      "name": "RMF Przeboje lata 2026",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top4",
+      "picon": "RMF Przeboje lata 2026.png"
+    },
+    {
+      "name": "RMF Przebój roku 2025",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_przeboj_roku",
+      "picon": "RMF Przebój roku 2025.png"
+    },
+    {
+      "name": "RMF Rock",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_rock",
+      "picon": "RMF Rock.png"
+    },
+    {
+      "name": "RMF Rock progresywny",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_rock_progresywny",
+      "picon": "RMF Rock progresywny.png"
+    },
+    {
+      "name": "RMF Słoneczne przeboje",
+      "url": "https://rs102-krk-cyfronet.rmfstream.pl/rmf_sloneczne_przeboje",
+      "picon": "RMF Słoneczne przeboje.png"
+    },
+    {
+      "name": "RMF Styl",
+      "url": "https://rs202-krk-cyfronet.rmfstream.pl/rmf_styl",
+      "picon": "RMF Styl.png"
+    },
+    {
+      "name": "RMF Świąteczne nowości 2026",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top",
+      "picon": "RMF Świąteczne nowości 2026.png"
+    },
+    {
+      "name": "RMF Święta",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_swieta",
+      "picon": "RMF Święta.png"
+    },
+    {
+      "name": "RMF Top 1000",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top10",
+      "picon": "RMF Top 1000.png"
+    },
+    {
+      "name": "RMF Top 2026 disco polo",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top2",
+      "picon": "RMF Top 2026 disco polo.png"
+    },
+    {
+      "name": "RMF Top 30 święta",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top_30_swieta",
+      "picon": "RMF Top 30 święta.png"
+    },
+    {
+      "name": "RMF True Crime",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_true_crime",
+      "picon": "RMF True Crime.png"
+    },
+    {
+      "name": "RMF Viral",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_bravo",
+      "picon": "RMF Viral.png"
+    },
+    {
+      "name": "RMF W kuchni",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_w_kuchni",
+      "picon": "RMF W kuchni.png"
+    },
+    {
+      "name": "RMF24 WROCŁAW",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_24_wroc",
+      "picon": "RMF24 WROCŁAW.png"
+    },
+    {
+      "name": "RMF - Lista Przebojów Muzyki Filmowej RMF Classic",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_top3",
+      "picon": "RMF - Lista Przebojów Muzyki Filmowej RMF Classic.png"
+    },
+    {
+      "name": "RMF Classic Hans Zimmer",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_zim",
+      "picon": "RMF Classic Hans Zimmer.png"
+    },
+    {
+      "name": "RMF Classic John Williams",
+      "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wil",
+      "picon": "RMF Classic John Williams.png"
+    },
+    {
+      "name": "Chillizet Covers",
+      "url": "https://ch.cdn.eurozet.pl/CHICOV.mp3",
+      "picon": "Chillizet Covers.png"
+    },
+    {
+      "name": "Chillizet Jazz",
+      "url": "http://chi.cdn.eurozet.pl/CHIJAZ.mp3",
+      "picon": "Chillizet Jazz.png"
+    },
+    {
+      "name": "Chillizet Ladies",
+      "url": "https://ch.cdn.eurozet.pl/CHILAD.mp3",
+      "picon": "Chillizet Ladies.png"
+    },
+    {
+      "name": "Chillizet Soul",
+      "url": "https://ch.cdn.eurozet.pl/CHISOU.mp3",
+      "picon": "Chillizet Soul.png"
+    },
+    {
+      "name": "Chillizet World Jazz",
+      "url": "https://ch.cdn.eurozet.pl/CHIWJZ.mp3",
+      "picon": "Chillizet World Jazz.png"
+    },
+    {
+      "name": "Meloradio Fast Songs",
+      "url": "https://ml.cdn.eurozet.pl/MELFST.mp3",
+      "picon": "Meloradio Fast Songs.png"
+    },
+    {
+      "name": "Meloradio Hot Dance",
+      "url": "http://ml.cdn.eurozet.pl/MELHDN.mp3",
+      "picon": "Meloradio Hot Dance.png"
+    },
+    {
+      "name": "Radio ZET 2000",
+      "url": "https://zt.cdn.eurozet.pl/ZET200.mp3",
+      "picon": "Radio ZET 2000.png"
+    },
+    {
+      "name": "Radio ZET 80",
+      "url": "https://zt.cdn.eurozet.pl/ZET080.mp3",
+      "picon": "Radio ZET 80.png"
+    },
+    {
+      "name": "Radio ZET 90",
+      "url": "https://zt.cdn.eurozet.pl/ZET090.mp3",
+      "picon": "Radio ZET 90.png"
+    },
+    {
+      "name": "Radio ZET Dla Dzieci",
+      "url": "https://zt.cdn.eurozet.pl/ZETKID.mp3",
+      "picon": "Radio ZET Dla Dzieci.png"
+    },
+    {
+      "name": "Radio ZET do biegania",
+      "url": "http://zt.cdn.eurozet.pl/ZETDBG.mp3",
+      "picon": "Radio ZET do biegania.png"
+    },
+    {
+      "name": "Radio ZET Impreza",
+      "url": "https://zt.cdn.eurozet.pl/ZETPAR.mp3",
+      "picon": "Radio ZET Impreza.png"
+    },
+    {
+      "name": "Radio ZET Kolędy",
+      "url": "https://zt.cdn.eurozet.pl/ZETKOL.mp3",
+      "picon": "Radio ZET Kolędy.png"
+    },
+    {
+      "name": "Radio ZET Latino",
+      "url": "https://ch.cdn.eurozet.pl/ZETLTN.mp3",
+      "picon": "Radio ZET Latino.png"
+    },
+    {
+      "name": "Radio ZET Live",
+      "url": "https://zt.cdn.eurozet.pl/ZETLIV.mp3",
+      "picon": "Radio ZET Live.png"
+    },
+    {
+      "name": "Radio ZET Love",
+      "url": "https://zt.cdn.eurozet.pl/ZETLOV.mp3",
+      "picon": "Radio ZET Love.png"
+    },
+    {
+      "name": "Radio ZET na Rower",
+      "url": "https://zt.cdn.eurozet.pl/ZETNAR.mp3",
+      "picon": "Radio ZET na Rower.png"
+    },
+    {
+      "name": "Radio ZET na Święta",
+      "url": "https://zt.cdn.eurozet.pl/ZETSWI.mp3",
+      "picon": "Radio ZET na Święta.png"
+    },
+    {
+      "name": "Radio ZET Po Polsku",
+      "url": "https://zt.cdn.eurozet.pl/ZETPL1.mp3",
+      "picon": "Radio ZET Po Polsku.png"
+    },
+    {
+      "name": "Radio ZET Pop Rock",
+      "url": "https://zt.cdn.eurozet.pl/ZETPRK.mp3",
+      "picon": "Radio ZET Pop Rock.png"
+    },
+    {
+      "name": "ESKA FITNESS",
+      "url": "https://waw.ic.smcdn.pl/6150-1.aac",
+      "picon": "ESKA FITNESS.png"
+    },
+    {
+      "name": "ESKA GORĄCA 100",
+      "url": "https://waw.ic.smcdn.pl/6120-1.aac",
+      "picon": "ESKA GORĄCA 100.png"
+    },
+    {
+      "name": "ESKA GORĄCA 20",
+      "url": "https://waw.ic.smcdn.pl/6130-1.aac",
+      "picon": "ESKA GORĄCA 20.png"
+    },
+    {
+      "name": "ESKA K-POP",
+      "url": "https://waw.ic.smcdn.pl/6310-1.aac",
+      "picon": "ESKA K-POP.png"
+    },
+    {
+      "name": "ESKA LIVE REMIX",
+      "url": "https://waw.ic.smcdn.pl/6270-1.aac",
+      "picon": "ESKA LIVE REMIX.png"
+    },
+    {
+      "name": "ESKA LOVE",
+      "url": "https://waw.ic.smcdn.pl/6280-1.aac",
+      "picon": "ESKA LOVE.png"
+    },
+    {
+      "name": "ESKA TOY STORY Radio",
+      "url": "https://waw.ic.smcdn.pl/6300-1.aac",
+      "picon": "ESKA TOY STORY Radio.png"
+    },
+    {
+      "name": "ESKA TYLKO NOWE",
+      "url": "https://waw.ic.smcdn.pl/6050-1.aac",
+      "picon": "ESKA TYLKO NOWE.png"
+    },
+    {
+      "name": "ESKA Xmas",
+      "url": "https://waw.ic.smcdn.pl/6210-1.aac",
+      "picon": "ESKA Xmas.png"
+    },
+    {
+      "name": "ESKA’00",
+      "url": "https://waw.ic.smcdn.pl/6160-1.aac",
+      "picon": "ESKA’00.png"
+    },
+    {
+      "name": "ESKA’10",
+      "url": "https://waw.ic.smcdn.pl/6170-1.aac",
+      "picon": "ESKA’10.png"
+    },
+    {
+      "name": "ESKA’20",
+      "url": "https://waw.ic.smcdn.pl/6240-1.aac",
+      "picon": "ESKA’20.png"
+    },
+    {
+      "name": "ESKA2 Dla Dzieci",
+      "url": "https://waw.ic.smcdn.pl/6220-1.aac",
+      "picon": "ESKA2 Dla Dzieci.png"
+    },
+    {
+      "name": "ESKA2 Gorąca polska 20",
+      "url": "https://waw.ic.smcdn.pl/6110-1.aac",
+      "picon": "ESKA2 Gorąca polska 20.png"
+    },
+    {
+      "name": "ESKA2 Polskie Na Czasie",
+      "url": "https://waw.ic.smcdn.pl/6230-1.aac",
+      "picon": "ESKA2 Polskie Na Czasie.png"
+    },
+    {
+      "name": "ESKA2 Wehikuł czasu",
+      "url": "https://waw.ic.smcdn.pl/6320-1.aac",
+      "picon": "ESKA2 Wehikuł czasu.png"
+    },
+    {
+      "name": "Nowy Rock",
+      "url": "https://waw.ic.smcdn.pl/6060-1.aac",
+      "picon": "Nowy Rock.png"
+    },
+    {
+      "name": "Radio Super Express",
+      "url": "https://waw.ic.smcdn.pl/6260-1.aac",
+      "picon": "Radio Super Express.png"
+    },
+    {
+      "name": "Rocktoberfest",
+      "url": "https://waw.ic.smcdn.pl/6200-1.aac",
+      "picon": "Rocktoberfest.png"
+    },
+    {
+      "name": "vibe fm",
+      "url": "https://waw.ic.smcdn.pl/6490-1.aac",
+      "picon": "vibe fm.png"
+    },
+    {
+      "name": "VOX Best Lista",
+      "url": "https://waw.ic.smcdn.pl/6100-1.aac",
+      "picon": "VOX Best Lista.png"
+    },
+    {
+      "name": "VOX Dance",
+      "url": "https://waw.ic.smcdn.pl/6180-1.aac",
+      "picon": "VOX Dance.png"
+    },
+    {
+      "name": "VOX DJ Mix",
+      "url": "https://waw.ic.smcdn.pl/6020-1.aac",
+      "picon": "VOX DJ Mix.png"
+    },
+    {
+      "name": "VOX FM Best lista 2025",
+      "url": "https://waw.ic.smcdn.pl/6080-1.aac",
+      "picon": "VOX FM Best lista 2025.png"
+    },
+    {
+      "name": "VOX XMAS",
+      "url": "https://waw.ic.smcdn.pl/6330-1.aac",
+      "picon": "VOX XMAS.png"
+    },
+    {
+      "name": "Radio Białystok",
+      "url": "https://stream3.nadaje.com:8075/radiobialystok",
+      "picon": "Radio Białystok.png"
+    },
+    {
+      "name": "Radio Gorzów",
+      "url": "http://stream02.radiogorzow.pl:10115",
+      "picon": "Radio Gorzów.png"
+    },
+    {
+      "name": "Radio Opole",
+      "url": "https://audio.radio.opole.pl/ro1aac",
+      "picon": "Radio Opole.png"
+    },
+    {
+      "name": "Radio Opole 2 Kultura",
+      "url": "http://193.47.151.4:8060/1",
+      "picon": "Radio Opole 2 Kultura.png"
+    },
+    {
+      "name": "Radio Szczecin Extra",
+      "url": "https://stream3.nadaje.com:8201/szczecinextra",
+      "picon": "Radio Szczecin Extra.png"
+    },
+    {
+      "name": "Radio Wrocław Kultura",
+      "url": "http://stream4.nadaje.com:9230/rwkultura",
+      "picon": "Radio Wrocław Kultura.png"
+    },
+    {
+      "name": "Radio Zielona Góra",
+      "url": "https://stream4.nadaje.com:10122/rzg-20kbps.aac",
+      "picon": "Radio Zielona Góra.png"
+    },
+    {
+      "name": "Radio Kielce",
+      "url": "https://streaming.g-news.pl:8030/rk2",
+      "picon": "Radio Kielce.png"
+    },
+    {
+      "name": "Radio Lublin",
+      "url": "https://streaming.radio.lublin.pl:8843/128k",
+      "picon": "Radio Lublin.png"
+    },
+    {
+      "name": "Radio Szczecin",
+      "url": "https://stream4.nadaje.com:11987/prs",
+      "picon": "Radio Szczecin.png"
+    },
+    {
+      "name": "Radio Wrocław",
+      "url": "http://stream4.nadaje.com:9240/prw",
+      "picon": "Radio Wrocław.png"
+    },
+    {
+      "name": "Radio Kołobrzeg",
+      "url": "https://pallas.tkk.pl:8001/stream",
+      "picon": "Radio Kołobrzeg.png"
+    },
+    {
+      "name": "Antyradio Katowice",
+      "url": "https://an.cdn.eurozet.pl/ant-kat.mp3",
+      "picon": "Antyradio Katowice.png"
+    },
+    {
+      "name": "Antyradio Zaraz Będzie Ciemno",
+      "url": "https://an.cdn.eurozet.pl/ANTPAR.mp3",
+      "picon": "Antyradio Zaraz Będzie Ciemno.png"
+    },
+    {
+      "name": "Chillizet online Warszawa",
+      "url": "https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/chillizet.livx?audio=5",
+      "picon": "Chillizet online Warszawa.png"
+    },
+    {
+      "name": "Meloradio Poznań",
+      "url": "https://ml.cdn.eurozet.pl/mel-poz.mp3",
+      "picon": "Meloradio Poznań.png"
+    },
+    {
+      "name": "Radio ZET Dance",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ZET_DANCEAAC.aac",
+      "picon": "Radio ZET Dance.png"
+    },
+    {
+      "name": "OFF Radio Kraków",
+      "url": "http://stream2.nadaje.com:13332/offradiokrakow",
+      "picon": "OFF Radio Kraków.png"
+    },
+    {
+      "name": "Polskie Radio 24",
+      "url": "http://mp3.polskieradio.pl:8080/;",
+      "picon": "Polskie Radio 24.png"
+    },
+    {
+      "name": "Polskie Radio Chopin",
+      "url": "http://stream3.polskieradio.pl:8910/;",
+      "picon": "Polskie Radio Chopin.png"
+    },
+    {
+      "name": "Polskie Radio Dla Zagranicy",
+      "url": "http://stream3.polskieradio.pl:8914/;",
+      "picon": "Polskie Radio Dla Zagranicy.png"
+    },
+    {
+      "name": "Polskie Radio Dzieciom",
+      "url": "http://stream3.polskieradio.pl:8916/;",
+      "picon": "Polskie Radio Dzieciom.png"
+    },
+    {
+      "name": "Radio Freee",
+      "url": "https://streaming.radio.lublin.pl:8843/radiofreee",
+      "picon": "Radio Freee.png"
+    },
+    {
+      "name": "Radio Gdańsk",
+      "url": "http://stream.task.gda.pl:8000/rg1",
+      "picon": "Radio Gdańsk.png"
+    },
+    {
+      "name": "Radio Gdańsk Regiony",
+      "url": "http://stream.task.gda.pl:8000/rg4",
+      "picon": "Radio Gdańsk Regiony.png"
+    },
+    {
+      "name": "Radio Katowice",
+      "url": "https://stream4.nadaje.com:9213/radiokatowice",
+      "picon": "Radio Katowice.png"
+    },
+    {
+      "name": "Radio Koszalin",
+      "url": "https://stream6.nadaje.com:8503/",
+      "picon": "Radio Koszalin.png"
+    },
+    {
+      "name": "Radio Kraków Kultura",
+      "url": "https://stream4.nadaje.com:9777/RKKultura",
+      "picon": "Radio Kraków Kultura.png"
+    },
+    {
+      "name": "Radio Kraków Sportowy",
+      "url": "http://stream3.nadaje.com:9128/radiokrakow",
+      "picon": "Radio Kraków Sportowy.png"
+    },
+    {
+      "name": "Radio Łódź",
+      "url": "http://217.113.224.171:80/RadioLodz-1-HQ.aac",
+      "picon": "Radio Łódź.png"
+    },
+    {
+      "name": "Radio Łódź Extra",
+      "url": "http://217.113.224.171:80/RadioLodz-2-HQ.aac",
+      "picon": "Radio Łódź Extra.png"
+    },
+    {
+      "name": "Radio Łódź Nad Wartą",
+      "url": "http://217.113.224.171:80/RadioLodz-NW-HQ.aac",
+      "picon": "Radio Łódź Nad Wartą.png"
+    },
+    {
+      "name": "Radio Olsztyn",
+      "url": "https://rostr1.radioolsztyn.pl:8443/RO",
+      "picon": "Radio Olsztyn.png"
+    },
+    {
+      "name": "Radio Poland",
+      "url": "http://mp3.polskieradio.pl:8908/;",
+      "picon": "Radio Poland.png"
+    },
+    {
+      "name": "Radio Rzeszów",
+      "url": "https://streaming.g-news.pl:8040/rzeszow",
+      "picon": "Radio Rzeszów.png"
+    },
+    {
+      "name": "Radio Słupsk",
+      "url": "https://stream4.nadaje.com:10335/",
+      "picon": "Radio Słupsk.png"
+    },
+    {
+      "name": "Radio Zachód",
+      "url": "http://stream02.zachod.pl:10113",
+      "picon": "Radio Zachód.png"
+    },
+    {
+      "name": "Studio Kołobrzeg",
+      "url": "https://stream3.nadaje.com:8079/",
+      "picon": "Studio Kołobrzeg.png"
+    },
+    {
+      "name": "Українське радіо",
+      "url": "https://stream85.polskieradio.pl/radio_ukraina/ukraina.stream/playlist.m3u8",
+      "picon": "Українське радіо.png"
+    }
+  ],
+  "artwork": {
+    "rmf": [
+      {
+        "file": "RMF - FRESH Pop.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/fresh-pop/20250414134741_fresh-pop_600.jpg",
+        "id": 267,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top16"
+      },
+      {
+        "file": "RMF - FRESH Dance.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/fresh-dance/20250414134848_fresh-dance_600.jpg",
+        "id": 268,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top17"
+      },
+      {
+        "file": "RMF - FRESH Polski Hip Hop.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/fresh-polski-hip-hop/20250416141545_fresh-polski-hip-hop_600.jpg",
+        "id": 269,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top18"
+      },
+      {
+        "file": "RMF - FRESH Hip Hop.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/fresh-hip-hop/20250416141552_fresh-hip-hop_600.jpg",
+        "id": 270,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top19"
+      },
+      {
+        "file": "RMF - FRESH Polskie.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/fresh-polskie/20250416141305_fresh-polskie_600.jpg",
+        "id": 271,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top20"
+      },
+      {
+        "file": "RMF MAXX Dance.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-maxx-dance/20250530120606_rmf-maxx-dance_600.jpg",
+        "id": 272,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_maxx_dance"
+      },
+      {
+        "file": "RMF MAXX Rap.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-maxx-rap/20250530120615_rmf-maxx-rap_600.jpg",
+        "id": 273,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_maxx_rap"
+      },
+      {
+        "file": "RMF MAXX New Hits.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-maxx-new-hits/20250530120628_rmf-maxx-new-hits_600.jpg",
+        "id": 274,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_maxx_new_hits"
+      },
+      {
+        "file": "RMF Na wiosnę.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/na-wiosne/20260311153458_na-wiosne_600.jpg",
+        "id": 248,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top14"
+      },
+      {
+        "file": "RMF True Crime.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-true-crime/20250626105253_rmf-true-crime_600.jpg",
+        "id": 266,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_true_crime"
+      },
+      {
+        "file": "RMF Crush.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-crush/20250211151629_rmf-crush_600.jpg",
+        "id": 243,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top9"
+      },
+      {
+        "file": "RMF Top 1000.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/top-1000/20260511140200_top-1000_600.jpg",
+        "id": 244,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top10"
+      },
+      {
+        "file": "RMF - TOP 100 Muzyki Filmowej.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/top-100-muzyki-filmowej/20261002094150_top-100-muzyki-filmowej_600.jpg",
+        "id": 245,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top11"
+      },
+      {
+        "file": "RMF - RADIO RMF24.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-24/20240821114837_rmf-24_600.jpg",
+        "id": 190,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_24"
+      },
+      {
+        "file": "RMF Rock.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-rock/20240625103959_rmf-rock_600.jpg",
+        "id": 1,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_rock"
+      },
+      {
+        "file": "RMF Classic rock.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-classic-rock/20240404114731_rmf-classic-rock_600.jpg",
+        "id": 2,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classic_rock"
+      },
+      {
+        "file": "RMF Poplista.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-poplista/20240625101242_rmf-poplista_600.jpg",
+        "id": 8,
+        "stream": "https://rs202-krk.rmfstream.pl/rmf_poplista"
+      },
+      {
+        "file": "RMF Słoneczne przeboje.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-sloneczne-przeboje/20240625104028_rmf-sloneczne-przeboje_600.jpg",
+        "id": 10,
+        "stream": "https://rs102-krk-cyfronet.rmfstream.pl/rmf_sloneczne_przeboje"
+      },
+      {
+        "file": "RMF Jesienny vibe.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/jesienny-vibe/20250910123636_jesienny-vibe_600.jpg",
+        "id": 242,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top8"
+      },
+      {
+        "file": "RMF - FMF CLASSIC.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-fmf/20260513121511_rmf-fmf_600.jpg",
+        "id": 261,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classic_fmf"
+      },
+      {
+        "file": "RMF Viral.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-viral/20241107153013_rmf-viral_600.jpg",
+        "id": 12,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_bravo"
+      },
+      {
+        "file": "RMF Święta.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-swieta/20251003122902_rmf-swieta_600.jpg",
+        "id": 17,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_swieta"
+      },
+      {
+        "file": "RMF Przebój roku 2025.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-przeboj-roku/20251204082001_rmf-przeboj-roku_600.jpg",
+        "id": 19,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_przeboj_roku"
+      },
+      {
+        "file": "RMF MAXX Hop Bęc.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-hopbec/20241120115333_rmf-hopbec_600.jpg",
+        "id": 22,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_hop_bec"
+      },
+      {
+        "file": "RMF Alternatywa.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-alternatywa/20240625101940_rmf-alternatywa_600.jpg",
+        "id": 28,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_alternatywa"
+      },
+      {
+        "file": "RMF Mainstage.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-mainstage/20261106145550_rmf-mainstage_600.jpg",
+        "id": 29,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_club"
+      },
+      {
+        "file": "RMF Muzyka filmowa.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-muzyka-filmowa/20240625101142_rmf-muzyka-filmowa_600.jpg",
+        "id": 33,
+        "stream": "https://rs102-krk.rmfstream.pl/rmf_muzyka_filmowa"
+      },
+      {
+        "file": "RMF Blues.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-blues/20240625101017_rmf-blues_600.jpg",
+        "id": 39,
+        "stream": "https://rs203-krk.rmfstream.pl/rmf_blues"
+      },
+      {
+        "file": "RMF Dla dzieci.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-dla-dzieci/20240625101101_rmf-dla-dzieci_600.jpg",
+        "id": 43,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_baby"
+      },
+      {
+        "file": "RMF 60s.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-60s/20240404114450_rmf-60s_600.jpg",
+        "id": 44,
+        "stream": "https://rs201-krk.rmfstream.pl/rmf_60s"
+      },
+      {
+        "file": "RMF Klasyka polskiego hip hopu.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-klasyka-polskiego-hip-hop/20240625103507_rmf-klasyka-polskiego-hip-hop_600.jpg",
+        "id": 52,
+        "stream": "https://rs203-krk.rmfstream.pl/rmf_ziom"
+      },
+      {
+        "file": "RMF Styl.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-styl/20240625101420_rmf-styl_600.jpg",
+        "id": 79,
+        "stream": "https://rs202-krk-cyfronet.rmfstream.pl/rmf_styl"
+      },
+      {
+        "file": "RMF - 36 lat RMF FM.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/36lat-rmf-fm/20260115083202_36lat-rmf-fm_600.jpg",
+        "id": 82,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_20lat"
+      },
+      {
+        "file": "RMF Rock progresywny.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-rock-progresywny/20241107152810_rmf-rock-progresywny_600.jpg",
+        "id": 84,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_rock_progresywny"
+      },
+      {
+        "file": "RMF 2 Pop.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-2-pop/20240625101632_rmf-2-pop_600.jpg",
+        "id": 94,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_2"
+      },
+      {
+        "file": "RMF 3 Pop-Rock.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-3-pop-rock/20240625101319_rmf-3-pop-rock_600.jpg",
+        "id": 95,
+        "stream": "https://rs203-krk-cyfronet.rmfstream.pl/rmf_3"
+      },
+      {
+        "file": "RMF 5 Łagodne przeboje.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-5-lagodne-przeboje/20250721123837_rmf-5-lagodne-przeboje_600.jpg",
+        "id": 97,
+        "stream": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_5"
+      },
+      {
+        "file": "RMF Disco polo.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-disco-polo/20240404114929_rmf-disco-polo_600.jpg",
+        "id": 110,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_disco_polo"
+      },
+      {
+        "file": "RMF Największe polskie przeboje.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-najwieksze-polskie-przeboje-rmf-on/20241113165629_rmf-najwieksze-polskie-przeboje-rmf-on_600.jpg",
+        "id": 127,
+        "stream": "https://rs103-krk.rmfstream.pl/npp_rmf_on"
+      },
+      {
+        "file": "RMF Top 30 święta.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-top-30-swieta/20251003122918_rmf-top-30-swieta_600.jpg",
+        "id": 128,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top_30_swieta"
+      },
+      {
+        "file": "RMF - Sizeer FM.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/sizeer-fm/20241114114825_sizeer-fm_600.jpg",
+        "id": 148,
+        "stream": "https://rs201-krk-cyfronet.rmfstream.pl/sizeer_fm"
+      },
+      {
+        "file": "RMF Polski hip hop.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-polski-hip-hop/20241015151255_rmf-polski-hip-hop_600.jpg",
+        "id": 158,
+        "stream": "https://rs102-krk.rmfstream.pl/rmf_trend_sounds"
+      },
+      {
+        "file": "RMF24 WROCŁAW.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-24-wro/20260803003334_rmf-24-wro_600.jpg",
+        "id": 162,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_24_wroc"
+      },
+      {
+        "file": "RMF Cafe.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-studencka-impreza/20241112135515_rmf-studencka-impreza_600.jpg",
+        "id": 163,
+        "stream": "https://rs203-krk.rmfstream.pl/rmf_studencka_impreza"
+      },
+      {
+        "file": "RMF Pobudka.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-pobudka/20250710155811_rmf-pobudka_600.jpg",
+        "id": 165,
+        "stream": "https://rs201-krk.rmfstream.pl/rmf_pobudka"
+      },
+      {
+        "file": "RMF Świąteczne nowości 2026.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-top/20261110142351_rmf-top_600.jpg",
+        "id": 168,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top"
+      },
+      {
+        "file": "RMF Top 2026 disco polo.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-top-2023-disco-polo/20241112135738_rmf-top-2023-disco-polo_600.jpg",
+        "id": 171,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top2"
+      },
+      {
+        "file": "RMF - Lista Przebojów Muzyki Filmowej RMF Classic.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/lista-przebojow-muzyki-filmowej/20260911162517_lista-przebojow-muzyki-filmowej_600.jpg",
+        "id": 172,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top3"
+      },
+      {
+        "file": "RMF Przeboje lata 2026.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-top4/20260625145935_rmf-top4_600.jpg",
+        "id": 173,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_top4"
+      },
+      {
+        "file": "RMF MAXX Poznań.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_maxxx_poz/20241108100312_rmf_maxxx_poz_600.jpg",
+        "id": 208,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_maxxx_poz"
+      },
+      {
+        "file": "RMF Classic Thor.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_tho/20231129130807_rmf_classicplus_tho_600.jpg",
+        "id": 222,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tho"
+      },
+      {
+        "file": "RMF Classic Śródziemie.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_srd/20241112155454_rmf_classicplus_srd_600.jpg",
+        "id": 223,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_srd"
+      },
+      {
+        "file": "RMF Classic Świat Czarodziejów.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_cza/20231129130743_rmf_classicplus_cza_600.jpg",
+        "id": 224,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_cza"
+      },
+      {
+        "file": "RMF Classic Na pirackich wodach.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_pir/20241112135028_rmf_classicplus_pir_600.jpg",
+        "id": 225,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_pir"
+      },
+      {
+        "file": "RMF Classic Morricone Westerny.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_wes/20241112134959_rmf_classicplus_wes_600.jpg",
+        "id": 226,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wes"
+      },
+      {
+        "file": "RMF Classic Mindfulness.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_min/20241112135207_rmf_classicplus_min_600.jpg",
+        "id": 227,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_min"
+      },
+      {
+        "file": "RMF Polska alternatywa.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/polskaalternartwa/20241015151155_polskaalternartwa_600.jpg",
+        "id": 235,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_polska_alternatywa"
+      },
+      {
+        "file": "RMF 20s.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf-20s/20240404114055_rmf-20s_600.jpg",
+        "id": 236,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_20s"
+      },
+      {
+        "file": "RMF Leniwa niedziela.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/leniwaniedziela/20241015151056_leniwaniedziela_600.jpg",
+        "id": 237,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela"
+      },
+      {
+        "file": "RMF W kuchni.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/w-kuchni/20250710155753_w-kuchni_600.jpg",
+        "id": 238,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_w_kuchni"
+      },
+      {
+        "file": "RMF Ladies.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/ladies/20241015151111_ladies_600.jpg",
+        "id": 239,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_ladies"
+      },
+      {
+        "file": "RMF Classic Muzyka Oscarowa.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_osc/20231129130722_rmf_classicplus_osc_600.jpg",
+        "id": 250,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_osc"
+      },
+      {
+        "file": "RMF Classic Hans Zimmer.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_zim/20231129130633_rmf_classicplus_zim_600.jpg",
+        "id": 251,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_zim"
+      },
+      {
+        "file": "RMF Classic John Williams.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_wil/20241112135136_rmf_classicplus_wil_600.jpg",
+        "id": 252,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wil"
+      },
+      {
+        "file": "RMF Classic Klasyka z werwą.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_wer/20231129130700_rmf_classicplus_wer_600.jpg",
+        "id": 253,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wer"
+      },
+      {
+        "file": "RMF Classic Tarantino.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_tar/20241112135500_rmf_classicplus_tar_600.jpg",
+        "id": 254,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tar"
+      },
+      {
+        "file": "RMF Classic Czas skupienia.png",
+        "image": "https://static.rmf.pl/portal/stations/covers/rmf_classicplus_sku/20231129130550_rmf_classicplus_sku_600.jpg",
+        "id": 255,
+        "stream": "https://rs103-krk.rmfstream.pl/rmf_classicplus_sku"
+      }
+    ],
+    "archive57": [
+      "Chillizet Covers.png",
+      "Chillizet Jazz.png",
+      "Chillizet Ladies.png",
+      "Chillizet Soul.png",
+      "Chillizet World Jazz.png",
+      "KISS FM.png",
+      "Meloradio Fast Songs.png",
+      "Meloradio Hot Dance.png",
+      "Radio ZET 2000.png",
+      "Radio ZET 80.png",
+      "Radio ZET 90.png",
+      "Radio ZET Dla Dzieci.png",
+      "Radio ZET do biegania.png",
+      "Radio ZET Impreza.png",
+      "Radio ZET Kolędy.png",
+      "Radio ZET Latino.png",
+      "Radio ZET Live.png",
+      "Radio ZET Love.png",
+      "Radio ZET na Rower.png",
+      "Radio ZET na Święta.png",
+      "Radio ZET Po Polsku.png",
+      "Radio ZET Pop Rock.png",
+      "ESKA FITNESS.png",
+      "ESKA GORĄCA 100.png",
+      "ESKA GORĄCA 20.png",
+      "ESKA K-POP.png",
+      "ESKA LIVE REMIX.png",
+      "ESKA LOVE.png",
+      "ESKA TOY STORY Radio.png",
+      "ESKA TYLKO NOWE.png",
+      "ESKA Xmas.png",
+      "ESKA2 Dla Dzieci.png",
+      "ESKA2 Gorąca polska 20.png",
+      "ESKA2 Polskie Na Czasie.png",
+      "ESKA2 Wehikuł czasu.png",
+      "ESKA’00.png",
+      "ESKA’10.png",
+      "ESKA’20.png",
+      "Nowy Rock.png",
+      "Radio Super Express.png",
+      "Rocktoberfest.png",
+      "vibe fm.png",
+      "VOX Best Lista.png",
+      "VOX Dance.png",
+      "VOX DJ Mix.png",
+      "VOX FM Best lista 2025.png",
+      "VOX XMAS.png",
+      "Radio Białystok.png",
+      "Radio Gorzów.png",
+      "Radio Szczecin Extra.png",
+      "Radio Wrocław Kultura.png",
+      "Radio Rekord Kielce.png",
+      "Antyradio Katowice.png",
+      "Antyradio Zaraz Będzie Ciemno.png",
+      "Chillizet online Warszawa.png",
+      "Meloradio Poznań.png",
+      "Radio ZET Dance.png"
+    ],
+    "archive26": [
+      "Radio Opole.png",
+      "Radio Opole 2 Kultura.png",
+      "Radio Zielona Góra.png",
+      "OFF Radio Kraków.png",
+      "Polskie Radio 24.png",
+      "Polskie Radio Chopin.png",
+      "Polskie Radio Dla Zagranicy.png",
+      "Polskie Radio Dzieciom.png",
+      "Radio Freee.png",
+      "Radio Gdańsk.png",
+      "Radio Gdańsk Regiony.png",
+      "Radio Katowice.png",
+      "Radio Koszalin.png",
+      "Radio Kraków Kultura.png",
+      "Radio Lublin.png",
+      "Radio Łódź.png",
+      "Radio Łódź Extra.png",
+      "Radio Łódź Nad Wartą.png",
+      "Radio Olsztyn.png",
+      "Radio Rzeszów.png",
+      "Radio Słupsk.png",
+      "Radio Szczecin.png",
+      "Radio Wrocław.png",
+      "Radio Zachód.png",
+      "Studio Kołobrzeg.png",
+      "Radio Kołobrzeg.png"
+    ],
+    "direct": {
+      "Radio Kraków Sportowy.png": "705c5518389f9edd7c3817d950878c0189dace72",
+      "Українське радіо.png": "20bec193dff87bddfd5f1d11f87b4edb0ece9fa5",
+      "Radio Poland.png": "c10c42db6eb576375a10df2e6abe65e8c1c1a16b",
+      "Radio Kielce.png": "274fbab1d3b8ae3a20e57bb44424f5ad935287b7"
+    }
+  }
+}

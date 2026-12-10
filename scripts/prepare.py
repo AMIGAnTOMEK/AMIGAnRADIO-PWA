@@ -62,6 +62,8 @@ for name, sha in extra.items():
     data=(root/'assets/picon-extra'/name).read_bytes()
     assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==sha, 'Extra picon SHA mismatch'
     (out/name).write_bytes(data)
+from prepare_native_import import prepare_native_import
+prepare_native_import(root,out,dist)
 rows=[line.split('\t') for line in (dist/'default_playlist.csv').read_text().split('#FAVORITES')[0].splitlines() if line and not line.startswith('#')]
 assert all(len(row)==4 and (out/row[3]).is_file() for row in rows),'Missing station artwork'
 assert len({row[1] for row in rows})==len(rows), 'Duplicate station URL'

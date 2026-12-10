@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,123);assert.equal(stations.filter(sandbox.isTestStation).length,9);
+ assert.equal(stations.length,274);assert.equal(stations.filter(sandbox.isTestStation).length,161);assert.equal(stations.filter(sandbox.isImported090).length,152);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -474,4 +474,15 @@ test('0.1.89 media progress requires same healthy session and plausible advancem
  assert.equal(c.mediaProgress089(p,{...p,healthy:false,position:112},12000),0);
  assert.equal(c.mediaProgress089(p,{...p,position:140},12000),0);
  assert.equal(c.mediaProgress089(p,{...p,position:99},12000),0);
+});
+
+test('0.1.90 native import preserves custom stations and existing names/URLs',()=>{
+ const s=fs.readFileSync('public/app.js','utf8'),c={isImported090:s=>['new','maxx','custom-conflict'].includes(s.name)};
+ vm.createContext(c);vm.runInContext(s.split('// BEGIN NATIVE IMPORT 090')[1].split('// END NATIVE IMPORT 090')[0],c);
+ const r=c.migrateNative090([{name:'old',url:'a'},{name:'custom-conflict',url:'custom'},{name:'private',url:'p'}],[{name:'maxx',url:'b'},{name:'new',url:'c'},{name:'custom-conflict',url:'d'}],'old','a','maxx','b');
+ assert.equal(JSON.stringify(r.map(x=>[x.name,x.url])),JSON.stringify([['maxx','b'],['custom-conflict','custom'],['private','p'],['new','c']]));
+ const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l&&!l.startsWith('#')).map(l=>l.split('\t'));
+ assert.equal(new Set(rows.map(r=>r[1])).size,274);
+ assert.equal(rows.filter(r=>r[0]==='RMF MAXX Poznań').length,1);
+ assert.equal(rows.filter(r=>r[0]==='RMF - Maxxx').length,0);
 });

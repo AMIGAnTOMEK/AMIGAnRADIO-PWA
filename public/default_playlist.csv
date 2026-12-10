@@ -18,7 +18,7 @@ Radio ESKA 2	https://waw.ic.smcdn.pl/1070-1.mp3	0	Radio ESKA 2.png
 Meloradio FM	https://ml.cdn.eurozet.pl/mel-net.mp3	0	Meloradio FM.png
 Radio Wnet	http://audio.radiownet.pl:8000/stream	0	Radio Wnet.png
 Polskie Radio Kierowców	http://stream3.polskieradio.pl:8918/;	0	Polskie Radio Kierowców.png
-RMF - Maxxx	https://rs103-krk.rmfstream.pl/rmf_maxxx	0	RMF - Maxxx.png
+RMF MAXX Poznań	https://rs103-krk.rmfstream.pl/rmf_maxxx_poz	0	RMF MAXX Poznań.png
 Radio Tok FM	https://radiostream.pl/tuba10-1.mp3	0	Radio Tok FM.png
 Radio Pogoda	https://radiostream.pl/tuba139-1.mp3	0	Radio Pogoda.png
 Radio 357	https://n-11-26.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0	0	Radio 357.png
@@ -122,6 +122,158 @@ Radio Italo4You	https://ssl-1.radiohost.pl:8018/stream	0	Radio Italo4You.png
 Radio Afera	https://radio.afera.com.pl/afera128.mp3	0	Radio Afera.png
 Radio Gniezno	http://stream3.nadaje.com:8012/;	0	Radio Gniezno.png
 Radio Poznań	http://stream4.nadaje.com:8578/poznan	0	Radio Poznań.png
+# Import Android 2026-12-10 — do weryfikacji
+RMF - 36 lat RMF FM	https://rs103-krk.rmfstream.pl/rmf_20lat	0	RMF - 36 lat RMF FM.png
+RMF - FMF CLASSIC	https://rs103-krk.rmfstream.pl/rmf_classic_fmf	0	RMF - FMF CLASSIC.png
+RMF - FRESH Dance	https://rs103-krk.rmfstream.pl/rmf_top17	0	RMF - FRESH Dance.png
+RMF - FRESH Hip Hop	https://rs103-krk.rmfstream.pl/rmf_top19	0	RMF - FRESH Hip Hop.png
+RMF - FRESH Polski Hip Hop	https://rs103-krk.rmfstream.pl/rmf_top18	0	RMF - FRESH Polski Hip Hop.png
+RMF - FRESH Polskie	https://rs103-krk.rmfstream.pl/rmf_top20	0	RMF - FRESH Polskie.png
+RMF - FRESH Pop	https://rs103-krk.rmfstream.pl/rmf_top16	0	RMF - FRESH Pop.png
+RMF - RADIO RMF24	https://rs103-krk.rmfstream.pl/rmf_24	0	RMF - RADIO RMF24.png
+RMF - Sizeer FM	https://rs201-krk-cyfronet.rmfstream.pl/sizeer_fm	0	RMF - Sizeer FM.png
+RMF - TOP 100 Muzyki Filmowej	https://rs103-krk.rmfstream.pl/rmf_top11	0	RMF - TOP 100 Muzyki Filmowej.png
+RMF 2 Pop	https://rs103-krk.rmfstream.pl/rmf_2	0	RMF 2 Pop.png
+RMF 20s	https://rs103-krk.rmfstream.pl/rmf_20s	0	RMF 20s.png
+RMF 3 Pop-Rock	https://rs203-krk-cyfronet.rmfstream.pl/rmf_3	0	RMF 3 Pop-Rock.png
+RMF 5 Łagodne przeboje	https://rs101-krk-cyfronet.rmfstream.pl/rmf_5	0	RMF 5 Łagodne przeboje.png
+RMF 60s	https://rs201-krk.rmfstream.pl/rmf_60s	0	RMF 60s.png
+RMF Alternatywa	https://rs103-krk.rmfstream.pl/rmf_alternatywa	0	RMF Alternatywa.png
+RMF Blues	https://rs203-krk.rmfstream.pl/rmf_blues	0	RMF Blues.png
+RMF Cafe	https://rs203-krk.rmfstream.pl/rmf_studencka_impreza	0	RMF Cafe.png
+RMF Classic Czas skupienia	https://rs103-krk.rmfstream.pl/rmf_classicplus_sku	0	RMF Classic Czas skupienia.png
+RMF Classic Klasyka z werwą	https://rs103-krk.rmfstream.pl/rmf_classicplus_wer	0	RMF Classic Klasyka z werwą.png
+RMF Classic Mindfulness	https://rs103-krk.rmfstream.pl/rmf_classicplus_min	0	RMF Classic Mindfulness.png
+RMF Classic Morricone Westerny	https://rs103-krk.rmfstream.pl/rmf_classicplus_wes	0	RMF Classic Morricone Westerny.png
+RMF Classic Muzyka Oscarowa	https://rs103-krk.rmfstream.pl/rmf_classicplus_osc	0	RMF Classic Muzyka Oscarowa.png
+RMF Classic Na pirackich wodach	https://rs103-krk.rmfstream.pl/rmf_classicplus_pir	0	RMF Classic Na pirackich wodach.png
+RMF Classic rock	https://rs103-krk.rmfstream.pl/rmf_classic_rock	0	RMF Classic rock.png
+RMF Classic Śródziemie	https://rs103-krk.rmfstream.pl/rmf_classicplus_srd	0	RMF Classic Śródziemie.png
+RMF Classic Świat Czarodziejów	https://rs103-krk.rmfstream.pl/rmf_classicplus_cza	0	RMF Classic Świat Czarodziejów.png
+RMF Classic Tarantino	https://rs103-krk.rmfstream.pl/rmf_classicplus_tar	0	RMF Classic Tarantino.png
+RMF Classic Thor	https://rs103-krk.rmfstream.pl/rmf_classicplus_tho	0	RMF Classic Thor.png
+RMF Crush	https://rs103-krk.rmfstream.pl/rmf_top9	0	RMF Crush.png
+RMF Disco polo	https://rs103-krk.rmfstream.pl/rmf_disco_polo	0	RMF Disco polo.png
+RMF Dla dzieci	https://rs103-krk.rmfstream.pl/rmf_baby	0	RMF Dla dzieci.png
+RMF Jesienny vibe	https://rs103-krk.rmfstream.pl/rmf_top8	0	RMF Jesienny vibe.png
+RMF Klasyka polskiego hip hopu	https://rs203-krk.rmfstream.pl/rmf_ziom	0	RMF Klasyka polskiego hip hopu.png
+RMF Ladies	https://rs103-krk.rmfstream.pl/rmf_ladies	0	RMF Ladies.png
+RMF Leniwa niedziela	https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela	0	RMF Leniwa niedziela.png
+RMF Mainstage	https://rs103-krk.rmfstream.pl/rmf_club	0	RMF Mainstage.png
+RMF MAXX Dance	https://rs103-krk.rmfstream.pl/rmf_maxx_dance	0	RMF MAXX Dance.png
+RMF MAXX Hop Bęc	https://rs103-krk.rmfstream.pl/rmf_hop_bec	0	RMF MAXX Hop Bęc.png
+RMF MAXX New Hits	https://rs103-krk.rmfstream.pl/rmf_maxx_new_hits	0	RMF MAXX New Hits.png
+RMF MAXX Rap	https://rs103-krk.rmfstream.pl/rmf_maxx_rap	0	RMF MAXX Rap.png
+RMF Muzyka filmowa	https://rs102-krk.rmfstream.pl/rmf_muzyka_filmowa	0	RMF Muzyka filmowa.png
+RMF Na wiosnę	https://rs103-krk.rmfstream.pl/rmf_top14	0	RMF Na wiosnę.png
+RMF Największe polskie przeboje	https://rs103-krk.rmfstream.pl/npp_rmf_on	0	RMF Największe polskie przeboje.png
+RMF Pobudka	https://rs201-krk.rmfstream.pl/rmf_pobudka	0	RMF Pobudka.png
+RMF Polska alternatywa	https://rs103-krk.rmfstream.pl/rmf_polska_alternatywa	0	RMF Polska alternatywa.png
+RMF Polski hip hop	https://rs102-krk.rmfstream.pl/rmf_trend_sounds	0	RMF Polski hip hop.png
+RMF Poplista	https://rs202-krk.rmfstream.pl/rmf_poplista	0	RMF Poplista.png
+RMF Przeboje lata 2026	https://rs103-krk.rmfstream.pl/rmf_top4	0	RMF Przeboje lata 2026.png
+RMF Przebój roku 2025	https://rs103-krk.rmfstream.pl/rmf_przeboj_roku	0	RMF Przebój roku 2025.png
+RMF Rock	https://rs103-krk.rmfstream.pl/rmf_rock	0	RMF Rock.png
+RMF Rock progresywny	https://rs103-krk.rmfstream.pl/rmf_rock_progresywny	0	RMF Rock progresywny.png
+RMF Słoneczne przeboje	https://rs102-krk-cyfronet.rmfstream.pl/rmf_sloneczne_przeboje	0	RMF Słoneczne przeboje.png
+RMF Styl	https://rs202-krk-cyfronet.rmfstream.pl/rmf_styl	0	RMF Styl.png
+RMF Świąteczne nowości 2026	https://rs103-krk.rmfstream.pl/rmf_top	0	RMF Świąteczne nowości 2026.png
+RMF Święta	https://rs103-krk.rmfstream.pl/rmf_swieta	0	RMF Święta.png
+RMF Top 1000	https://rs103-krk.rmfstream.pl/rmf_top10	0	RMF Top 1000.png
+RMF Top 2026 disco polo	https://rs103-krk.rmfstream.pl/rmf_top2	0	RMF Top 2026 disco polo.png
+RMF Top 30 święta	https://rs103-krk.rmfstream.pl/rmf_top_30_swieta	0	RMF Top 30 święta.png
+RMF True Crime	https://rs103-krk.rmfstream.pl/rmf_true_crime	0	RMF True Crime.png
+RMF Viral	https://rs103-krk.rmfstream.pl/rmf_bravo	0	RMF Viral.png
+RMF W kuchni	https://rs103-krk.rmfstream.pl/rmf_w_kuchni	0	RMF W kuchni.png
+RMF24 WROCŁAW	https://rs103-krk.rmfstream.pl/rmf_24_wroc	0	RMF24 WROCŁAW.png
+RMF - Lista Przebojów Muzyki Filmowej RMF Classic	https://rs103-krk.rmfstream.pl/rmf_top3	0	RMF - Lista Przebojów Muzyki Filmowej RMF Classic.png
+RMF Classic Hans Zimmer	https://rs103-krk.rmfstream.pl/rmf_classicplus_zim	0	RMF Classic Hans Zimmer.png
+RMF Classic John Williams	https://rs103-krk.rmfstream.pl/rmf_classicplus_wil	0	RMF Classic John Williams.png
+Chillizet Covers	https://ch.cdn.eurozet.pl/CHICOV.mp3	0	Chillizet Covers.png
+Chillizet Jazz	http://chi.cdn.eurozet.pl/CHIJAZ.mp3	0	Chillizet Jazz.png
+Chillizet Ladies	https://ch.cdn.eurozet.pl/CHILAD.mp3	0	Chillizet Ladies.png
+Chillizet Soul	https://ch.cdn.eurozet.pl/CHISOU.mp3	0	Chillizet Soul.png
+Chillizet World Jazz	https://ch.cdn.eurozet.pl/CHIWJZ.mp3	0	Chillizet World Jazz.png
+Meloradio Fast Songs	https://ml.cdn.eurozet.pl/MELFST.mp3	0	Meloradio Fast Songs.png
+Meloradio Hot Dance	http://ml.cdn.eurozet.pl/MELHDN.mp3	0	Meloradio Hot Dance.png
+Radio ZET 2000	https://zt.cdn.eurozet.pl/ZET200.mp3	0	Radio ZET 2000.png
+Radio ZET 80	https://zt.cdn.eurozet.pl/ZET080.mp3	0	Radio ZET 80.png
+Radio ZET 90	https://zt.cdn.eurozet.pl/ZET090.mp3	0	Radio ZET 90.png
+Radio ZET Dla Dzieci	https://zt.cdn.eurozet.pl/ZETKID.mp3	0	Radio ZET Dla Dzieci.png
+Radio ZET do biegania	http://zt.cdn.eurozet.pl/ZETDBG.mp3	0	Radio ZET do biegania.png
+Radio ZET Impreza	https://zt.cdn.eurozet.pl/ZETPAR.mp3	0	Radio ZET Impreza.png
+Radio ZET Kolędy	https://zt.cdn.eurozet.pl/ZETKOL.mp3	0	Radio ZET Kolędy.png
+Radio ZET Latino	https://ch.cdn.eurozet.pl/ZETLTN.mp3	0	Radio ZET Latino.png
+Radio ZET Live	https://zt.cdn.eurozet.pl/ZETLIV.mp3	0	Radio ZET Live.png
+Radio ZET Love	https://zt.cdn.eurozet.pl/ZETLOV.mp3	0	Radio ZET Love.png
+Radio ZET na Rower	https://zt.cdn.eurozet.pl/ZETNAR.mp3	0	Radio ZET na Rower.png
+Radio ZET na Święta	https://zt.cdn.eurozet.pl/ZETSWI.mp3	0	Radio ZET na Święta.png
+Radio ZET Po Polsku	https://zt.cdn.eurozet.pl/ZETPL1.mp3	0	Radio ZET Po Polsku.png
+Radio ZET Pop Rock	https://zt.cdn.eurozet.pl/ZETPRK.mp3	0	Radio ZET Pop Rock.png
+ESKA FITNESS	https://waw.ic.smcdn.pl/6150-1.aac	0	ESKA FITNESS.png
+ESKA GORĄCA 100	https://waw.ic.smcdn.pl/6120-1.aac	0	ESKA GORĄCA 100.png
+ESKA GORĄCA 20	https://waw.ic.smcdn.pl/6130-1.aac	0	ESKA GORĄCA 20.png
+ESKA K-POP	https://waw.ic.smcdn.pl/6310-1.aac	0	ESKA K-POP.png
+ESKA LIVE REMIX	https://waw.ic.smcdn.pl/6270-1.aac	0	ESKA LIVE REMIX.png
+ESKA LOVE	https://waw.ic.smcdn.pl/6280-1.aac	0	ESKA LOVE.png
+ESKA TOY STORY Radio	https://waw.ic.smcdn.pl/6300-1.aac	0	ESKA TOY STORY Radio.png
+ESKA TYLKO NOWE	https://waw.ic.smcdn.pl/6050-1.aac	0	ESKA TYLKO NOWE.png
+ESKA Xmas	https://waw.ic.smcdn.pl/6210-1.aac	0	ESKA Xmas.png
+ESKA’00	https://waw.ic.smcdn.pl/6160-1.aac	0	ESKA’00.png
+ESKA’10	https://waw.ic.smcdn.pl/6170-1.aac	0	ESKA’10.png
+ESKA’20	https://waw.ic.smcdn.pl/6240-1.aac	0	ESKA’20.png
+ESKA2 Dla Dzieci	https://waw.ic.smcdn.pl/6220-1.aac	0	ESKA2 Dla Dzieci.png
+ESKA2 Gorąca polska 20	https://waw.ic.smcdn.pl/6110-1.aac	0	ESKA2 Gorąca polska 20.png
+ESKA2 Polskie Na Czasie	https://waw.ic.smcdn.pl/6230-1.aac	0	ESKA2 Polskie Na Czasie.png
+ESKA2 Wehikuł czasu	https://waw.ic.smcdn.pl/6320-1.aac	0	ESKA2 Wehikuł czasu.png
+Nowy Rock	https://waw.ic.smcdn.pl/6060-1.aac	0	Nowy Rock.png
+Radio Super Express	https://waw.ic.smcdn.pl/6260-1.aac	0	Radio Super Express.png
+Rocktoberfest	https://waw.ic.smcdn.pl/6200-1.aac	0	Rocktoberfest.png
+vibe fm	https://waw.ic.smcdn.pl/6490-1.aac	0	vibe fm.png
+VOX Best Lista	https://waw.ic.smcdn.pl/6100-1.aac	0	VOX Best Lista.png
+VOX Dance	https://waw.ic.smcdn.pl/6180-1.aac	0	VOX Dance.png
+VOX DJ Mix	https://waw.ic.smcdn.pl/6020-1.aac	0	VOX DJ Mix.png
+VOX FM Best lista 2025	https://waw.ic.smcdn.pl/6080-1.aac	0	VOX FM Best lista 2025.png
+VOX XMAS	https://waw.ic.smcdn.pl/6330-1.aac	0	VOX XMAS.png
+Radio Białystok	https://stream3.nadaje.com:8075/radiobialystok	0	Radio Białystok.png
+Radio Gorzów	http://stream02.radiogorzow.pl:10115	0	Radio Gorzów.png
+Radio Opole	https://audio.radio.opole.pl/ro1aac	0	Radio Opole.png
+Radio Opole 2 Kultura	http://193.47.151.4:8060/1	0	Radio Opole 2 Kultura.png
+Radio Szczecin Extra	https://stream3.nadaje.com:8201/szczecinextra	0	Radio Szczecin Extra.png
+Radio Wrocław Kultura	http://stream4.nadaje.com:9230/rwkultura	0	Radio Wrocław Kultura.png
+Radio Zielona Góra	https://stream4.nadaje.com:10122/rzg-20kbps.aac	0	Radio Zielona Góra.png
+Radio Kielce	https://streaming.g-news.pl:8030/rk2	0	Radio Kielce.png
+Radio Lublin	https://streaming.radio.lublin.pl:8843/128k	0	Radio Lublin.png
+Radio Szczecin	https://stream4.nadaje.com:11987/prs	0	Radio Szczecin.png
+Radio Wrocław	http://stream4.nadaje.com:9240/prw	0	Radio Wrocław.png
+Radio Kołobrzeg	https://pallas.tkk.pl:8001/stream	0	Radio Kołobrzeg.png
+Antyradio Katowice	https://an.cdn.eurozet.pl/ant-kat.mp3	0	Antyradio Katowice.png
+Antyradio Zaraz Będzie Ciemno	https://an.cdn.eurozet.pl/ANTPAR.mp3	0	Antyradio Zaraz Będzie Ciemno.png
+Chillizet online Warszawa	https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/chillizet.livx?audio=5	0	Chillizet online Warszawa.png
+Meloradio Poznań	https://ml.cdn.eurozet.pl/mel-poz.mp3	0	Meloradio Poznań.png
+Radio ZET Dance	https://playerservices.streamtheworld.com/api/livestream-redirect/ZET_DANCEAAC.aac	0	Radio ZET Dance.png
+OFF Radio Kraków	http://stream2.nadaje.com:13332/offradiokrakow	0	OFF Radio Kraków.png
+Polskie Radio 24	http://mp3.polskieradio.pl:8080/;	0	Polskie Radio 24.png
+Polskie Radio Chopin	http://stream3.polskieradio.pl:8910/;	0	Polskie Radio Chopin.png
+Polskie Radio Dla Zagranicy	http://stream3.polskieradio.pl:8914/;	0	Polskie Radio Dla Zagranicy.png
+Polskie Radio Dzieciom	http://stream3.polskieradio.pl:8916/;	0	Polskie Radio Dzieciom.png
+Radio Freee	https://streaming.radio.lublin.pl:8843/radiofreee	0	Radio Freee.png
+Radio Gdańsk	http://stream.task.gda.pl:8000/rg1	0	Radio Gdańsk.png
+Radio Gdańsk Regiony	http://stream.task.gda.pl:8000/rg4	0	Radio Gdańsk Regiony.png
+Radio Katowice	https://stream4.nadaje.com:9213/radiokatowice	0	Radio Katowice.png
+Radio Koszalin	https://stream6.nadaje.com:8503/	0	Radio Koszalin.png
+Radio Kraków Kultura	https://stream4.nadaje.com:9777/RKKultura	0	Radio Kraków Kultura.png
+Radio Kraków Sportowy	http://stream3.nadaje.com:9128/radiokrakow	0	Radio Kraków Sportowy.png
+Radio Łódź	http://217.113.224.171:80/RadioLodz-1-HQ.aac	0	Radio Łódź.png
+Radio Łódź Extra	http://217.113.224.171:80/RadioLodz-2-HQ.aac	0	Radio Łódź Extra.png
+Radio Łódź Nad Wartą	http://217.113.224.171:80/RadioLodz-NW-HQ.aac	0	Radio Łódź Nad Wartą.png
+Radio Olsztyn	https://rostr1.radioolsztyn.pl:8443/RO	0	Radio Olsztyn.png
+Radio Poland	http://mp3.polskieradio.pl:8908/;	0	Radio Poland.png
+Radio Rzeszów	https://streaming.g-news.pl:8040/rzeszow	0	Radio Rzeszów.png
+Radio Słupsk	https://stream4.nadaje.com:10335/	0	Radio Słupsk.png
+Radio Zachód	http://stream02.zachod.pl:10113	0	Radio Zachód.png
+Studio Kołobrzeg	https://stream3.nadaje.com:8079/	0	Studio Kołobrzeg.png
+Українське радіо	https://stream85.polskieradio.pl/radio_ukraina/ukraina.stream/playlist.m3u8	0	Українське радіо.png
 #FAVORITES
 https://n05-eu3.rcs.revma.com/uwey4ye0gfcwv?rj-ttl=5&rj-tok=AAABohKHLLUAtso1eAP2GGaJ7w&n=81edfcdf728f0d808210
 https://zt.cdn.eurozet.pl/ZETHIT.mp3
@@ -129,7 +281,7 @@ https://rs6-krk2.rmfstream.pl/rmf_fm
 https://zt01.cdn.eurozet.pl/zet-net.mp3?redirected=01
 https://waw.ic.smcdn.pl/2070-1.mp3
 https://an02.cdn.eurozet.pl/ant-web.mp3
-https://rs103-krk.rmfstream.pl/rmf_maxxx
+https://rs103-krk.rmfstream.pl/rmf_maxxx_poz
 https://n-11-26.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0
 https://radiostream.pl/tuba9000-1.mp3
 https://rs9-krk2-cyfronet.rmfstream.pl/80S

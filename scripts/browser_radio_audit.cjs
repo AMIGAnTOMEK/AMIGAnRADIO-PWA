@@ -14,7 +14,7 @@ const engine=process.env.AUDIT_ENGINE||'both';
 const seconds=integer(process.env.AUDIT_SECONDS||20,20,300,'seconds');
 const workers=integer(process.env.AUDIT_WORKERS||3,1,3,'workers');
 const names=(process.env.AUDIT_NAMES||'').split('\n').map(s=>s.trim().toLocaleLowerCase('pl')).filter(Boolean);
-assert(['test','all'].includes(scope),'Invalid scope');
+assert(['test','all','new'].includes(scope),'Invalid scope');
 assert(['wasm','standard','direct','both'].includes(engine),'Invalid engine');
 fs.mkdirSync(out,{recursive:true});
 const log=path.join(out,'results.jsonl');fs.writeFileSync(log,'');
@@ -46,6 +46,7 @@ async function runStation(browser,station,requested){
    const s=stations.find(s=>s.name===station.name&&s.url===station.url);
    if(!s)throw Error('Station disappeared from app playlist');
    wasmEnabled=requested==='wasm';
+   aacWasmEnabled=requested==='wasm';
    $('autoTestDirect089').checked=requested==='direct';
    // Set a long test slot, then stop independently after the requested observed playback.
    // Preserve the production decoder, source selection, RDS and fallback code.
@@ -59,7 +60,7 @@ async function runStation(browser,station,requested){
    if(!i&&!r)throw Error('Missing test evidence');
    const events=i?.events||r.events||[];
    const summary=i?autoTestSummary(events,i.titles,i.playingMs):r;
-   const playback={status:mode,context:ctx?.state||'none',position:audio?.currentTime??null,bridgePaused:wasmBridge?.element.paused??null,wasm:!!wasmSession,display:$('songTitle').textContent};
+   const playback={status:mode,context:ctx?.state||'none',position:audio?.currentTime??null,bridgePaused:wasmBridge?.element.paused??null,wasm:!!wasmSession,display:$('songTitle').textContent,sourcePCM:sourcePcm,outputSampleRate:ctx?.sampleRate??null};
    const actualModes=[...new Set(events.filter(e=>['PLAYING','DSP_CONFIRMED','WASM_PCM_CONFIRMED'].includes(e.result)).map(e=>e.result==='WASM_PCM_CONFIRMED'?'WASM':e.mode==='DSP'?'STANDARD_DSP':'HTML5_DIRECT'))];
    const network=events.filter(e=>['START','WASM_START','WASM_HTTP','PLAYING','FAILED','WASM_FALLBACK','DSP_NO_SIGNAL','WASM_PCM_CONFIRMED','DSP_CONFIRMED','RDS_PRIMARY_RESULT','RDS_DIRECT_082_RESULT','RDS_WORKER_RESULT','RDS_SCHEDULE_CACHE','RDS_SCHEDULE_READY'].includes(e.result));
    const observedMs=Math.round(i?.playingMs??r.playingMs??0);
@@ -76,7 +77,7 @@ async function main(){
  const results=[];
  try{
   const {context,page}=await open(browser);
-  const all=await page.evaluate(scope=>stations.filter(s=>scope==='all'||isTestStation(s)).map(s=>({name:s.name,url:s.url})),scope);
+  const all=await page.evaluate(scope=>stations.filter(s=>scope==='all'||(scope==='new'?isImported090(s):isTestStation(s))).map(s=>({name:s.name,url:s.url})),scope);
   await context.close();
   const stations=all.filter(s=>!names.length||names.includes(s.name.toLocaleLowerCase('pl')));
   if(names.length){const missing=names.filter(n=>!stations.some(s=>s.name.toLocaleLowerCase('pl')===n));assert(!missing.length,'Unknown station(s) in scope: '+missing.join(', '));}
@@ -89,7 +90,7 @@ async function main(){
    while(next<tasks.length){
     const idx=next++;const [s,m]=tasks[idx];
     const r=await runStation(browser,s,m);results.push(r);fs.appendFileSync(log,JSON.stringify(r)+'\n');
-    console.log(JSON.stringify({station:r.station,requested:r.requested,status:r.status,observedMs:r.observedMs,actualModes:r.actualModes,pcm:r.summary?.pcm,rds:r.summary?.rds,tracks:r.summary?.tracks,programmes:r.summary?.programmes,diagnostics:r.diagnostics}));
+    console.log(JSON.stringify({station:r.station,requested:r.requested,status:r.status,observedMs:r.observedMs,actualModes:r.actualModes,pcm:r.summary?.pcm,sourcePCM:r.playback?.sourcePCM,outputSampleRate:r.playback?.outputSampleRate,rds:r.summary?.rds,tracks:r.summary?.tracks,programmes:r.summary?.programmes,diagnostics:r.diagnostics}));
    }
   }));
  }finally{await browser.close();}

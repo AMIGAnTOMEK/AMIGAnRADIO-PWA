@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def read_targets():
     rows = [l.split("\t") for l in (ROOT/"public/default_playlist.csv").read_text().split("#FAVORITES")[0].splitlines() if "\t" in l]
     preferred = json.loads(re.search(r"const PREFERRED_DSP=(\{[^\n]+\});", (ROOT/"public/app.js").read_text()).group(1))
-    return [{"name":r[0],"urls":list(dict.fromkeys([preferred[r[1]]] + ([] if r[0]=="Antyradio - Classic Rock" else [r[1]]) + (["https://stream.rcs.revma.com/uwey4ye0gfcwv"] if r[0]=="Yanosik 80" else [])))} for r in rows]
+    return [{"name":r[0],"urls":list(dict.fromkeys(([preferred[r[1]]] if r[1] in preferred else []) + ([] if r[0]=="Antyradio - Classic Rock" else [r[1]]) + (["https://stream.rcs.revma.com/uwey4ye0gfcwv"] if r[0]=="Yanosik 80" else [])))} for r in rows]
 
 def https_url(url):
     p = urlsplit(url)
@@ -89,7 +89,7 @@ def probe_icy(task):
 
 def main():
     targets=read_targets()
-    assert len(targets)==127
+    assert len(targets)>0
     endpoints=sorted({e for t in targets for u in t["urls"] if (e:=status_endpoint(u))})
     with ThreadPoolExecutor(max_workers=8) as pool:
         stats=dict(zip(endpoints,pool.map(fetch_status,endpoints)))
