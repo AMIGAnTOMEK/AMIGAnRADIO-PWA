@@ -2103,7 +2103,25 @@ function cachedWorker083(id,now=Date.now()){
  const value=workerCache083.get(id);
  return value?.title&&Number.isFinite(value.expiresAt)&&value.expiresAt>now?value:emptyMeta('WORKER_COOLDOWN_NO_FRESH_CACHE');
 }
+// Exact station and primary mount verified by three comparisons (48565995469).
+const RMF_URADIO_HISTORY_097={"RMF Disco polo":{"url":"https://rs103-krk.rmfstream.pl/rmf_disco_polo","uid":83,"rmfId":"110"},"RMF - FRESH Polskie":{"url":"https://rs103-krk.rmfstream.pl/rmf_top20","uid":165,"rmfId":"271"},"RMF MAXX Dance":{"url":"https://rs103-krk.rmfstream.pl/rmf_maxx_dance","uid":113695,"rmfId":"272"},"RMF - TOP 100 Muzyki Filmowej":{"url":"https://rs103-krk.rmfstream.pl/rmf_top11","uid":113674,"rmfId":"245"},"RMF Crush":{"url":"https://rs103-krk.rmfstream.pl/rmf_top9","uid":113679,"rmfId":"243"}};
+function rmfUradioHistory097(x){
+ const m=RMF_URADIO_HISTORY_097[x?.station];
+ return x?.type==='rmf'&&m&&m.url===x.url&&m.rmfId===String(x.id)?{type:'uradio-rmf-history',id:'https://uradio.pl/api/widget/'+m.uid+'/playlist?offset=0',station:x.station,url:x.url}:null;
+}
+function parseRmfUradioHistory097(j,now=Date.now()){
+ const rows=arr(j?.songs).filter(v=>v&&Number.isSafeInteger(v.time)&&v.time>0).sort((a,b)=>b.time-a.time);
+ const a=rows[0];if(!a||!freshAge(now/1000-a.time,300))return emptyMeta('RMF_URADIO_HISTORY_STALE');
+ // Verified reversed fields on these five specific channels. Do not infer a live track from playlist history.
+ const artist=cleanRds(a.song),title=cleanRds(a.artist);
+ const noise=v=>!v||/^(?:unknown|now playing info goes here|ad|reklam[ay]|jingiel|jingle|\d+|null|historia utworów|playlista|lista utworów|now playing)$/i.test(v)||/^https?:\/\/|^www\./i.test(v);
+ if(noise(artist)||noise(title))return emptyMeta('RMF_URADIO_HISTORY_NO_TRACK');
+ const r=fullMeta(artist,title);if(!r.title)return r;
+ const w=warsawTime(a.time*1000),at=uradioDay(a.time*1000)+'T'+String(Math.floor(w.minute/60)).padStart(2,'0')+':'+String(w.minute%60).padStart(2,'0');
+ return {...r,kind:'history',at,reason:'OK_RMF_URADIO_HISTORY'};
+}
 function nativeRdsTrials081(x){
+ const ur=rmfUradioHistory097(x);if(ur)return [ur];
  if(x.type==='hit-official'&&x.url==='http://oxr85.internetdsl.tpnet.pl:8000/;')return [{type:'hit-orb',id:'https://scraper2.onlineradiobox.com/pl.radiohit1076?l=0'}];
  if(x.type==='krakow'&&x.url==='https://stream3.nadaje.com:9117/radiokrakow')return [{type:'media-panel-081',id:'https://malopolskie-media.info/playlista/teraz.html',path:'/playlista/lokalne/radio-krakow.html'},{type:'krakow-schedule-081',id:'https://radiokrakow.pl/api/schedule'}];
  if(x.type==='kolor'&&x.url==='https://stream.rcs.revma.com/zbq79057xd3vv')return [{type:'media-panel-081',id:'https://malopolskie-media.info/playlista/teraz.html',path:'/playlista/lokalne/radio-kolor.html'}];
@@ -2157,6 +2175,7 @@ async function fetchBroadcaster(x,controller){
   if(x.type==='folk-schedule-081')return parseFolkSchedule081(JSON.parse(await fetchBroadcasterText(u,controller)));
   if(x.type==='orb-rmf')return parseOrbRmf(x,JSON.parse(await fetchBroadcasterText(u,controller,32768)));
   if(x.type==='uradio')return parseUradio(JSON.parse(await fetchBroadcasterText(u+'&day='+uradioDay(),controller,262144)));
+  if(x.type==='uradio-rmf-history')return {...parseRmfUradioHistory097(JSON.parse(await fetchBroadcasterText(u,controller,262144))),source:u};
   if(x.type==='gniezno-shoutcast')return parseGniezno(JSON.parse(await fetchBroadcasterText(u,controller,32768)));
   if(x.type==='maxx'){const j=await sandboxJsonp(MAXX_METADATA_URL,'fdData',controller.signal);return j?parseMaxx(j):emptyMeta('MAXX_JSONP_UNAVAILABLE')}
   if(x.type==='rmf')u='https://api.rmfon.pl/stations/'+x.id+'/playlist';
