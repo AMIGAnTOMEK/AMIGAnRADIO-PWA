@@ -721,11 +721,6 @@
       "picon": "Radio Łódź.png"
     },
     {
-      "name": "Radio Łódź Extra",
-      "url": "http://217.113.224.171:80/RadioLodz-2-HQ.aac",
-      "picon": "Radio Łódź Extra.png"
-    },
-    {
       "name": "Radio Łódź Nad Wartą",
       "url": "http://217.113.224.171:80/RadioLodz-NW-HQ.aac",
       "picon": "Radio Łódź Nad Wartą.png"
@@ -1247,7 +1242,6 @@
       "Radio Kraków Kultura.png",
       "Radio Lublin.png",
       "Radio Łódź.png",
-      "Radio Łódź Extra.png",
       "Radio Łódź Nad Wartą.png",
       "Radio Olsztyn.png",
       "Radio Rzeszów.png",
