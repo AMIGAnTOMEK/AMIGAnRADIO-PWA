@@ -1700,6 +1700,21 @@ const RMF_ORB_VERIFIED = {
   "url": "https://rs103-krk.rmfstream.pl/rmf_top3",
   "alias": "pl.maxxx2019",
   "orbId": 88921
+ },
+ "RMF Classic rock": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_classic_rock",
+  "alias": "pl.rfmclassicrock",
+  "orbId": 1514
+ },
+ "RMF Mainstage": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_club",
+  "alias": "pl.rfmclub",
+  "orbId": 1511
+ },
+ "RMF Top 2026 disco polo": {
+  "url": "https://rs103-krk.rmfstream.pl/rmf_top2",
+  "alias": "pl.2019discopolo",
+  "orbId": 88927
  }
 };
 function orbRmfSource(s){const x=RMF_ORB_VERIFIED[s.name];return x&&x.url===s.url?{...x,type:'orb-rmf',id:'https://scraper.onlineradiobox.com/'+x.alias,station:s.name}:null}
@@ -1711,6 +1726,8 @@ function parseOrbRmf(x,j,now=Date.now()){
  // A station-specific programme identifier is not a song title.
  if(x.alias==='pl.maxxx2019'&&x.orbId===88921&&x.station==='RMF - Lista Przebojów Muzyki Filmowej RMF Classic'){
   const parts=title.split(/\s+-\s+/);
+  // The broadcaster sometimes sends the same internal selector on both sides.
+  if(parts.length===2&&parts[0]===parts[1]&&/^[A-Za-z][A-Za-z0-9]{2,15}$/.test(parts[0])&&/\d/.test(parts[0]))return emptyMeta('ORB_TECHNICAL_CODE');
   if(parts.length===2&&((/^ZLPMF\d+$/i.test(parts[1])&&/^Lista Przebojów Muzyki Filmowej$/i.test(parts[0]))||(/^ZLPMF\d+$/i.test(parts[0])&&/^Lista Przebojów Muzyki Filmowej$/i.test(parts[1]))))return programmeMeta('Lista Przebojów Muzyki Filmowej');
  }
  // The raw title is verified against the actual ICY stream; ORB enrichment can abbreviate credits.
