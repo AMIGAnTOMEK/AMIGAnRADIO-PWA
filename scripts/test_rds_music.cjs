@@ -520,7 +520,9 @@ test('0.1.91 regional Worker routes validate exact stream, antenna and metadata 
  assert.equal(sandbox.parseWorker082(west,q,now).kind,'programme');
  assert.equal(sandbox.parseWorker082(east,q,now).title,'');
  assert.equal(sandbox.parseWorker082(west,{...q,station:'Polskie Radio dla Zagranicy – Wschód'},now).title,'');
- const uk=station('Українське радіо');assert.equal(sandbox.noMetadata(uk),true);
+ const noMetadata=vm.runInContext('noMetadata',sandbox);
+ const uk=station('Українське радіо');assert.equal(noMetadata(uk),true);
+ assert.equal(noMetadata({...uk,url:'https://example.test/other'}),false);
  assert.ok(!rows.some(x=>['Radio Łódź Extra','Radio Kraków Sportowy'].includes(x.name)));
 });
 
