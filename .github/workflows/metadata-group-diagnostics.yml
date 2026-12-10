@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/metadata-group-diagnostics.yml'
+      - 'scripts/probe_rmf_direct.py'
 permissions:
   contents: read
 jobs:
