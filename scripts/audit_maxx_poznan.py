@@ -28,29 +28,38 @@ def page(u):
     scripts=[up.urljoin(u,x) for x in re.findall(r'<script\b[^>]*\bsrc=["\']([^"\']+)',t,re.I)]
     refs=list(dict.fromkeys(re.findall(r"""https?://[^\s"'<>\\]+""",t)))
     return {'stage':'page',**r,'scripts':scripts[:25],'metadataRefs':[x for x in refs if re.search(r'playlist|now.?playing|api\.rmf|rmf_maxxx_poz|maxxxpoz',x,re.I)][:25]},scripts
-for u in pages:
-    r,s=page(u);emit(r)
-    if up.urlparse(u).hostname in ('rmfmaxx.pl','www.rmfmaxx.pl'):
-        for v in s[:12]:
-            host=up.urlparse(v).hostname or ''
-            if not (host in ('rmfmaxx.pl','www.rmfmaxx.pl','rmfon.pl','www.rmfon.pl') or host.endswith('.static.rmf.pl')):continue
-            if re.search(r'jquery|analytics|cookie|google|bootstrap',v,re.I):continue
-            rr,t=get(v,1500000)
-            hits=[]
-            for m in re.finditer(r'playlist|now.?playing|api\.rmfon|MAXXXPOZ|rmf_maxxx_poz',t,re.I):
-                hit=t[max(0,m.start()-80):m.end()+120]
-                if hit not in hits:hits.append(hit)
-                if len(hits)>=15:break
-            emit({'stage':'script',**rr,'hits':hits})
-# Standard public Icecast/Shoutcast status routes, not administration interfaces.
-hosts=['https://rs103-krk.rmfstream.pl','https://rs103-krk-cyfronet.rmfstream.pl']
-def status(u):
-    r,t=get(u,150000);d=j(t)
-    return {'stage':'status',**r,'json':isinstance(d,(dict,list)),'pozMention':bool(re.search(r'maxxxpoz|rmf_maxxx_poz|poznań',t,re.I)),'preview':t[:300]}
-with cf.ThreadPoolExecutor(max_workers=2) as p:
-    for x in p.map(status,[h+s for h in hosts for s in ['/status-json.xsl','/status.xsl','/stats?sid=1&json=1','/7.html']]):emit(x)
-for cycle in range(3):
-    with cf.ThreadPoolExecutor(max_workers=2) as p:
-        for x in p.map(official,['208','6']):emit({'cycle':cycle,**x})
-    if cycle<2:time.sleep(25)
-emit({'stage':'summary','note':'Official local and national snapshots do not establish equivalence; reject mismatches.'})
+# Follow only assets actually published by each public player.
+assets={}
+for u in pages[:4]:
+    r,urls=page(u);emit(r)
+    rr,body=get(u)
+    for match in re.finditer(r'playlist|now.?playing|postMessage|api\.rmf|MAXXXPOZ|rmf_maxxx_poz|<iframe',body,re.I):
+        if match.start()>0 and re.search(r'(?:src|url|endpoint|fetch|ajax|iframe|data-)',body[max(0,match.start()-120):match.end()+120],re.I):
+            emit({'stage':'html-hit','url':u,'hit':body[max(0,match.start()-100):match.end()+160]})
+            if match.start()>400000:break
+    for v in urls:
+        host=up.urlparse(v).hostname or ''
+        if host not in ('rmfmaxx.pl','www.rmfmaxx.pl','rmfon.pl','www.rmfon.pl','static.rmf.pl','kooradio.app'):continue
+        if re.search(r'jquery|analytics|cookie|google|bootstrap|swiper|iframeResizer|video?ads|piano|ClientRouter',v,re.I):continue
+        assets.setdefault(v,0)
+def inspect(v):
+    rr,t=get(v,2500000)
+    patterns=r'playlist|now.?playing|api\.rmfon|MAXXXPOZ|rmf_maxxx_poz|postMessage|StreamTitle|Icy-MetaData|icy-metaint|/api/|metadata|\.ajax\(|fetch\('
+    hits=[]
+    for m in re.finditer(patterns,t,re.I):
+        hit=t[max(0,m.start()-110):m.end()+180]
+        if hit not in hits:hits.append(hit)
+        if len(hits)>=35:break
+    imports=[]
+    for m in re.finditer(r"""(?:from\s*|import\s*\(\s*|import\s*)["'](\.?\.?/[^"']+\.js(?:\?[^"']*)?)["']""",t):
+        x=up.urljoin(v,m[1])
+        if up.urlparse(x).hostname==up.urlparse(v).hostname and x not in imports:imports.append(x)
+    emit({'stage':'script',**rr,'bytes':len(t),'hits':hits,'imports':imports[:15]})
+    return imports[:15]
+seen=set()
+for v in list(assets)[:20]:
+    seen.add(v)
+    for x in inspect(v):assets.setdefault(x,1)
+for v in [x for x in assets if x not in seen][:12]:
+    seen.add(v);inspect(v)
+emit({'stage':'summary','scriptsInspected':len(seen),'note':'Public source discovery only; observed routes require separate identity and CORS verification.'})
