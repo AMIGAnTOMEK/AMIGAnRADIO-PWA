@@ -1,0 +1,22 @@
+name: RMF 20 public stations - one-time directory contribution
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/tuneping_submit_20_once.py'
+permissions:
+  contents: read
+concurrency:
+  group: rmf-directory-contribution
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.event.head_commit.message == 'Submit verified missing RMF directory stations once [no-pwa-publish]' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RMF_DIRECTORY_WRITE: approved-20-2026-12-12
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m py_compile scripts/tuneping_submit_20_once.py
+      - run: python3 -u scripts/tuneping_submit_20_once.py
