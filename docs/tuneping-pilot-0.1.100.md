@@ -1,0 +1,3 @@
+# Tuneping pilot — 0.1.100
+
+RMF 20s only: user accepted the provider's metadata imperfections and requested 30-second polling for a longer test. Both the scheduler and persisted local throttle use the same interval. Keep the existing 900-request rolling local budget (7 h 30 min at nominal cadence), leaving 100 requests for other clients/monitoring on the same IP; provider's shared-IP limit remains authoritative. Keep the 429 Retry-After backoff, 180-second freshness and official RMF priority. The provider may still sample ICY at 60 seconds; polling cannot create fresher upstream data. No changes to other channels or our Cloudflare infrastructure. Recommend a 60-minute selected-station device test (approximately 120 requests at most).

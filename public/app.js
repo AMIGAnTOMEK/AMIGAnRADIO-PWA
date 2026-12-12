@@ -2144,10 +2144,12 @@ function parseTuneping099(j,now=Date.now()){
  if(!pair.title)return pair;
  return {...pair,reason:'OK_TUNEPING_RMF',expiresAt:confirmed+180000,detail:JSON.stringify({raw,confirmed_at:a.confirmed_at,method:a.method,confidence:a.confidence})};
 }
+const TUNEPING_POLL_MS=30000,TUNEPING_LOCAL_DAILY_BUDGET=900;
+function tunepingDue100(times,retryAt,now){return !(Number(retryAt)>now||times.length>=TUNEPING_LOCAL_DAILY_BUDGET||times.length&&now-times.at(-1)<TUNEPING_POLL_MS);}
 async function fetchTuneping099(controller){
  const now=Date.now(),state=read('tunepingBudget099',{})||{};
  const times=(Array.isArray(state.times)?state.times:[]).filter(t=>Number.isFinite(t)&&t>now-86400000&&t<=now);
- if(Number(state.retryAt)>now||times.length>=900||times.length&&now-times.at(-1)<60000)return emptyMeta('TUNEPING_COOLDOWN');
+ if(!tunepingDue100(times,state.retryAt,now))return emptyMeta('TUNEPING_COOLDOWN');
  times.push(now);write('tunepingBudget099',{times,retryAt:0});
  controller.rdsTrace?.(TUNEPING_099_URL,'REQUEST','Tuneping direct CORS');
  const response=await fetch(TUNEPING_099_URL,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
@@ -2401,7 +2403,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
      r.stability072=null;r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title='Tuneping: brak aktualnego utworu';$('tunepingCredit099').hidden=true;media(s);
      logAttempt(s,TUNEPING_099_URL,cors,attempt,started,'RDS_UNAVAILABLE','RMF/Tuneping: no valid track');
     }
-    schedule(60000);return;
+    schedule(TUNEPING_POLL_MS);return;
    }
    // Untimed metadata may be unchanged during an advert or a spoken break.
    if((['zpr','tuba','revma','parada','nasze','afera','maxx','gniezno-shoutcast'].includes(broadcaster.type)||result.source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'||broadcaster.type==='muzyczne-text'&&!result.source)&&result.title&&!result.kind){

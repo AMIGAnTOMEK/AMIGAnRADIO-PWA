@@ -634,3 +634,14 @@ test('0.1.99 RMF 20s Tuneping pilot, exact route and expiry',()=>{
  assert.equal(parse({station:{...row.station,stream_url:'https://example.test/other'}}).title,'');
  assert.equal(sandbox.parseTuneping099({data:[],missing:[row.station.id]},now).title,'');
 });
+
+test('0.1.100 Tuneping 30-second polling with retained local budget and backoff',()=>{
+ const now=Date.parse('2026-12-12T09:00:00Z'),due=sandbox.tunepingDue100;
+ assert.equal(due([],0,now),true);
+ assert.equal(due([now-29999],0,now),false);
+ assert.equal(due([now-30000],0,now),true);
+ assert.equal(due(Array(899).fill(now-30000),0,now),true);
+ assert.equal(due(Array(900).fill(now-30000),0,now),false);
+ assert.equal(due([],now+1,now),false);
+ assert.equal(due([],now,now),true);
+});
