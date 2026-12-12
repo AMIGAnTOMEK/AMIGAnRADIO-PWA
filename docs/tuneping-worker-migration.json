@@ -4,14 +4,16 @@
     "url": "https://stream3.nadaje.com:9117/radiokrakow",
     "id": "krakow",
     "uses_daily_schedule": false,
-    "status": "audit_required"
+    "status": "user_confirmed_programme",
+    "migration_target": "schedule_only"
   },
   {
     "name": "Muzyczne Radio",
     "url": "https://stream.rcs.revma.com/umvz3dg5072vv",
     "id": "muzyczne",
     "uses_daily_schedule": false,
-    "status": "audit_required"
+    "status": "user_accepted_partial",
+    "migration_target": "retain_partial_hide_display_suffix"
   },
   {
     "name": "Radio Jard",
@@ -39,7 +41,8 @@
     "url": "https://online.nasze.fm:8443/stream",
     "id": "nasze",
     "uses_daily_schedule": false,
-    "status": "audit_required"
+    "status": "user_confirmed_rds",
+    "migration_target": "verify_current_source_before_worker_removal"
   },
   {
     "name": "Radio Parada",
@@ -60,7 +63,8 @@
     "url": "https://stream2.nadaje.com:11141/rdc",
     "id": "rdc",
     "uses_daily_schedule": false,
-    "status": "audit_required"
+    "status": "user_confirmed_programme",
+    "migration_target": "schedule_only"
   },
   {
     "name": "Wasze Radio FM",

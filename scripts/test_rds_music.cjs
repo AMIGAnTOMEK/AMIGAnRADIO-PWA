@@ -658,3 +658,11 @@ test('0.1.102 exact RMF Tuneping routes, shared quota and cross-station isolatio
  assert.equal(configs.length,21);assert.equal(new Set(configs.map(s=>s.uuid)).size,21);
  for(const s of configs){assert.ok(csv.includes(s.name+'\t'+s.url+'\t'),s.name);const primary=sandbox.broadcasterSource(s),route=sandbox.tunepingRoute099(primary);assert.ok(route,s.name);assert.equal(route.uuid,s.uuid);assert.equal(sandbox.workerId082(s),null);assert.equal(sandbox.nativeRdsTrials081(primary)[0].id,route.id);assert.equal(sandbox.tunepingRoute099({...primary,id:'0'}),null);const now=Date.parse('2026-12-12T14:00:00Z'),row={station:{id:s.uuid,name:s.directoryName,stream_url:s.url},raw_title:'Song - Artist',artist:'Song',title:'Artist',classification:'song',method:'icy',confirmed_at:new Date(now).toISOString(),is_stale:false};assert.equal(sandbox.parseTuneping099({data:[row],missing:[]},now,s).title,'Artist – Song');assert.equal(sandbox.parseTuneping099({data:[{...row,station:{...row.station,id:'wrong'}}]},now,s).title,'');assert.equal(sandbox.parseTuneping099({data:[{...row,is_stale:true}]},now,s).title,'');}
 });
+
+test('Muzyczne Radio partial RDS display omits suffix without changing diagnostics',()=>{
+ const s={name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'},r={title:'Artist',kind:'partial'};
+ assert.equal(sandbox.nonTrackDisplay085(r,s),'Artist');
+ assert.equal(sandbox.nonTrackDisplay085(r,{...s,url:'https://example.test/other'}),'Artist (częściowe RDS)');
+ assert.equal(sandbox.nonTrackDisplay085({...r,kind:'history',at:'2026-12-12T12:30'},s),'Artist (ostatnio grano 12:30)');
+ assert.equal(sandbox.rankRds082(r),3);assert.equal(r.kind,'partial');
+});
