@@ -1,0 +1,177 @@
+[
+  {
+    "name": "Radio Kraków",
+    "url": "https://stream3.nadaje.com:9117/radiokrakow",
+    "id": "krakow",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Muzyczne Radio",
+    "url": "https://stream.rcs.revma.com/umvz3dg5072vv",
+    "id": "muzyczne",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Jard",
+    "url": "http://online.jard.pl:8744/jard1",
+    "id": "jard",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Folk Radio",
+    "url": "https://streaming.g-news.pl:8030/fr1",
+    "id": "folk",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Centrum",
+    "url": "http://shot4.inten.pl:8888/rcfm.mp3",
+    "id": "centrum",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Nasze Radio",
+    "url": "https://online.nasze.fm:8443/stream",
+    "id": "nasze",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Parada",
+    "url": "https://stream4.nadaje.com:15275/live",
+    "id": "parada",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Wnet",
+    "url": "http://audio.radiownet.pl:8000/stream",
+    "id": "wnet",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio dla Ciebie - RDC",
+    "url": "https://stream2.nadaje.com:11141/rdc",
+    "id": "rdc",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Wasze Radio FM",
+    "url": "https://sluchaj.link:5443/wasze",
+    "id": "wasze",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio 7",
+    "url": "https://stream.radio7.pl:443/radio7.mp3",
+    "id": "radioseven",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Park FM",
+    "url": "https://sluchaj2.radiopark.biz.pl:8443/stream",
+    "id": "park",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Warta",
+    "url": "https://s1.slotex.pl:7446/;",
+    "id": "warta",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Pop Radio",
+    "url": "https://sluchaj.link:5443/popradio",
+    "id": "pop",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Hit",
+    "url": "http://oxr85.internetdsl.tpnet.pl:8000/;",
+    "id": "hit",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Oko",
+    "url": "http://stream3.nadaje.com:8028/radiooko",
+    "id": "oko",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Bayer FM",
+    "url": "https://streaming.radio5.com.pl:8888/bayerfm",
+    "id": "bayer",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Katowice",
+    "url": "https://stream4.nadaje.com:9213/radiokatowice",
+    "id": "katowice",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Kraków Kultura",
+    "url": "https://stream4.nadaje.com:9777/RKKultura",
+    "id": "rkk",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Rzeszów",
+    "url": "https://streaming.g-news.pl:8040/rzeszow",
+    "id": "rzeszow",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Olsztyn",
+    "url": "https://rostr1.radioolsztyn.pl:8443/RO",
+    "id": "olsztyn",
+    "uses_daily_schedule": false,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Gdańsk",
+    "url": "http://stream.task.gda.pl:8000/rg1",
+    "id": "gdansk",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Gdańsk Regiony",
+    "url": "http://stream.task.gda.pl:8000/rg4",
+    "id": "gdanskregiony",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Radio Poland",
+    "url": "http://mp3.polskieradio.pl:8908/;",
+    "id": "prwest",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  },
+  {
+    "name": "Polskie Radio Dla Zagranicy",
+    "url": "http://stream3.polskieradio.pl:8914/;",
+    "id": "preast",
+    "uses_daily_schedule": true,
+    "status": "audit_required"
+  }
+]

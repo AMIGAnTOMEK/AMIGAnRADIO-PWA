@@ -414,9 +414,9 @@ function publishRds(r,title,source,timed=false){
  if(timed){r.lastTimed=Date.now();r.controller?.abort();}
  else if(r.lastTimed&&Date.now()-r.lastTimed<90000)return false;
  const changed=r.title!==title||r.kind!=='track';r.title=title;r.kind='track';if(!timed&&r.candidates.includes(source))r.preferred=source;confirmRds(r.station);noteStable072(r,title);recordAutoTestTitle(r,title,source);
- const attribution=$('tunepingCredit099');if(attribution)attribution.hidden=source!==TUNEPING_099_URL;
+ const attribution=$('tunepingCredit099');if(attribution)attribution.hidden=!isTunepingSource102(source);
  const music=!timed&&source===r.musicSource?.url?r.musicSource:null;
- const label=timed?'HLS ID3':source===TUNEPING_099_URL?'Tuneping':typeof source==='string'&&source.startsWith(WORKER_RDS_082_BASE)?'AMIGAnRADIO-RDS':source===MAXX_METADATA_URL?'RMF MAXX JSONP':source==='https://www.revma.com/api/stations/zbq79057xd3vv/now_playing/'?'Revma JSONP':source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'?'Revma JSONP':source==='https://malopolskie-media.info/playlista/teraz.html'?'Małopolskie-Media':source==='https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0'?'Online Radio Box':source==='https://uradio.pl/api/widget/16429/playlist?offset=0'?'URadio API':source==='https://a.tunzilla.com/http://stream3.nadaje.com:8012/stats?sid=1&json=1'?'SHOUTcast JSON':typeof source==='string'&&source.startsWith('https://scraper.onlineradiobox.com/pl.')?'Online Radio Box':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':broadcasterSource(r.station)?.id===source?'Oficjalne źródło':'ICY';
+ const label=timed?'HLS ID3':isTunepingSource102(source)?'Tuneping':typeof source==='string'&&source.startsWith(WORKER_RDS_082_BASE)?'AMIGAnRADIO-RDS':source===MAXX_METADATA_URL?'RMF MAXX JSONP':source==='https://www.revma.com/api/stations/zbq79057xd3vv/now_playing/'?'Revma JSONP':source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'?'Revma JSONP':source==='https://malopolskie-media.info/playlista/teraz.html'?'Małopolskie-Media':source==='https://scraper2.onlineradiobox.com/pl.muzycznerad?l=0'?'Online Radio Box':source==='https://uradio.pl/api/widget/16429/playlist?offset=0'?'URadio API':source==='https://a.tunzilla.com/http://stream3.nadaje.com:8012/stats?sid=1&json=1'?'SHOUTcast JSON':typeof source==='string'&&source.startsWith('https://scraper.onlineradiobox.com/pl.')?'Online Radio Box':music?.type==='tuba'?'Tuba API':music?.type==='revma-hls'?'HLS manifest':music?.type==='eurozet'?'Eurozet JSONP':music?.type==='eurozet-live'?'Eurozet Live JSON':music?.type==='zpr'?'ZPR API':music?.type==='radio357'?'Radio 357 API':music?.type==='weekend'?'Weekend FM API':r.statusSources?.has(source)?'Icecast JSON':broadcasterSource(r.station)?.id===source?'Oficjalne źródło':'ICY';
  $('songTitle').textContent=title;$('songTitle').title=music?.type==='tuba'?'Ostatni utwór zgłoszony przez Tuba API; może pozostać podczas przerw: '+title:label+' · '+title;media(r.station,title);
  if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_TITLE',label+'; title='+title);
  return true;
@@ -2122,26 +2122,29 @@ function parseRmfUradioHistory097(j,now=Date.now()){
  const w=warsawTime(a.time*1000),at=uradioDay(a.time*1000)+'T'+String(Math.floor(w.minute/60)).padStart(2,'0')+':'+String(w.minute%60).padStart(2,'0');
  return {...r,kind:'history',at,reason:'OK_RMF_URADIO_HISTORY'};
 }
-// RMF 20s pilot: exact station, title-first ICY format.
-const TUNEPING_099_STATION={name:'RMF 20s',url:'https://rs103-krk.rmfstream.pl/rmf_20s',uuid:'f175f5e9-c4b1-4f66-8eee-6da33b5bb397'};
+// RMF Tuneping routes: exact Radio Browser UUIDs; only RMF 20s device-validated.
+const TUNEPING_RMF_102=[{"name":"RMF 20s","directoryName":"RMF 20s","url":"https://rs103-krk.rmfstream.pl/rmf_20s","uuid":"f175f5e9-c4b1-4f66-8eee-6da33b5bb397","rmfId":"236","validated":true},{"name":"RMF - FMF CLASSIC","directoryName":"FMF CLASSIC","url":"https://rs103-krk.rmfstream.pl/rmf_classic_fmf","uuid":"d913bdbc-9c4d-4f4b-9274-bc8e1b408611","rmfId":"261","validated":false},{"name":"RMF Classic Czas skupienia","directoryName":"RMF Classic Czas skupienia","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_sku","uuid":"86aeb551-5c84-49d2-8ecf-785cbb5081e8","rmfId":"255","validated":false},{"name":"RMF Classic Klasyka z werwą","directoryName":"RMF Classic Klasyka z werwą","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_wer","uuid":"ae42c4cd-90ca-4702-be46-bb7d61db6cd5","rmfId":"253","validated":false},{"name":"RMF Classic Mindfulness","directoryName":"RMF Classic Mindfulness","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_min","uuid":"f4ad59e8-7ca0-4cf7-a479-43c8bfad3dc9","rmfId":"227","validated":false},{"name":"RMF Classic Morricone Westerny","directoryName":"RMF Classic Morricone Westerny","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_wes","uuid":"3034f0d5-0b34-43f7-9894-c040bf165f07","rmfId":"226","validated":false},{"name":"RMF Classic Muzyka Oscarowa","directoryName":"RMF Classic Muzyka Oscarowa","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_osc","uuid":"65e5345b-1721-4f55-8249-b6222d651bbe","rmfId":"250","validated":false},{"name":"RMF Classic Na pirackich wodach","directoryName":"RMF Classic Na pirackich wodach","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_pir","uuid":"e7d4952b-8993-4aac-8592-6d7ffef9f4c4","rmfId":"225","validated":false},{"name":"RMF Classic Śródziemie","directoryName":"RMF Classic Śródziemie","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_srd","uuid":"e401097d-4f41-40b7-9989-8d76287e17ed","rmfId":"223","validated":false},{"name":"RMF Classic Świat Czarodziejów","directoryName":"RMF Classic Świat Czarodziejów","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_cza","uuid":"45434cfc-0f85-4dfe-809d-fdc534d6db10","rmfId":"224","validated":false},{"name":"RMF Classic Tarantino","directoryName":"RMF Classic Tarantino","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_tar","uuid":"56fdc830-b5db-47ef-a850-e0947cac4cbb","rmfId":"254","validated":false},{"name":"RMF Classic Thor","directoryName":"RMF Classic Thor","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_tho","uuid":"27f144b5-51b3-4843-a5c1-8bd696075174","rmfId":"222","validated":false},{"name":"RMF Jesienny vibe","directoryName":"RMF Jesienny vibe","url":"https://rs103-krk.rmfstream.pl/rmf_top8","uuid":"4b3ada0b-fcd4-4c88-bf8d-8cb7abf88540","rmfId":"242","validated":false},{"name":"RMF Ladies","directoryName":"RMF Ladies","url":"https://rs103-krk.rmfstream.pl/rmf_ladies","uuid":"cd35f9e1-2ad4-4a92-9664-29a7a77410aa","rmfId":"239","validated":false},{"name":"RMF Leniwa niedziela","directoryName":"RMF Leniwa niedziela","url":"https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela","uuid":"0a64094b-d83a-4962-90db-32a60fd2c371","rmfId":"237","validated":false},{"name":"RMF Na wiosnę","directoryName":"RMF Na wiosnę","url":"https://rs103-krk.rmfstream.pl/rmf_top14","uuid":"980afea6-6448-48a3-aa4c-f7007cfc4950","rmfId":"248","validated":false},{"name":"RMF Top 1000","directoryName":"RMF Top 1000","url":"https://rs103-krk.rmfstream.pl/rmf_top10","uuid":"5c072efc-34c5-4988-8a75-bc922dcc2ffa","rmfId":"244","validated":false},{"name":"RMF True Crime","directoryName":"RMF True Crime","url":"https://rs103-krk.rmfstream.pl/rmf_true_crime","uuid":"475d6c24-b539-45d8-b540-0c6445179eda","rmfId":"266","validated":false},{"name":"RMF W kuchni","directoryName":"RMF W kuchni","url":"https://rs103-krk.rmfstream.pl/rmf_w_kuchni","uuid":"e6e5fa44-f2d2-49a5-89a6-7e0a268caa79","rmfId":"238","validated":false},{"name":"RMF Classic Hans Zimmer","directoryName":"RMF Classic Hans Zimmer","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_zim","uuid":"2401d6fe-9ad3-4424-ab19-9d7f4939d2ae","rmfId":"251","validated":false},{"name":"RMF Classic John Williams","directoryName":"RMF Classic John Williams","url":"https://rs103-krk.rmfstream.pl/rmf_classicplus_wil","uuid":"75f704f0-9234-44a3-ba13-114c0d73aee8","rmfId":"252","validated":false}];
+const TUNEPING_099_STATION=TUNEPING_RMF_102[0];
 const TUNEPING_MAX_AGE_SECONDS=300,TUNEPING_RMF_RETRY_MS=900000;
-const TUNEPING_099_URL='https://api.tuneping.com/v1/now-playing?station_ids='+TUNEPING_099_STATION.uuid+'&max_age_seconds='+TUNEPING_MAX_AGE_SECONDS;
+const tunepingUrl102=s=>'https://api.tuneping.com/v1/now-playing?station_ids='+s.uuid+'&max_age_seconds='+TUNEPING_MAX_AGE_SECONDS;
+const TUNEPING_099_URL=tunepingUrl102(TUNEPING_099_STATION);
+const isTunepingSource102=source=>typeof source==='string'&&TUNEPING_RMF_102.some(s=>tunepingUrl102(s)===source);
 function tunepingRoute099(x){
- const s=TUNEPING_099_STATION;
- return x?.type==='rmf'&&String(x.id)==='236'&&x.station===s.name&&x.url===s.url?{type:'tuneping-rmf-099',id:TUNEPING_099_URL,station:s.name,url:s.url}:null;
+ const s=x?.type==='rmf'&&TUNEPING_RMF_102.find(s=>String(x.id)===s.rmfId&&x.station===s.name&&x.url===s.url);
+ return s?{type:'tuneping-rmf-099',id:tunepingUrl102(s),station:s.name,url:s.url,uuid:s.uuid}:null;
 }
-function parseTuneping099(j,now=Date.now()){
- const s=TUNEPING_099_STATION,rows=Array.isArray(j?.data)?j.data.filter(x=>x?.station?.id===s.uuid):[];
+function parseTuneping099(j,now=Date.now(),s=TUNEPING_099_STATION){
+ const rows=Array.isArray(j?.data)?j.data.filter(x=>x?.station?.id===s.uuid):[];
  if(rows.length!==1||j?.missing?.includes(s.uuid))return emptyMeta('TUNEPING_MISSING');
  const a=rows[0],confirmed=Date.parse(a.confirmed_at);
  const detail=JSON.stringify({raw:cleanRds(a.raw_title),artist:cleanRds(a.artist),title:cleanRds(a.title),confirmed_at:cleanRds(a.confirmed_at),observed_at:cleanRds(a.observed_at),started_at:cleanRds(a.started_at),method:cleanRds(a.method),classification:cleanRds(a.classification),confidence:cleanRds(a.confidence),is_stale:a.is_stale===true,ageSeconds:Number.isFinite(confirmed)?Math.round((now-confirmed)/1000):null});
  const reject=reason=>({...emptyMeta(reason),detail});
- if(a.station.name!==s.name||a.station.stream_url!==s.url)return reject('TUNEPING_ID_MISMATCH');
+ if(![s.name,s.directoryName].includes(a.station.name)||a.station.stream_url!==s.url)return reject('TUNEPING_ID_MISMATCH');
  if(a.is_stale!==false||!freshAge((now-confirmed)/1000,TUNEPING_MAX_AGE_SECONDS)||now>=confirmed+TUNEPING_MAX_AGE_SECONDS*1000)return reject('TUNEPING_STALE');
  if(a.classification!=='song'||a.method!=='icy')return reject('TUNEPING_NO_SONG');
  const raw=cleanRds(a.raw_title),left=cleanRds(a.artist),right=cleanRds(a.title);
  const bad=v=>!v||/^(?:unknown|n\/a|none|null|reklam[ay]|jingle|live|now playing|RMF 20s|brak danych)$/i.test(v)||/^https?:\/\/|^www\./i.test(v);
- if(bad(left)||bad(right)||left===right)return reject('TUNEPING_NO_TRACK');
+ if(bad(left)||bad(right)||left===right||[s.name,s.directoryName].some(n=>[left,right].some(v=>v.toLocaleLowerCase('pl')===n.toLocaleLowerCase('pl'))))return reject('TUNEPING_NO_TRACK');
  const norm=v=>v.replace(/\s+[-–—]\s+/g,' – ');
  const pair=norm(raw)===norm(left+' – '+right)?fullMeta(right,left):norm(raw)===norm(right+' – '+left)?fullMeta(left,right):emptyMeta('TUNEPING_FORMAT_UNVERIFIED');
  if(!pair.title)return reject(pair.reason);
@@ -2149,13 +2152,16 @@ function parseTuneping099(j,now=Date.now()){
 }
 const TUNEPING_POLL_MS=30000,TUNEPING_LOCAL_DAILY_BUDGET=900;
 function tunepingDue100(times,retryAt,now){return !(Number(retryAt)>now||times.length>=TUNEPING_LOCAL_DAILY_BUDGET||times.length&&now-times.at(-1)<TUNEPING_POLL_MS);}
-async function fetchTuneping099(controller){
+async function fetchTuneping099(controller,x){
+ const s=TUNEPING_RMF_102.find(s=>s.uuid===x.uuid&&s.name===x.station&&s.url===x.url&&tunepingUrl102(s)===x.id);
+ if(!s)return emptyMeta('TUNEPING_ID_MISMATCH');
+ const endpoint=tunepingUrl102(s);
  const now=Date.now(),state=read('tunepingBudget099',{})||{};
  const times=(Array.isArray(state.times)?state.times:[]).filter(t=>Number.isFinite(t)&&t>now-86400000&&t<=now);
  if(!tunepingDue100(times,state.retryAt,now))return emptyMeta('TUNEPING_COOLDOWN');
  times.push(now);write('tunepingBudget099',{times,retryAt:0});
- controller.rdsTrace?.(TUNEPING_099_URL,'REQUEST','Tuneping direct CORS');
- const response=await fetch(TUNEPING_099_URL,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
+ controller.rdsTrace?.(endpoint,'REQUEST','Tuneping direct CORS');
+ const response=await fetch(endpoint,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
  if(response.status===429){
   const h=response.headers.get('Retry-After'),delay=h&&/^\d+$/.test(h)?Number(h)*1000:Date.parse(h||'')-Date.now();
   write('tunepingBudget099',{times,retryAt:Date.now()+Math.max(3600000,Number.isFinite(delay)?delay:0)});
@@ -2166,7 +2172,7 @@ async function fetchTuneping099(controller){
  const reader=response.body.getReader(),decoder=new TextDecoder();let raw='',size=0;
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>32768)return emptyMeta('TUNEPING_TOO_LARGE');raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();}
  finally{reader.cancel().catch(()=>{});}
- return {...parseTuneping099(JSON.parse(raw)),source:TUNEPING_099_URL};
+ return {...parseTuneping099(JSON.parse(raw),Date.now(),s),source:endpoint};
 }
 function nativeRdsTrials081(x){
  const tp=tunepingRoute099(x);if(tp)return [tp];
@@ -2224,7 +2230,7 @@ async function fetchBroadcaster(x,controller){
   if(x.type==='folk-schedule-081')return parseFolkSchedule081(JSON.parse(await fetchBroadcasterText(u,controller)));
   if(x.type==='orb-rmf')return parseOrbRmf(x,JSON.parse(await fetchBroadcasterText(u,controller,32768)));
   if(x.type==='uradio')return parseUradio(JSON.parse(await fetchBroadcasterText(u+'&day='+uradioDay(),controller,262144)));
-  if(x.type==='tuneping-rmf-099')return await fetchTuneping099(controller);
+  if(x.type==='tuneping-rmf-099')return await fetchTuneping099(controller,x);
   if(x.type==='uradio-rmf-history')return {...parseRmfUradioHistory097(JSON.parse(await fetchBroadcasterText(u,controller,262144))),source:u};
   if(x.type==='gniezno-shoutcast')return parseGniezno(JSON.parse(await fetchBroadcasterText(u,controller,32768)));
   if(x.type==='maxx'){const j=await sandboxJsonp(MAXX_METADATA_URL,'fdData',controller.signal);return j?parseMaxx(j):emptyMeta('MAXX_JSONP_UNAVAILABLE')}
@@ -2355,7 +2361,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
  const valid=()=>rdsSession===r&&seq===id&&(a?audio===a&&!a.paused:!!wasmSession&&mode==='play');
  let primarySeen=null,primaryAt=0,primaryNext=0;
  let primaryMisses092=0,tunepingOfficialNext=0;
- const tunepingPilot=!!tunepingRoute099(broadcaster);
+ const tunepingRoute=tunepingRoute099(broadcaster),tunepingPilot=!!tunepingRoute;
  const schedule=ms=>{if(valid())r.timer=setTimeout(poll,ms)};
  async function poll(){
   if(!valid())return;
@@ -2402,17 +2408,17 @@ function beginRds(s,a,url,id,cors,attempt,started){
    }
    if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return;}
    // Pilot: official RMF first, exact Tuneping fallback; no Worker.
-   if(tunepingRoute099(broadcaster)){
+   if(tunepingPilot){
     clearTimeout(r.workerExpiry082);
     if(result.title&&(!result.expiresAt||result.expiresAt>Date.now())&&publishRds(r,result.title,result.source||broadcaster.id)){
-     if(result.source===TUNEPING_099_URL){
+     if(result.source===tunepingRoute.id){
       logAttempt(s,result.source,cors,attempt,started,'RDS_TUNEPING_RESULT',result.reason+'; '+(result.detail||''));
       const expected=result.title,timedAt=r.lastTimed;
-      r.workerExpiry082=setTimeout(()=>{if(valid()&&r.title===expected&&r.lastTimed===timedAt){r.title='';r.kind=null;r.stability072=null;$('songTitle').textContent=s.name;$('songTitle').title='TUNEPING_STALE';$('tunepingCredit099').hidden=true;media(s);logAttempt(s,TUNEPING_099_URL,cors,attempt,started,'RDS_STALE','Tuneping freshness expired');}},Math.max(0,result.expiresAt-Date.now()));
+      r.workerExpiry082=setTimeout(()=>{if(valid()&&r.title===expected&&r.lastTimed===timedAt){r.title='';r.kind=null;r.stability072=null;$('songTitle').textContent=s.name;$('songTitle').title='TUNEPING_STALE';$('tunepingCredit099').hidden=true;media(s);logAttempt(s,tunepingRoute.id,cors,attempt,started,'RDS_STALE','Tuneping freshness expired');}},Math.max(0,result.expiresAt-Date.now()));
      }
     }else{
      r.stability072=null;r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title='Tuneping: brak aktualnego utworu';$('tunepingCredit099').hidden=true;media(s);
-     logAttempt(s,TUNEPING_099_URL,cors,attempt,started,'RDS_UNAVAILABLE','RMF/Tuneping: no valid track');
+     logAttempt(s,tunepingRoute.id,cors,attempt,started,'RDS_UNAVAILABLE','RMF/Tuneping: no valid track');
     }
     schedule(TUNEPING_POLL_MS);return;
    }

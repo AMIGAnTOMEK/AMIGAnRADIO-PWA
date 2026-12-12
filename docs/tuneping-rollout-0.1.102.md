@@ -1,0 +1,3 @@
+# Tuneping rollout 0.1.102
+
+All 20 newly submitted Radio Browser UUIDs are confirmed by readback in Actions run 48987974233. The 21 exact routes include RMF 20s. New channels have not been verified by Tuneping. Title-first ICY orientation is provisional for new RMF routes, and must be checked against actual playback/official metadata. Keep 30-second polling only for the active channel, global browser budget, 300-second freshness, 429 backoff, official RMF priority and 15-minute retry on failure. No own Worker for these 21. Regional Worker dependencies remain intact pending read-only verification of possible replacements, including 13 daily schedule routes; Tuneping is not a schedule provider. No regional submissions in this release.

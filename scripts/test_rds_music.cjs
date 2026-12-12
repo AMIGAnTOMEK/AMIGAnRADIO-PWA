@@ -652,3 +652,9 @@ test('0.1.101 Tuneping freshness and official retry configuration',()=>{
  assert.equal(vm.runInContext('TUNEPING_POLL_MS',sandbox),30000);
  assert.ok(vm.runInContext('TUNEPING_099_URL',sandbox).endsWith('max_age_seconds=300'));
 });
+
+test('0.1.102 exact RMF Tuneping routes, shared quota and cross-station isolation',()=>{
+ const configs=vm.runInContext('TUNEPING_RMF_102',sandbox),csv=fs.readFileSync('public/default_playlist.csv','utf8');
+ assert.equal(configs.length,21);assert.equal(new Set(configs.map(s=>s.uuid)).size,21);
+ for(const s of configs){assert.ok(csv.includes(s.name+'\t'+s.url+'\t'),s.name);const primary=sandbox.broadcasterSource(s),route=sandbox.tunepingRoute099(primary);assert.ok(route,s.name);assert.equal(route.uuid,s.uuid);assert.equal(sandbox.workerId082(s),null);assert.equal(sandbox.nativeRdsTrials081(primary)[0].id,route.id);assert.equal(sandbox.tunepingRoute099({...primary,id:'0'}),null);const now=Date.parse('2026-12-12T14:00:00Z'),row={station:{id:s.uuid,name:s.directoryName,stream_url:s.url},raw_title:'Song - Artist',artist:'Song',title:'Artist',classification:'song',method:'icy',confirmed_at:new Date(now).toISOString(),is_stale:false};assert.equal(sandbox.parseTuneping099({data:[row],missing:[]},now,s).title,'Artist – Song');assert.equal(sandbox.parseTuneping099({data:[{...row,station:{...row.station,id:'wrong'}}]},now,s).title,'');assert.equal(sandbox.parseTuneping099({data:[{...row,is_stale:true}]},now,s).title,'');}
+});

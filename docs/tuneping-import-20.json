@@ -6,7 +6,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classic_fmf",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "d913bdbc-9c4d-4f4b-9274-bc8e1b408611",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Czas skupienia",
@@ -15,7 +17,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_sku",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "86aeb551-5c84-49d2-8ecf-785cbb5081e8",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Klasyka z werwą",
@@ -24,7 +28,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wer",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "ae42c4cd-90ca-4702-be46-bb7d61db6cd5",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Mindfulness",
@@ -33,7 +39,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_min",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "f4ad59e8-7ca0-4cf7-a479-43c8bfad3dc9",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Morricone Westerny",
@@ -42,7 +50,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wes",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "3034f0d5-0b34-43f7-9894-c040bf165f07",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Muzyka Oscarowa",
@@ -51,7 +61,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_osc",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "65e5345b-1721-4f55-8249-b6222d651bbe",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Na pirackich wodach",
@@ -60,7 +72,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_pir",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "e7d4952b-8993-4aac-8592-6d7ffef9f4c4",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Śródziemie",
@@ -69,7 +83,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_srd",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "e401097d-4f41-40b7-9989-8d76287e17ed",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Świat Czarodziejów",
@@ -78,7 +94,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_cza",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "45434cfc-0f85-4dfe-809d-fdc534d6db10",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Tarantino",
@@ -87,7 +105,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tar",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "56fdc830-b5db-47ef-a850-e0947cac4cbb",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Thor",
@@ -96,7 +116,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tho",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "27f144b5-51b3-4843-a5c1-8bd696075174",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Jesienny vibe",
@@ -105,7 +127,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_top8",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "4b3ada0b-fcd4-4c88-bf8d-8cb7abf88540",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Ladies",
@@ -114,7 +138,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_ladies",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "cd35f9e1-2ad4-4a92-9664-29a7a77410aa",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Leniwa niedziela",
@@ -123,7 +149,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "0a64094b-d83a-4962-90db-32a60fd2c371",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Na wiosnę",
@@ -132,7 +160,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_top14",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "980afea6-6448-48a3-aa4c-f7007cfc4950",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Top 1000",
@@ -141,7 +171,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_top10",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "5c072efc-34c5-4988-8a75-bc922dcc2ffa",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF True Crime",
@@ -150,7 +182,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_true_crime",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "475d6c24-b539-45d8-b540-0c6445179eda",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF W kuchni",
@@ -159,7 +193,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_w_kuchni",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "e6e5fa44-f2d2-49a5-89a6-7e0a268caa79",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic Hans Zimmer",
@@ -168,7 +204,9 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_zim",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "2401d6fe-9ad3-4424-ab19-9d7f4939d2ae",
+    "tuneping_status": "pending_verification"
   },
   {
     "name": "RMF Classic John Williams",
@@ -177,6 +215,8 @@
     "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wil",
     "homepage": "https://www.rmfon.pl/",
     "countrycode": "PL",
-    "status": "precheck_required"
+    "status": "radio_browser_readback_verified",
+    "uuid": "75f704f0-9234-44a3-ba13-114c0d73aee8",
+    "tuneping_status": "pending_verification"
   }
 ]
