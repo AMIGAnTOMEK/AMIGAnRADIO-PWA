@@ -30,16 +30,30 @@ def query(q):
     return rows
 # Common group search including broken stations and non-PL catalogue entries.
 common=query({'name':'RMF','hidebroken':'false','limit':1000})
+polish=[]
+for offset in range(0,20000,500):
+    page=get(BASE+'/json/stations/search?'+urlencode({'countrycode':'PL','hidebroken':'false','order':'name','limit':500,'offset':offset}))
+    if not isinstance(page,list): raise ValueError('invalid PL catalogue page')
+    if page and any(r.get('countrycode')!='PL' for r in page): raise ValueError('country filter not respected')
+    if page and set(r.get('stationuuid') for r in page)<=set(r.get('stationuuid') for r in polish): raise ValueError('repeated catalogue page')
+    polish.extend(page)
+    if len(page)<500: break
+else: raise ValueError('PL catalogue pagination incomplete')
+emit(stage='catalogue',rmf_records=len(common),pl_records=len(polish))
 for s in TARGETS:
     try:
         m=mount(s['url'])
         official=get('https://api.rmfon.pl/stations/'+str(s['rmf_id'])+'/streams')
         public=[v for v in strings([official.get('playlistMp3',[]),official.get('playlist',[])]) if mount(v)==m]
         if not public: raise ValueError('official public mount not confirmed')
-        rows=common+query({'url':m,'hidebroken':'false','limit':1000})+query({'name':s['directory_name'],'hidebroken':'false','limit':1000})
-        exact=get(BASE+'/json/stations/byurl?'+urlencode({'url':s['url']}))
-        if not isinstance(exact,list): raise ValueError('unexpected byurl response')
-        rows+=exact
+        # Advanced search has no URL substring filter. Use documented exact URL endpoint.
+        rows=common+query({'name':s['directory_name'],'hidebroken':'false','limit':1000})
+        # Scan the country catalogue once for aliases with unrelated station names.
+        rows+=polish
+        for u in sorted(set(public+[s['url']])):
+            exact=get(BASE+'/json/stations/byurl?'+urlencode({'url':u,'hidebroken':'false','limit':1000}))
+            if not isinstance(exact,list) or len(exact)>=1000: raise ValueError('incomplete byurl response')
+            rows+=exact
         names={norm(s['name']),norm(s['directory_name'])}
         hits={r.get('stationuuid'):r for r in rows if any(mount(r.get(k))==m for k in ('url','url_resolved')) or norm(r.get('name','')) in names}
         if hits:
