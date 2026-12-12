@@ -1,0 +1,182 @@
+[
+  {
+    "name": "RMF - FMF CLASSIC",
+    "directory_name": "FMF CLASSIC",
+    "rmf_id": 261,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classic_fmf",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Czas skupienia",
+    "directory_name": "RMF Classic Czas skupienia",
+    "rmf_id": 255,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_sku",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Klasyka z werwą",
+    "directory_name": "RMF Classic Klasyka z werwą",
+    "rmf_id": 253,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wer",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Mindfulness",
+    "directory_name": "RMF Classic Mindfulness",
+    "rmf_id": 227,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_min",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Morricone Westerny",
+    "directory_name": "RMF Classic Morricone Westerny",
+    "rmf_id": 226,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wes",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Muzyka Oscarowa",
+    "directory_name": "RMF Classic Muzyka Oscarowa",
+    "rmf_id": 250,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_osc",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Na pirackich wodach",
+    "directory_name": "RMF Classic Na pirackich wodach",
+    "rmf_id": 225,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_pir",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Śródziemie",
+    "directory_name": "RMF Classic Śródziemie",
+    "rmf_id": 223,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_srd",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Świat Czarodziejów",
+    "directory_name": "RMF Classic Świat Czarodziejów",
+    "rmf_id": 224,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_cza",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Tarantino",
+    "directory_name": "RMF Classic Tarantino",
+    "rmf_id": 254,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tar",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Thor",
+    "directory_name": "RMF Classic Thor",
+    "rmf_id": 222,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_tho",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Jesienny vibe",
+    "directory_name": "RMF Jesienny vibe",
+    "rmf_id": 242,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_top8",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Ladies",
+    "directory_name": "RMF Ladies",
+    "rmf_id": 239,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_ladies",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Leniwa niedziela",
+    "directory_name": "RMF Leniwa niedziela",
+    "rmf_id": 237,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Na wiosnę",
+    "directory_name": "RMF Na wiosnę",
+    "rmf_id": 248,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_top14",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Top 1000",
+    "directory_name": "RMF Top 1000",
+    "rmf_id": 244,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_top10",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF True Crime",
+    "directory_name": "RMF True Crime",
+    "rmf_id": 266,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_true_crime",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF W kuchni",
+    "directory_name": "RMF W kuchni",
+    "rmf_id": 238,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_w_kuchni",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic Hans Zimmer",
+    "directory_name": "RMF Classic Hans Zimmer",
+    "rmf_id": 251,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_zim",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  },
+  {
+    "name": "RMF Classic John Williams",
+    "directory_name": "RMF Classic John Williams",
+    "rmf_id": 252,
+    "url": "https://rs103-krk.rmfstream.pl/rmf_classicplus_wil",
+    "homepage": "https://www.rmfon.pl/",
+    "countrycode": "PL",
+    "status": "precheck_required"
+  }
+]

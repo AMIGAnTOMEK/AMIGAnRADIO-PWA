@@ -1,0 +1,15 @@
+name: RMF 20 stations import preflight (read only)
+on:
+  push:
+    paths:
+      - 'scripts/tuneping_import_preflight.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -u scripts/tuneping_import_preflight.py

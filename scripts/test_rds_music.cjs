@@ -626,11 +626,11 @@ test('0.1.99 RMF 20s Tuneping pilot, exact route and expiry',()=>{
  const now=Date.parse('2026-12-12T07:23:20Z');
  const row={station:{id:'f175f5e9-c4b1-4f66-8eee-6da33b5bb397',name:s.name,stream_url:s.url},raw_title:'Mood - 24KGOLDN / Iann Dior',artist:'Mood',title:'24KGOLDN / Iann Dior',classification:'song',method:'icy',confirmed_at:'2026-12-12T07:23:19.183Z',is_stale:false};
  const parse=(patch={},at=now)=>sandbox.parseTuneping099({data:[{...row,...patch}],missing:[]},at);
- assert.equal(parse().title,'24KGOLDN / Iann Dior – Mood');assert.equal(parse().expiresAt,Date.parse(row.confirmed_at)+180000);
+ assert.equal(parse().title,'24KGOLDN / Iann Dior – Mood');assert.equal(parse().expiresAt,Date.parse(row.confirmed_at)+300000);
  assert.equal(parse({artist:row.title,title:row.artist}).title,parse().title);
- assert.equal(parse({is_stale:true}).title,'');assert.equal(parse({},now+180000).title,'');
+ assert.equal(parse({is_stale:true}).title,'');assert.equal(parse({},now+180000).title,parse().title);assert.equal(parse({},now+300000).title,'');
  assert.equal(parse({classification:'programme'}).title,'');assert.equal(parse({method:'other'}).title,'');
- assert.equal(parse({raw_title:'unrelated'}).title,'');assert.equal(parse({artist:'unknown'}).title,'');
+ assert.equal(parse({raw_title:'unrelated'}).title,'');assert.equal(JSON.parse(parse({raw_title:'unrelated'}).detail).raw,'unrelated');assert.equal(parse({artist:'unknown'}).title,'');
  assert.equal(parse({station:{...row.station,stream_url:'https://example.test/other'}}).title,'');
  assert.equal(sandbox.parseTuneping099({data:[],missing:[row.station.id]},now).title,'');
 });
@@ -644,4 +644,11 @@ test('0.1.100 Tuneping 30-second polling with retained local budget and backoff'
  assert.equal(due(Array(900).fill(now-30000),0,now),false);
  assert.equal(due([],now+1,now),false);
  assert.equal(due([],now,now),true);
+});
+
+test('0.1.101 Tuneping freshness and official retry configuration',()=>{
+ assert.equal(vm.runInContext('TUNEPING_MAX_AGE_SECONDS',sandbox),300);
+ assert.equal(vm.runInContext('TUNEPING_RMF_RETRY_MS',sandbox),900000);
+ assert.equal(vm.runInContext('TUNEPING_POLL_MS',sandbox),30000);
+ assert.ok(vm.runInContext('TUNEPING_099_URL',sandbox).endsWith('max_age_seconds=300'));
 });

@@ -1,0 +1,3 @@
+# Tuneping 0.1.101
+
+User approved 300-second freshness (API and parser; explicit stale flag still rejected), 30-second polling, 15-minute retry of unavailable official RMF API while Tuneping continues independently, and bounded rejected-metadata details. The hour test on 0.1.100 yielded 18 unique titles from Tuneping and working DSP/PCM. Next test 60 min, RMF 20s only. The 20-station manifest is matched against the current playlist, and the separate read-only preflight checks official mounts, directory duplicates/aliases and audio. No public station submissions in this preflight; review any matches and blocked checks before adding. No changes to the other stations in the PWA and no own Worker.

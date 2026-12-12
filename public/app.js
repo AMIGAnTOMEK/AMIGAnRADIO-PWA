@@ -2124,7 +2124,8 @@ function parseRmfUradioHistory097(j,now=Date.now()){
 }
 // RMF 20s pilot: exact station, title-first ICY format.
 const TUNEPING_099_STATION={name:'RMF 20s',url:'https://rs103-krk.rmfstream.pl/rmf_20s',uuid:'f175f5e9-c4b1-4f66-8eee-6da33b5bb397'};
-const TUNEPING_099_URL='https://api.tuneping.com/v1/now-playing?station_ids='+TUNEPING_099_STATION.uuid+'&max_age_seconds=180';
+const TUNEPING_MAX_AGE_SECONDS=300,TUNEPING_RMF_RETRY_MS=900000;
+const TUNEPING_099_URL='https://api.tuneping.com/v1/now-playing?station_ids='+TUNEPING_099_STATION.uuid+'&max_age_seconds='+TUNEPING_MAX_AGE_SECONDS;
 function tunepingRoute099(x){
  const s=TUNEPING_099_STATION;
  return x?.type==='rmf'&&String(x.id)==='236'&&x.station===s.name&&x.url===s.url?{type:'tuneping-rmf-099',id:TUNEPING_099_URL,station:s.name,url:s.url}:null;
@@ -2133,16 +2134,18 @@ function parseTuneping099(j,now=Date.now()){
  const s=TUNEPING_099_STATION,rows=Array.isArray(j?.data)?j.data.filter(x=>x?.station?.id===s.uuid):[];
  if(rows.length!==1||j?.missing?.includes(s.uuid))return emptyMeta('TUNEPING_MISSING');
  const a=rows[0],confirmed=Date.parse(a.confirmed_at);
- if(a.station.name!==s.name||a.station.stream_url!==s.url)return emptyMeta('TUNEPING_ID_MISMATCH');
- if(a.is_stale!==false||!freshAge((now-confirmed)/1000,180)||now>=confirmed+180000)return emptyMeta('TUNEPING_STALE');
- if(a.classification!=='song'||a.method!=='icy')return emptyMeta('TUNEPING_NO_SONG');
+ const detail=JSON.stringify({raw:cleanRds(a.raw_title),artist:cleanRds(a.artist),title:cleanRds(a.title),confirmed_at:cleanRds(a.confirmed_at),observed_at:cleanRds(a.observed_at),started_at:cleanRds(a.started_at),method:cleanRds(a.method),classification:cleanRds(a.classification),confidence:cleanRds(a.confidence),is_stale:a.is_stale===true,ageSeconds:Number.isFinite(confirmed)?Math.round((now-confirmed)/1000):null});
+ const reject=reason=>({...emptyMeta(reason),detail});
+ if(a.station.name!==s.name||a.station.stream_url!==s.url)return reject('TUNEPING_ID_MISMATCH');
+ if(a.is_stale!==false||!freshAge((now-confirmed)/1000,TUNEPING_MAX_AGE_SECONDS)||now>=confirmed+TUNEPING_MAX_AGE_SECONDS*1000)return reject('TUNEPING_STALE');
+ if(a.classification!=='song'||a.method!=='icy')return reject('TUNEPING_NO_SONG');
  const raw=cleanRds(a.raw_title),left=cleanRds(a.artist),right=cleanRds(a.title);
  const bad=v=>!v||/^(?:unknown|n\/a|none|null|reklam[ay]|jingle|live|now playing|RMF 20s|brak danych)$/i.test(v)||/^https?:\/\/|^www\./i.test(v);
- if(bad(left)||bad(right)||left===right)return emptyMeta('TUNEPING_NO_TRACK');
+ if(bad(left)||bad(right)||left===right)return reject('TUNEPING_NO_TRACK');
  const norm=v=>v.replace(/\s+[-–—]\s+/g,' – ');
  const pair=norm(raw)===norm(left+' – '+right)?fullMeta(right,left):norm(raw)===norm(right+' – '+left)?fullMeta(left,right):emptyMeta('TUNEPING_FORMAT_UNVERIFIED');
- if(!pair.title)return pair;
- return {...pair,reason:'OK_TUNEPING_RMF',expiresAt:confirmed+180000,detail:JSON.stringify({raw,confirmed_at:a.confirmed_at,method:a.method,confidence:a.confidence})};
+ if(!pair.title)return reject(pair.reason);
+ return {...pair,reason:'OK_TUNEPING_RMF',expiresAt:confirmed+TUNEPING_MAX_AGE_SECONDS*1000,detail};
 }
 const TUNEPING_POLL_MS=30000,TUNEPING_LOCAL_DAILY_BUDGET=900;
 function tunepingDue100(times,retryAt,now){return !(Number(retryAt)>now||times.length>=TUNEPING_LOCAL_DAILY_BUDGET||times.length&&now-times.at(-1)<TUNEPING_POLL_MS);}
@@ -2351,7 +2354,8 @@ function beginRds(s,a,url,id,cors,attempt,started){
  r.cleanup=a?watchTimedRds(r):null;
  const valid=()=>rdsSession===r&&seq===id&&(a?audio===a&&!a.paused:!!wasmSession&&mode==='play');
  let primarySeen=null,primaryAt=0,primaryNext=0;
- let primaryMisses092=0;
+ let primaryMisses092=0,tunepingOfficialNext=0;
+ const tunepingPilot=!!tunepingRoute099(broadcaster);
  const schedule=ms=>{if(valid())r.timer=setTimeout(poll,ms)};
  async function poll(){
   if(!valid())return;
@@ -2360,10 +2364,17 @@ function beginRds(s,a,url,id,cors,attempt,started){
   if(broadcaster&&Date.now()>=primaryNext){
    const controller=new AbortController();r.controller=controller;
    controller.rdsTrace=(u,phase,detail)=>{if(valid())logAttempt(s,u,cors,attempt,started,'RDS_PRIMARY_'+phase,detail)};
-   logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_PRIMARY_ATTEMPT',broadcaster.type);
-   let result=daily?await fetchDailySchedule087(r,workerId,controller):await fetchBroadcaster(broadcaster,controller);
+   let result;
+   if(tunepingPilot&&Date.now()<tunepingOfficialNext){
+    result=emptyMeta('RMF_OFFICIAL_COOLDOWN');
+   }else{
+    logAttempt(s,broadcaster.id,cors,attempt,started,'RDS_PRIMARY_ATTEMPT',broadcaster.type);
+    result=daily?await fetchDailySchedule087(r,workerId,controller):await fetchBroadcaster(broadcaster,controller);
+    if(!valid())return;
+    if(tunepingPilot&&!result.title)tunepingOfficialNext=Date.now()+TUNEPING_RMF_RETRY_MS;
+    logAttempt(s,result.source||broadcaster.id,cors,attempt,started,'RDS_PRIMARY_RESULT',result.reason+'; kind='+(result.kind||(result.title?'track':'none'))+(result.workerDetail?'; '+result.workerDetail:''));
+   }
    if(!valid())return;r.controller=null;
-   logAttempt(s,result.source||broadcaster.id,cors,attempt,started,'RDS_PRIMARY_RESULT',result.reason+'; kind='+(result.kind||(result.title?'track':'none'))+(result.workerDetail?'; '+result.workerDetail:''));
    if(broadcaster.type==='kolor'&&!result.title){
     const c=new AbortController();r.controller=c;
     c.rdsTrace=controller.rdsTrace;
@@ -2385,7 +2396,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
      logAttempt(s,endpoint,cors,attempt,started,'RDS_TRIAL_081_ATTEMPT',trial.type);
      const alternative=await fetchBroadcaster({...trial,station:s.name,url:s.url},c);
      if(!valid())return;r.controller=null;
-     logAttempt(s,endpoint,cors,attempt,started,'RDS_TRIAL_081_RESULT',alternative.reason+'; kind='+(alternative.kind||(alternative.title?'track':'none')));
+     logAttempt(s,endpoint,cors,attempt,started,'RDS_TRIAL_081_RESULT',alternative.reason+'; kind='+(alternative.kind||(alternative.title?'track':'none'))+(trial.type==='tuneping-rmf-099'&&!alternative.title&&alternative.detail?'; '+alternative.detail:''));
      if(alternative.title&&(!result.title||!alternative.kind)){result={...alternative,source:endpoint};if(!alternative.kind)break;}
     }
    }
