@@ -1,0 +1,3 @@
+# Radio Katowice — daily schedule, approved 2026-12-12
+
+Regional audit run 49006659083: both Icecast ports returned no title, Online Radio Box updated=0, Tuneping classification empty. Official weekly schedule returned HTTP 200 without CORS. Worker 0.1.18 source adds `/schedule/katowice`, day-specific cache and approximate intervals from listed start times. Ambiguous simultaneous programme entries are omitted rather than guessed. PWA uses existing daily cache and direct stream metadata checks; no repeated live Worker RDS calls for Katowice. The Worker must be deployed and live seven-day parser verification must pass before publishing PWA. No change to VERSION or PUBLISH_VERSION.

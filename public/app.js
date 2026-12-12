@@ -1953,7 +1953,7 @@ const REGIONAL_WORKER_091_IDS=new Set(["katowice","rkk","rzeszow","olsztyn","gda
 function workerStation091(s,id){return id==='prwest'?'Polskie Radio dla Zagranicy – Zachód':id==='preast'?'Polskie Radio dla Zagranicy – Wschód':s.name;}
 function workerId082(s){return WORKER_RDS_082_STATIONS.find(x=>x[0]===s?.name&&x[1]===s?.url)?.[2]||null;}
 // BEGIN DAILY SCHEDULE 087
-const DAILY_SCHEDULE_087_IDS=new Set(['wnet','park','warta','pop','hit','oko','bayer','wasze','rkk','gdansk','gdanskregiony','prwest','preast']);
+const DAILY_SCHEDULE_087_IDS=new Set(['katowice','wnet','park','warta','pop','hit','oko','bayer','wasze','rkk','gdansk','gdanskregiony','prwest','preast']);
 const DAILY_SCHEDULE_087_BASE='https://amiganradio-rds.amigatomek.workers.dev/schedule/';
 let dailySchedule087=read('dailySchedule087',{});
 if(!dailySchedule087||typeof dailySchedule087!=='object'||Array.isArray(dailySchedule087))dailySchedule087={};

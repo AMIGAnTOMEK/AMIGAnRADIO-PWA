@@ -126,8 +126,11 @@
     "name": "Radio Katowice",
     "url": "https://stream4.nadaje.com:9213/radiokatowice",
     "id": "katowice",
-    "uses_daily_schedule": false,
-    "status": "audit_required"
+    "uses_daily_schedule": true,
+    "status": "schedule_fallback_approved_source_staged",
+    "migration_target": "daily_schedule",
+    "schedule_url": "https://www.radio.katowice.pl/ramowka.html",
+    "worker_deployment": "pending"
   },
   {
     "name": "Radio Kraków Kultura",

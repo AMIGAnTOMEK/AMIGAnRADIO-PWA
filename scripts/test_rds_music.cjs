@@ -666,3 +666,10 @@ test('Muzyczne Radio partial RDS display omits suffix without changing diagnosti
  assert.equal(sandbox.nonTrackDisplay085({...r,kind:'history',at:'2026-12-12T12:30'},s),'Artist (ostatnio grano 12:30)');
  assert.equal(sandbox.rankRds082(r),3);assert.equal(r.kind,'partial');
 });
+
+test('Radio Katowice uses daily schedule endpoint, preserving programme classification',()=>{
+ const s={name:'Radio Katowice',url:'https://stream4.nadaje.com:9213/radiokatowice'};
+ assert.equal(sandbox.workerId082(s),'katowice');assert.equal(vm.runInContext("DAILY_SCHEDULE_087_IDS.has('katowice')",sandbox),true);
+ const now=Date.parse('2026-12-12T12:00:00Z'),j={ok:true,kind:'schedule',id:'katowice',station:s.name,source:'katowice-schedule',date:'2026-12-12',day:5,checkedAt:new Date(now).toISOString(),slots:[{start:720,end:840,title:'Magazyn',approximate:true}]};
+ const snapshot=sandbox.scheduleSnapshot087(s,'katowice',j,now);assert.ok(snapshot);assert.equal(sandbox.scheduleLocal087(snapshot,780).title,'Magazyn');assert.equal(sandbox.scheduleLocal087(snapshot,840),null);assert.equal(sandbox.scheduleSnapshot087(s,'katowice',{...j,date:'2026-12-11'},now),null);
+});
