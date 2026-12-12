@@ -618,3 +618,19 @@ test('0.1.98 nine additional exact RMF URadio history mappings, never live or Wo
  assert.equal(sandbox.parseRmfUradioHistory097({songs:[{time:time-300,song:'Alan Walker / Raul',artist:'YUME'}]},now).kind,'history');
  assert.equal(sandbox.parseRmfUradioHistory097({songs:[{time:time-325,song:'Alan Walker / Raul',artist:'YUME'}]},now).title,'');
 });
+
+test('0.1.99 RMF 20s Tuneping pilot, exact route and expiry',()=>{
+ const s={name:'RMF 20s',url:'https://rs103-krk.rmfstream.pl/rmf_20s'},primary=sandbox.broadcasterSource(s);
+ assert.equal(sandbox.tunepingRoute099(primary).type,'tuneping-rmf-099');assert.equal(sandbox.nativeRdsTrials081(primary).length,1);assert.equal(sandbox.workerId082(s),null);
+ assert.equal(sandbox.tunepingRoute099({...primary,id:'239'}),null);assert.equal(sandbox.tunepingRoute099({...primary,url:'https://example.test/stream'}),null);
+ const now=Date.parse('2026-12-12T07:23:20Z');
+ const row={station:{id:'f175f5e9-c4b1-4f66-8eee-6da33b5bb397',name:s.name,stream_url:s.url},raw_title:'Mood - 24KGOLDN / Iann Dior',artist:'Mood',title:'24KGOLDN / Iann Dior',classification:'song',method:'icy',confirmed_at:'2026-12-12T07:23:19.183Z',is_stale:false};
+ const parse=(patch={},at=now)=>sandbox.parseTuneping099({data:[{...row,...patch}],missing:[]},at);
+ assert.equal(parse().title,'24KGOLDN / Iann Dior – Mood');assert.equal(parse().expiresAt,Date.parse(row.confirmed_at)+180000);
+ assert.equal(parse({artist:row.title,title:row.artist}).title,parse().title);
+ assert.equal(parse({is_stale:true}).title,'');assert.equal(parse({},now+180000).title,'');
+ assert.equal(parse({classification:'programme'}).title,'');assert.equal(parse({method:'other'}).title,'');
+ assert.equal(parse({raw_title:'unrelated'}).title,'');assert.equal(parse({artist:'unknown'}).title,'');
+ assert.equal(parse({station:{...row.station,stream_url:'https://example.test/other'}}).title,'');
+ assert.equal(sandbox.parseTuneping099({data:[],missing:[row.station.id]},now).title,'');
+});
