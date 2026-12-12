@@ -1,0 +1,17 @@
+name: Regional RDS alternatives and Katowice schedule (read only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/regional_rds_alternatives_103.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m py_compile scripts/regional_rds_alternatives_103.py
+      - run: python3 -u scripts/regional_rds_alternatives_103.py
