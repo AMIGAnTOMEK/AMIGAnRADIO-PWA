@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,272);assert.equal(stations.filter(sandbox.isTestStation).length,155);assert.equal(stations.filter(sandbox.isImported090).length,150);
+ assert.equal(stations.length,272);assert.equal(stations.filter(sandbox.isTestStation).length,120);assert.equal(stations.filter(sandbox.isImported090).length,150);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -312,7 +312,7 @@ test('0.1.80 Gniezno remains in playlist but is excluded from pending tests',()=
 test('0.1.87 tests eight daily schedules and Centrum',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.deepEqual(stations.filter(s=>sandbox.isTestStation(s)&&!sandbox.isImported090(s)).map(s=>s.name).sort(),["Radio Centrum","Radio Wnet","Radio Park FM","Radio Warta","Pop Radio","Radio Hit","Radio Oko","Radio Bayer FM","Wasze Radio FM"].sort());
+ assert.deepEqual(stations.filter(s=>sandbox.isTestStation(s)&&!sandbox.isImported090(s)).map(s=>s.name).sort(),["Radio Centrum","Radio Wnet","Radio Park FM","Radio Warta","Pop Radio","Radio Hit","Radio Oko","Radio Bayer FM","Wasze Radio FM","Radio Jard","Folk Radio"].sort());
  for(const s of stations.filter(s=>sandbox.isTestStation(s)&&!sandbox.isImported090(s)))assert.ok(sandbox.workerId082(s));
  assert.equal(sandbox.nativeRdsTrials081({type:'krakow',url:'https://example.com/stream'}).length,0);
 });
@@ -667,9 +667,52 @@ test('Muzyczne Radio partial RDS display omits suffix without changing diagnosti
  assert.equal(sandbox.rankRds082(r),3);assert.equal(r.kind,'partial');
 });
 
-test('Radio Katowice uses daily schedule endpoint, preserving programme classification',()=>{
+test('Radio Katowice daily parser ready but route deferred until Worker deploy',()=>{
  const s={name:'Radio Katowice',url:'https://stream4.nadaje.com:9213/radiokatowice'};
- assert.equal(sandbox.workerId082(s),'katowice');assert.equal(vm.runInContext("DAILY_SCHEDULE_087_IDS.has('katowice')",sandbox),true);
+ assert.equal(sandbox.workerId082(s),'katowice');assert.equal(vm.runInContext("DAILY_SCHEDULE_087_IDS.has('katowice')",sandbox),false);
  const now=Date.parse('2026-12-12T12:00:00Z'),j={ok:true,kind:'schedule',id:'katowice',station:s.name,source:'katowice-schedule',date:'2026-12-12',day:5,checkedAt:new Date(now).toISOString(),slots:[{start:720,end:840,title:'Magazyn',approximate:true}]};
  const snapshot=sandbox.scheduleSnapshot087(s,'katowice',j,now);assert.ok(snapshot);assert.equal(sandbox.scheduleLocal087(snapshot,780).title,'Magazyn');assert.equal(sandbox.scheduleLocal087(snapshot,840),null);assert.equal(sandbox.scheduleSnapshot087(s,'katowice',{...j,date:'2026-12-11'},now),null);
+});
+
+test('0.1.103 real Tuneping RMF fixtures: normalized order and technical ID rejection',()=>{
+ const configs=vm.runInContext('TUNEPING_RMF_102',sandbox),now=Date.parse('2026-12-13T08:51:35Z');
+ const fixtures=[
+ ['RMF Leniwa niedziela','Ceilings - Lizzy McAlpine','Lizzy McAlpine','Ceilings','Lizzy McAlpine – Ceilings'],
+ ['RMF Top 1000',"You're My Heart You're My Soul - Modern Talking",'Modern Talking',"You're My Heart You're My Soul","Modern Talking – You're My Heart You're My Soul"],
+ ['RMF - FMF CLASSIC','3 Pieces in Baroque Style: I. Aria - Krzysztof Penderecki','3 Pieces in Baroque Style: I. Aria','Krzysztof Penderecki','Krzysztof Penderecki – 3 Pieces in Baroque Style: I. Aria'],
+ ['RMF Classic Na pirackich wodach',"Kill the Filthy Pirate, I'll Wait - Geoff Zanelli","Kill the Filthy Pirate, I'll Wait",'Geoff Zanelli',"Geoff Zanelli – Kill the Filthy Pirate, I'll Wait"],
+ ['RMF Classic Klasyka z werwą','kMOZ23B - kMOZ23B','kMOZ23B','kMOZ23B','']
+ ];
+ for(const [name,raw,artist,title,expected] of fixtures){
+  const c=configs.find(x=>x.name===name);assert.ok(c,name);
+  const row={station:{id:c.uuid,name:c.directoryName,stream_url:c.url},raw_title:raw,artist,title,track:null,classification:'song',method:'icy',confirmed_at:new Date(now-30000).toISOString(),is_stale:false};
+  const result=sandbox.parseTuneping099({data:[row],missing:[]},now,c);assert.equal(result.title,expected,name);
+  if(!expected)assert.equal(result.reason,'TUNEPING_TECHNICAL_CODE');
+ }
+ assert.equal(sandbox.rmfTechnical103('kMOZ23B','Other'),true);
+ assert.equal(sandbox.rmfTechnical103('U2','One'),false);
+});
+test('0.1.103 shared daily quota, individual station cooldown',()=>{
+ const now=1000000,due=sandbox.tunepingDue100;
+ assert.equal(due([now-20000],0,now,0),true);
+ assert.equal(due([now-20000],0,now,now-20000),false);
+ assert.equal(due([now-30000],0,now,now-30000),true);
+ assert.equal(due([now-599],0,now,0),false);
+ assert.equal(due(Array(900).fill(now-30000),0,now,0),false);
+ assert.equal(due([now-20000],now+1,now,0),false);
+});
+test('0.1.103 test candidates preserve new Tuneping cohort and remove verified exact identities',()=>{
+ const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0],list=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
+ const fresh=sandbox.pendingTestStations103(list);
+ assert.equal(fresh.length,120);
+ assert.deepEqual(Array.from(fresh.slice(0,5),s=>s.name),["RMF Leniwa niedziela","RMF Top 1000","RMF - FMF CLASSIC","RMF Classic Na pirackich wodach","RMF Classic Klasyka z werwą"]);
+ for(const s of list.filter(s=>['RMF 20s','Chillizet Covers','ESKA FITNESS','RMF Classic rock'].includes(s.name)))assert.equal(sandbox.isTestStation(s),false);
+ const a=fresh[0],k=JSON.stringify([a.name,a.url]);
+ vm.runInContext('testPassed103['+JSON.stringify(k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),false);
+ vm.runInContext('delete testPassed103['+JSON.stringify(k)+']',sandbox);
+ const good={audio:'OK',playingMs:18000,rds:'TITLE',trackCount:1};
+ assert.equal(sandbox.testPass103(good,20000,false),true);
+ for(const r of [{...good,audio:'FAIL'},{...good,playingMs:1000},{...good,rds:'HISTORY'},{...good,trackCount:0}])assert.equal(sandbox.testPass103(r,20000,false),false);
+ assert.equal(sandbox.testPass103(good,20000,true),false);
+ assert.equal(sandbox.testPass103({...good,rds:'PROGRAM',programmeCount:1},20000,false,true),true);
 });
