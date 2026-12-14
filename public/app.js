@@ -604,6 +604,17 @@ async function fetchOfficialProgram(url,controller){
  }catch(e){return {title:'',reason:e.name==='AbortError'?'PROGRAM_TIMEOUT':'PROGRAM_NETWORK_OR_JSON'};}
  finally{clearTimeout(timer);controller.abort();}
 }
+function publishTunepingProgramme104(r,title,source){
+ title=cleanRds(title);
+ if(rdsSession!==r||seq!==r.id||audio!==r.audio||!title||rdsNoise(title,r.station))return false;
+ const changed=r.title!==title||r.kind!=='programme';
+ r.title=title;r.kind='programme';r.stability072=null;
+ $('songTitle').textContent='Audycja: '+title;$('songTitle').title='Aktualna audycja · Tuneping';
+ const attribution=$('tunepingCredit099');if(attribution)attribution.hidden=false;
+ media(r.station,title);
+ if(changed)logAttempt(r.station,source,r.cors,r.attempt,r.started,'RDS_PROGRAM',title);
+ return true;
+}
 function publishProgram(r,title,source){
  title=cleanRds(title);
  if(rdsSession!==r||seq!==r.id||audio!==r.audio||!title)return false;
@@ -2169,9 +2180,16 @@ function parseTuneping099(j,now=Date.now(),s=TUNEPING_099_STATION){
  const bad=v=>!v||/^(?:unknown|n\/a|none|null|reklam[ay]|jingle|live|now playing|RMF 20s|brak danych)$/i.test(v)||/^https?:\/\/|^www\./i.test(v);
  if(bad(left)||bad(right)||left===right||[s.name,s.directoryName].some(n=>[left,right].some(v=>v.toLocaleLowerCase('pl')===n.toLocaleLowerCase('pl'))))return reject('TUNEPING_NO_TRACK');
  const norm=v=>v.replace(/\s+[-–—]\s+/g,' – ');
- const pair=norm(raw)===norm(left+' – '+right)?fullMeta(right,left):norm(raw)===norm(right+' – '+left)?fullMeta(left,right):emptyMeta('TUNEPING_FORMAT_UNVERIFIED');
+ let pair=norm(raw)===norm(left+' – '+right)?fullMeta(right,left):norm(raw)===norm(right+' – '+left)?fullMeta(left,right):emptyMeta('TUNEPING_FORMAT_UNVERIFIED');
+ // Recover a truncated API pair only on exact composer channels, with a matching first pair and composer suffix.
+ if(!pair.title){
+  const composer=s.uuid==='75f704f0-9234-44a3-ba13-114c0d73aee8'?'John Williams':s.uuid==='2401d6fe-9ad3-4424-ab19-9d7f4939d2ae'?'Hans Zimmer':null;
+  const parts=raw.split(/\s+[-–—]\s+/);
+  if(composer&&parts.length>=3&&parts.every(v=>!bad(v)&&!rmfTechnical103(v,v))&&parts.at(-1).toLocaleLowerCase('pl')===composer.toLocaleLowerCase('pl')&&((norm(parts[0])===norm(left)&&norm(parts[1])===norm(right))||(norm(parts[0])===norm(right)&&norm(parts[1])===norm(left))))pair=fullMeta(parts.at(-1),parts.slice(0,-1).join(' - '));
+ }
  if(!pair.title)return reject(pair.reason);
- return {...pair,reason:'OK_TUNEPING_RMF',expiresAt:confirmed+TUNEPING_MAX_AGE_SECONDS*1000,detail};
+ const spoken=s.uuid==='475d6c24-b539-45d8-b540-0c6445179eda';
+ return {...pair,...(spoken?{kind:'programme'}:{}),reason:spoken?'OK_TUNEPING_PROGRAM':'OK_TUNEPING_RMF',expiresAt:confirmed+TUNEPING_MAX_AGE_SECONDS*1000,detail};
 }
 const TUNEPING_POLL_MS=30000,TUNEPING_LOCAL_DAILY_BUDGET=900;
 function tunepingDue100(times,retryAt,now,lastStation=times.at(-1)){return !(Number(retryAt)>now||times.length>=TUNEPING_LOCAL_DAILY_BUDGET||times.length&&now-times.at(-1)<600||Number.isFinite(lastStation)&&lastStation>0&&now-lastStation<TUNEPING_POLL_MS);}
@@ -2435,14 +2453,17 @@ function beginRds(s,a,url,id,cors,attempt,started){
    // Pilot: official RMF first, exact Tuneping fallback; no Worker.
    if(tunepingPilot){
     clearTimeout(r.workerExpiry082);
-    if(result.title&&(!result.expiresAt||result.expiresAt>Date.now())&&publishRds(r,result.title,result.source||broadcaster.id)){
+    const source=result.source||broadcaster.id;
+    const validTitle=result.title&&(!result.expiresAt||result.expiresAt>Date.now());
+    const published=validTitle&&(result.kind==='programme'&&source===tunepingRoute.id?publishTunepingProgramme104(r,result.title,source):publishRds(r,result.title,source));
+    if(published){
      if(result.source===tunepingRoute.id){
       logAttempt(s,result.source,cors,attempt,started,'RDS_TUNEPING_RESULT',result.reason+'; '+(result.detail||''));
       const expected=result.title,timedAt=r.lastTimed;
       r.workerExpiry082=setTimeout(()=>{if(valid()&&r.title===expected&&r.lastTimed===timedAt){r.title='';r.kind=null;r.stability072=null;$('songTitle').textContent=s.name;$('songTitle').title='TUNEPING_STALE';$('tunepingCredit099').hidden=true;media(s);logAttempt(s,tunepingRoute.id,cors,attempt,started,'RDS_STALE','Tuneping freshness expired');}},Math.max(0,result.expiresAt-Date.now()));
      }
     }else{
-     r.stability072=null;r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title='Tuneping: brak aktualnego utworu';$('tunepingCredit099').hidden=true;media(s);
+     r.stability072=null;r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title='Tuneping: brak aktualnych metadanych';$('tunepingCredit099').hidden=true;media(s);
      logAttempt(s,tunepingRoute.id,cors,attempt,started,'RDS_UNAVAILABLE','RMF/Tuneping: no valid track');
     }
     schedule(TUNEPING_POLL_MS);return;
@@ -3270,7 +3291,7 @@ function autoTestTick(){
    stable072={...stable072,[key]:true};write('rdsStable075',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
-  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,DAILY_SCHEDULE_087_IDS.has(workerId082(i.station)))){testPassed103={...testPassed103,[key]:true};write('rdsTestPassed103',testPassed103);}
+  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,[key]:true};write('rdsTestPassed103',testPassed103);}
   t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
  }else renderAutoTest();
 }

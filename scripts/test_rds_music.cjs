@@ -716,3 +716,21 @@ test('0.1.103 test candidates preserve new Tuneping cohort and remove verified e
  assert.equal(sandbox.testPass103(good,20000,true),false);
  assert.equal(sandbox.testPass103({...good,rds:'PROGRAM',programmeCount:1},20000,false,true),true);
 });
+
+
+test('0.1.104 Tuneping multi-part composer titles and spoken programme',()=>{
+ const configs=vm.runInContext('TUNEPING_RMF_102',sandbox),now=Date.parse('2026-12-14T12:23:00Z');
+ const parse=(name,raw_title,artist,title,patch={})=>{const c=configs.find(x=>x.name===name);assert.ok(c);const row={station:{id:c.uuid,name:c.directoryName,stream_url:c.url},raw_title,artist,title,track:null,classification:'song',method:'icy',confirmed_at:new Date(now-30000).toISOString(),is_stale:false,...patch};return sandbox.parseTuneping099({data:[row],missing:[]},now,c);};
+ const multi=parse('RMF Classic John Williams','Superman - Theme - John Williams','Superman','Theme');
+ assert.equal(multi.title,'John Williams – Superman - Theme');assert.equal(multi.reason,'OK_TUNEPING_RMF');assert.equal(multi.expiresAt,now+270000);
+ assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Superman - Theme','John Williams').title,multi.title);
+ assert.equal(parse('RMF Classic John Williams','Superman - Theme - Other','Superman','Theme').reason,'TUNEPING_FORMAT_UNVERIFIED');
+ assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Other','Theme').reason,'TUNEPING_FORMAT_UNVERIFIED');
+ assert.equal(parse('RMF Classic Thor','Superman - Theme - John Williams','Superman','Theme').reason,'TUNEPING_FORMAT_UNVERIFIED');
+ assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Superman','Theme',{is_stale:true}).reason,'TUNEPING_STALE');
+ assert.equal(parse('RMF Classic John Williams','fWIL23B - fWIL23B','fWIL23B','fWIL23B').reason,'TUNEPING_TECHNICAL_CODE');
+ assert.equal(parse('RMF Classic Hans Zimmer','fZIM02A - fZIM02A','fZIM02A','fZIM02A').reason,'TUNEPING_TECHNICAL_CODE');
+ const spoken=parse('RMF True Crime','Niebezpieczna dzielnica - Sceny zbrodni','Niebezpieczna dzielnica','Sceny zbrodni');
+ assert.equal(spoken.title,'Sceny zbrodni – Niebezpieczna dzielnica');assert.equal(spoken.kind,'programme');assert.equal(spoken.reason,'OK_TUNEPING_PROGRAM');assert.equal(spoken.expiresAt,now+270000);
+ assert.equal(parse('RMF Classic Czas skupienia','Glósóli - Sigur Rós','Glósóli','Sigur Rós').kind,undefined);
+});
