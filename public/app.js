@@ -335,16 +335,26 @@ const TEST_VERIFIED_103_KEYS=new Set([["RMF - 36 lat RMF FM","https://rs103-krk.
 const TEST_EXTRA_103_KEYS=new Set([["Radio Jard","http://online.jard.pl:8744/jard1"],["Folk Radio","https://streaming.g-news.pl:8030/fr1"]].map(x=>JSON.stringify(x)));
 const TEST_FORCE_103_KEYS=new Set([["RMF - FMF CLASSIC","https://rs103-krk.rmfstream.pl/rmf_classic_fmf"],["RMF Classic Czas skupienia","https://rs103-krk.rmfstream.pl/rmf_classicplus_sku"],["RMF Classic Klasyka z werwą","https://rs103-krk.rmfstream.pl/rmf_classicplus_wer"],["RMF Classic Mindfulness","https://rs103-krk.rmfstream.pl/rmf_classicplus_min"],["RMF Classic Morricone Westerny","https://rs103-krk.rmfstream.pl/rmf_classicplus_wes"],["RMF Classic Muzyka Oscarowa","https://rs103-krk.rmfstream.pl/rmf_classicplus_osc"],["RMF Classic Na pirackich wodach","https://rs103-krk.rmfstream.pl/rmf_classicplus_pir"],["RMF Classic Śródziemie","https://rs103-krk.rmfstream.pl/rmf_classicplus_srd"],["RMF Classic Świat Czarodziejów","https://rs103-krk.rmfstream.pl/rmf_classicplus_cza"],["RMF Classic Tarantino","https://rs103-krk.rmfstream.pl/rmf_classicplus_tar"],["RMF Classic Thor","https://rs103-krk.rmfstream.pl/rmf_classicplus_tho"],["RMF Jesienny vibe","https://rs103-krk.rmfstream.pl/rmf_top8"],["RMF Ladies","https://rs103-krk.rmfstream.pl/rmf_ladies"],["RMF Leniwa niedziela","https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela"],["RMF Na wiosnę","https://rs103-krk.rmfstream.pl/rmf_top14"],["RMF Top 1000","https://rs103-krk.rmfstream.pl/rmf_top10"],["RMF True Crime","https://rs103-krk.rmfstream.pl/rmf_true_crime"],["RMF W kuchni","https://rs103-krk.rmfstream.pl/rmf_w_kuchni"],["RMF Classic Hans Zimmer","https://rs103-krk.rmfstream.pl/rmf_classicplus_zim"],["RMF Classic John Williams","https://rs103-krk.rmfstream.pl/rmf_classicplus_wil"],["RMF Rock progresywny","https://rs103-krk.rmfstream.pl/rmf_rock_progresywny"],["RMF - Lista Przebojów Muzyki Filmowej RMF Classic","https://rs103-krk.rmfstream.pl/rmf_top3"],["Radio ZET 2000","https://zt.cdn.eurozet.pl/ZET200.mp3"],["ESKA GORĄCA 20","https://waw.ic.smcdn.pl/6130-1.aac"],["Radio Katowice","https://stream4.nadaje.com:9213/radiokatowice"],["Radio Olsztyn","https://rostr1.radioolsztyn.pl:8443/RO"],["Radio Rzeszów","https://streaming.g-news.pl:8040/rzeszow"]].map(x=>JSON.stringify(x)));
 const TEST_PRIORITY_103=new Map([["RMF Leniwa niedziela","https://rs103-krk.rmfstream.pl/rmf_leniwa_niedziela"],["RMF Top 1000","https://rs103-krk.rmfstream.pl/rmf_top10"],["RMF - FMF CLASSIC","https://rs103-krk.rmfstream.pl/rmf_classic_fmf"],["RMF Classic Na pirackich wodach","https://rs103-krk.rmfstream.pl/rmf_classicplus_pir"],["RMF Classic Klasyka z werwą","https://rs103-krk.rmfstream.pl/rmf_classicplus_wer"]].map((x,i)=>[JSON.stringify(x),i]));
+const TEST_PRIORITY_105=new Map([
+ ['Radio Zachód','http://stream02.zachod.pl:10113'],
+ ['Radio Gorzów','http://stream02.radiogorzow.pl:10115'],
+ ['Radio Zielona Góra','https://stream4.nadaje.com:10122/rzg-20kbps.aac'],
+ ['Radio Opole','https://audio.radio.opole.pl/ro1aac'],
+ ['RMF Classic Tarantino','https://rs103-krk.rmfstream.pl/rmf_classicplus_tar'],
+ ['RMF Classic Czas skupienia','https://rs103-krk.rmfstream.pl/rmf_classicplus_sku']
+].map((x,i)=>[JSON.stringify(x),i]));
+const testPassKey105=k=>TEST_PRIORITY_105.has(k)?'0.1.105:'+k:k;
 const testPrior103=read('rdsConfirmed042',{})||{};
 let testPassed103=read('rdsTestPassed103',{})||{};
 if(typeof testPassed103!=='object'||Array.isArray(testPassed103))testPassed103={};
 function isTestStation(s){
  const k=JSON.stringify([s.name,s.url]);
- if(noMetadata(s)||testPassed103[k]===true)return false;
+ if(noMetadata(s)||testPassed103[testPassKey105(k)]===true)return false;
+ if(TEST_PRIORITY_105.has(k))return true;
  if(RDS_TRIAL_082_KEYS.has(k)||TEST_EXTRA_103_KEYS.has(k)||TEST_FORCE_103_KEYS.has(k))return true;
  return isImported090(s)&&!PASSED_TEST_STATION_KEYS.has(k)&&!TEST_VERIFIED_103_KEYS.has(k)&&testPrior103[k]!==true;
 }
-function testPriority103(s){return TEST_PRIORITY_103.get(JSON.stringify([s.name,s.url]))??100;}
+function testPriority103(s){const k=JSON.stringify([s.name,s.url]);return TEST_PRIORITY_105.has(k)?TEST_PRIORITY_105.get(k)-10:TEST_PRIORITY_103.get(k)??100;}
 function pendingTestStations103(list){return list.filter(isTestStation).sort((a,b)=>testPriority103(a)-testPriority103(b));}
 function testPass103(summary,duration,timedOut,allowProgramme=false){
  return !timedOut&&summary.audio==='OK'&&summary.playingMs>=Math.max(10000,duration-10000)&&
@@ -1779,7 +1789,44 @@ function parseMaxx(j,now=Date.now()){
 // Exact native-import station keys; official endpoint candidates inferred from stream IDs.
 // Live browser verification is required before marking these channels as confirmed.
 const NATIVE_IMPORT_RDS_CANDIDATES_091={"Chillizet Covers":{"url":"https://ch.cdn.eurozet.pl/CHICOV.mp3","type":"euro","id":"chicov_new"},"Chillizet Jazz":{"url":"http://chi.cdn.eurozet.pl/CHIJAZ.mp3","type":"euro","id":"chijaz_new"},"Chillizet Ladies":{"url":"https://ch.cdn.eurozet.pl/CHILAD.mp3","type":"euro","id":"chilad_new"},"Chillizet Soul":{"url":"https://ch.cdn.eurozet.pl/CHISOU.mp3","type":"euro","id":"chisou_new"},"Chillizet World Jazz":{"url":"https://ch.cdn.eurozet.pl/CHIWJZ.mp3","type":"euro","id":"chiwjz_new"},"Meloradio Fast Songs":{"url":"https://ml.cdn.eurozet.pl/MELFST.mp3","type":"euro","id":"melfst_new"},"Meloradio Hot Dance":{"url":"http://ml.cdn.eurozet.pl/MELHDN.mp3","type":"euro","id":"melhdn_new"},"Radio ZET 2000":{"url":"https://zt.cdn.eurozet.pl/ZET200.mp3","type":"euro","id":"zet200_new"},"Radio ZET 80":{"url":"https://zt.cdn.eurozet.pl/ZET080.mp3","type":"euro","id":"zet080_new"},"Radio ZET 90":{"url":"https://zt.cdn.eurozet.pl/ZET090.mp3","type":"euro","id":"zet090_new"},"Radio ZET Dla Dzieci":{"url":"https://zt.cdn.eurozet.pl/ZETKID.mp3","type":"euro","id":"zetkid_new"},"Radio ZET do biegania":{"url":"http://zt.cdn.eurozet.pl/ZETDBG.mp3","type":"euro","id":"zetdbg_new"},"Radio ZET Impreza":{"url":"https://zt.cdn.eurozet.pl/ZETPAR.mp3","type":"euro","id":"zetpar_new"},"Radio ZET Kolędy":{"url":"https://zt.cdn.eurozet.pl/ZETKOL.mp3","type":"euro","id":"zetkol_new"},"Radio ZET Latino":{"url":"https://ch.cdn.eurozet.pl/ZETLTN.mp3","type":"euro","id":"zetltn_new"},"Radio ZET Live":{"url":"https://zt.cdn.eurozet.pl/ZETLIV.mp3","type":"euro","id":"zetliv_new"},"Radio ZET Love":{"url":"https://zt.cdn.eurozet.pl/ZETLOV.mp3","type":"euro","id":"zetlov_new"},"Radio ZET na Rower":{"url":"https://zt.cdn.eurozet.pl/ZETNAR.mp3","type":"euro","id":"zetnar_new"},"Radio ZET na Święta":{"url":"https://zt.cdn.eurozet.pl/ZETSWI.mp3","type":"euro","id":"zetswi_new"},"Radio ZET Po Polsku":{"url":"https://zt.cdn.eurozet.pl/ZETPL1.mp3","type":"euro","id":"zetpl1_new"},"Radio ZET Pop Rock":{"url":"https://zt.cdn.eurozet.pl/ZETPRK.mp3","type":"euro","id":"zetprk_new"},"ESKA FITNESS":{"url":"https://waw.ic.smcdn.pl/6150-1.aac","type":"zpr","id":"6150"},"ESKA GORĄCA 100":{"url":"https://waw.ic.smcdn.pl/6120-1.aac","type":"zpr","id":"6120"},"ESKA GORĄCA 20":{"url":"https://waw.ic.smcdn.pl/6130-1.aac","type":"zpr","id":"6130"},"ESKA K-POP":{"url":"https://waw.ic.smcdn.pl/6310-1.aac","type":"zpr","id":"6310"},"ESKA LIVE REMIX":{"url":"https://waw.ic.smcdn.pl/6270-1.aac","type":"zpr","id":"6270"},"ESKA LOVE":{"url":"https://waw.ic.smcdn.pl/6280-1.aac","type":"zpr","id":"6280"},"ESKA TOY STORY Radio":{"url":"https://waw.ic.smcdn.pl/6300-1.aac","type":"zpr","id":"6300"},"ESKA TYLKO NOWE":{"url":"https://waw.ic.smcdn.pl/6050-1.aac","type":"zpr","id":"6050"},"ESKA Xmas":{"url":"https://waw.ic.smcdn.pl/6210-1.aac","type":"zpr","id":"6210"},"ESKA’00":{"url":"https://waw.ic.smcdn.pl/6160-1.aac","type":"zpr","id":"6160"},"ESKA’10":{"url":"https://waw.ic.smcdn.pl/6170-1.aac","type":"zpr","id":"6170"},"ESKA’20":{"url":"https://waw.ic.smcdn.pl/6240-1.aac","type":"zpr","id":"6240"},"ESKA2 Dla Dzieci":{"url":"https://waw.ic.smcdn.pl/6220-1.aac","type":"zpr","id":"6220"},"ESKA2 Gorąca polska 20":{"url":"https://waw.ic.smcdn.pl/6110-1.aac","type":"zpr","id":"6110"},"ESKA2 Polskie Na Czasie":{"url":"https://waw.ic.smcdn.pl/6230-1.aac","type":"zpr","id":"6230"},"ESKA2 Wehikuł czasu":{"url":"https://waw.ic.smcdn.pl/6320-1.aac","type":"zpr","id":"6320"},"Nowy Rock":{"url":"https://waw.ic.smcdn.pl/6060-1.aac","type":"zpr","id":"6060"},"Radio Super Express":{"url":"https://waw.ic.smcdn.pl/6260-1.aac","type":"zpr","id":"6260"},"Rocktoberfest":{"url":"https://waw.ic.smcdn.pl/6200-1.aac","type":"zpr","id":"6200"},"vibe fm":{"url":"https://waw.ic.smcdn.pl/6490-1.aac","type":"zpr","id":"6490"},"VOX Best Lista":{"url":"https://waw.ic.smcdn.pl/6100-1.aac","type":"zpr","id":"6100"},"VOX Dance":{"url":"https://waw.ic.smcdn.pl/6180-1.aac","type":"zpr","id":"6180"},"VOX DJ Mix":{"url":"https://waw.ic.smcdn.pl/6020-1.aac","type":"zpr","id":"6020"},"VOX FM Best lista 2025":{"url":"https://waw.ic.smcdn.pl/6080-1.aac","type":"zpr","id":"6080"},"VOX XMAS":{"url":"https://waw.ic.smcdn.pl/6330-1.aac","type":"zpr","id":"6330"},"Antyradio Zaraz Będzie Ciemno":{"url":"https://an.cdn.eurozet.pl/ANTPAR.mp3","type":"euro","id":"antpar_new"}};
+const LUBUSKIE_105_STATUS='https://stream4.nadaje.com:10122/status-json.xsl';
+const LUBUSKIE_105={
+ 'Radio Zachód':['http://stream02.zachod.pl:10113','rz-20kbps.aac'],
+ 'Radio Gorzów':['http://stream02.radiogorzow.pl:10115','rg-20kbps.aac'],
+ 'Radio Zielona Góra':['https://stream4.nadaje.com:10122/rzg-20kbps.aac','rzg-20kbps.aac']
+};
+function lubuskieSource105(s){
+ const item=LUBUSKIE_105[s?.name],url=s?.url;
+ return Array.isArray(item)&&(url===item[0]||url===new URL(item[1],LUBUSKIE_105_STATUS).href)?item[1]:null;
+}
+function parseLubuskie105(j,mount){
+ const raw=j?.icestats?.source,rows=Array.isArray(raw)?raw:raw?[raw]:[];
+ const matching=rows.filter(v=>{
+  if(typeof v?.mount==='string')return v.mount==='/'+mount;
+  try{return new URL(v?.listenurl).pathname==='/'+mount}catch{return false}
+ });
+ if(matching.length!==1)return emptyMeta('ICECAST_MOUNT_MISMATCH');
+ const title=cleanRds(matching[0].title);
+ const parts=title.split(/\s+[-–—]\s+/);
+ const plain=x=>x.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/ł/g,'l');
+ if(parts.length<2||parts.some(x=>/^(?:radio\s+(?:zachod|gorzow|zielona gora)(?:\s.*)?|\d{1,2}:\d{2}(?::\d{2})?|jingle|reklama)$/i.test(plain(x))))return emptyMeta('ICECAST_NO_TRACK');
+ return fullMeta(parts[0],parts.slice(1).join(' – '));
+}
+function parseScopedWorker105(j,id,now=Date.now()){
+ const age=(now-Date.parse(j?.checkedAt))/1000,left=j?.remainingSeconds,title=cleanRds(j?.title);
+ const opole=id==='opole',kind=j?.kind;
+ if(j?.ok!==true||j.id!==id||j.station!==(opole?'Radio Opole':'RMF #'+id.slice(3))||!title||!Number.isFinite(age)||age< -10||age>30||
+    j.freshness!=='timestamp-validated'||!Number.isFinite(left)||left<=0||left>7230||
+    (opole?(kind==='track'?j.source!=='opole-official-xml':kind!=='programme'||j.source!=='opole-official-programme'):kind!=='track'||j.source!=='rmf-official'))
+  return emptyMeta('SCOPED_WORKER_UNVERIFIED');
+ const expiresAt=now+(left-Math.max(age,0))*1000;
+ if(expiresAt<=now)return emptyMeta('SCOPED_WORKER_EXPIRED');
+ return {...(kind==='programme'?programmeMeta(title):{title,reason:'OK_SCOPED_WORKER'}),kind,expiresAt,source:WORKER_RDS_082_BASE+id};
+}
+const scopedCache105=new Map();
 function broadcasterSource(s){
+ const lub=lubuskieSource105(s);if(lub)return {type:'lubuskie-105',id:LUBUSKIE_105_STATUS,mount:lub,station:s.name,url:s.url};
+ if(s.name==='Radio Opole'&&s.url==='https://audio.radio.opole.pl/ro1aac')return {type:'scoped-worker-105',id:'opole',station:s.name,url:s.url};
  const regionalId=workerId082(s);if(REGIONAL_WORKER_091_IDS.has(regionalId))return {type:'regional-worker-091',id:WORKER_RDS_082_BASE+regionalId,station:s.name,url:s.url};
  if(s.name==='RMF - Maxxx'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_maxxx')return {type:'maxx',id:MAXX_METADATA_URL,station:s.name,url:s.url};
  const orb=orbRmfSource(s);if(orb)return orb;
@@ -1788,6 +1835,7 @@ function broadcasterSource(s){
  if(['RMF - Vibe','RMF - Polska Prywatka','RMF - Game Music'].includes(s.name))return null;
  try{const u=new URL(s.url),host=u.hostname.toLowerCase();if(!(/(?:^|\.)rmfstream\.pl$/.test(host)||['rmfstream1.interia.pl','rmfstream2.interia.pl'].includes(host))||!(/^RMF/i.test(s.name)||s.name==='Radio Gra'))return null;
  const mount=u.pathname.replace(/^\/+|\/+$/g,'').toLowerCase(),id=Object.hasOwn(BROADCASTER_RMF_MOUNTS,mount)?BROADCASTER_RMF_MOUNTS[mount]:null;
+ if(id==='254'&&s.name==='RMF Classic Tarantino'||id==='255'&&s.name==='RMF Classic Czas skupienia')return {url:s.url,type:'scoped-worker-105',id:'rmf'+id,station:s.name};
  return id?{url:s.url,type:'rmf',id,station:s.name}:null;}catch{return null}
 }
 const noMetadata=s=>NO_METADATA_STATIONS.has(s.name)||(s.name==='RMF MAXX Poznań'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_maxxx_poz')||(s.name==='RMF - RADIO RMF24'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24')||(s.name==='RMF24 WROCŁAW'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24_wroc')||(s.name==='Українське радіо'&&s.url==='https://stream85.polskieradio.pl/radio_ukraina/ukraina.stream/playlist.m3u8');
@@ -2265,6 +2313,14 @@ async function fetchBroadcaster(x,controller){
  const timer=setTimeout(()=>controller.abort(),16000);
  try{
   let u=x.id,j;
+  if(x.type==='lubuskie-105')return {...parseLubuskie105(JSON.parse(await fetchBroadcasterText(u,controller,131072)),x.mount),source:u};
+  if(x.type==='scoped-worker-105'){
+   const cached=scopedCache105.get(x.id);if(cached?.expiresAt>Date.now())return cached;
+   u=WORKER_RDS_082_BASE+x.id;
+   const result=parseScopedWorker105(JSON.parse(await fetchBroadcasterText(u,controller,32768)),x.id);
+   if(result.title)scopedCache105.set(x.id,result);else scopedCache105.delete(x.id);
+   return result;
+  }
   if(x.type==='regional-worker-091'){const station={name:x.station,url:x.url};const id=workerId082(station);if(!workerDue082(id))return cachedWorker083(id);const result=await fetchWorker082(station,controller);if(result.title&&result.expiresAt>Date.now())workerCache083.set(id,result);else workerCache083.delete(id);return result;}
   if(x.type==='hit-official')return emptyMeta('HIT_NO_OFFICIAL_WEB_METADATA');
   if(x.type==='media-panel-081')return parseMediaPanel081(htmlDoc(await fetchBroadcasterText(u,controller)),x.path);
@@ -2424,6 +2480,18 @@ function beginRds(s,a,url,id,cors,attempt,started){
     logAttempt(s,result.source||broadcaster.id,cors,attempt,started,'RDS_PRIMARY_RESULT',result.reason+'; kind='+(result.kind||(result.title?'track':'none'))+(result.workerDetail?'; '+result.workerDetail:''));
    }
    if(!valid())return;r.controller=null;
+   if(['lubuskie-105','scoped-worker-105'].includes(broadcaster.type)){
+    const source=result.source||(broadcaster.type==='lubuskie-105'?broadcaster.id:WORKER_RDS_082_BASE+broadcaster.id);
+    if(result.title&&result.kind==='programme'){
+     const changed=r.title!==result.title||r.kind!=='programme';r.title=result.title;r.kind='programme';
+     $('songTitle').textContent=programmeDisplay088(result.title);$('songTitle').title='Oficjalna ramówka';
+     media(s,result.title);if(changed)logAttempt(s,source,cors,attempt,started,'RDS_PROGRAM',result.title);
+    }else if(!result.title||!publishRds(r,result.title,source)){
+     r.stability072=null;r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title=result.reason;media(s);
+     logAttempt(s,source,cors,attempt,started,'RDS_UNAVAILABLE',result.reason);
+    }else if(broadcaster.type==='lubuskie-105')$('songTitle').title='Icecast JSON · '+result.title;
+    schedule(result.expiresAt?Math.max(1000,result.expiresAt-Date.now()):broadcaster.type==='lubuskie-105'?15000:30000);return;
+   }
    if(broadcaster.type==='kolor'&&!result.title){
     const c=new AbortController();r.controller=c;
     c.rdsTrace=controller.rdsTrace;
@@ -2620,6 +2688,8 @@ function beginRds(s,a,url,id,cors,attempt,started){
 
 // Preserve the original URL as the stable station and favourites key.
 function streamCandidates(s,testDSP=false){
+ const officialMount=lubuskieSource105(s);
+ if(officialMount)return [new URL(officialMount,LUBUSKIE_105_STATUS).href];
  const original=new URL(s.url);
  const key=s.name==='Radio Fara'&&/^https?:\/\/62\.133\.128\.22:8000\//.test(s.url)?'http://62.133.128.22:8000/;':s.url;
  const known=Object.prototype.hasOwnProperty.call(alternatives,key)&&Array.isArray(alternatives[key])?alternatives[key]:[];
@@ -3291,7 +3361,7 @@ function autoTestTick(){
    stable072={...stable072,[key]:true};write('rdsStable075',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
-  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,[key]:true};write('rdsTestPassed103',testPassed103);}
+  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,[testPassKey105(key)]:true};write('rdsTestPassed103',testPassed103);}
   t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
  }else renderAutoTest();
 }

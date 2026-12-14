@@ -656,7 +656,7 @@ test('0.1.101 Tuneping freshness and official retry configuration',()=>{
 test('0.1.102 exact RMF Tuneping routes, shared quota and cross-station isolation',()=>{
  const configs=vm.runInContext('TUNEPING_RMF_102',sandbox),csv=fs.readFileSync('public/default_playlist.csv','utf8');
  assert.equal(configs.length,21);assert.equal(new Set(configs.map(s=>s.uuid)).size,21);
- for(const s of configs){assert.ok(csv.includes(s.name+'\t'+s.url+'\t'),s.name);const primary=sandbox.broadcasterSource(s),route=sandbox.tunepingRoute099(primary);assert.ok(route,s.name);assert.equal(route.uuid,s.uuid);assert.equal(sandbox.workerId082(s),null);assert.equal(sandbox.nativeRdsTrials081(primary)[0].id,route.id);assert.equal(sandbox.tunepingRoute099({...primary,id:'0'}),null);const now=Date.parse('2026-12-12T14:00:00Z'),row={station:{id:s.uuid,name:s.directoryName,stream_url:s.url},raw_title:'Song - Artist',artist:'Song',title:'Artist',classification:'song',method:'icy',confirmed_at:new Date(now).toISOString(),is_stale:false};assert.equal(sandbox.parseTuneping099({data:[row],missing:[]},now,s).title,'Artist – Song');assert.equal(sandbox.parseTuneping099({data:[{...row,station:{...row.station,id:'wrong'}}]},now,s).title,'');assert.equal(sandbox.parseTuneping099({data:[{...row,is_stale:true}]},now,s).title,'');}
+ for(const s of configs){assert.ok(csv.includes(s.name+'\t'+s.url+'\t'),s.name);const primary=sandbox.broadcasterSource(s),route=sandbox.tunepingRoute099(primary);if(['254','255'].includes(s.rmfId)){assert.equal(route,null);assert.equal(primary.type,'scoped-worker-105');assert.equal(primary.id,'rmf'+s.rmfId);}else{assert.ok(route,s.name);assert.equal(route.uuid,s.uuid);assert.equal(sandbox.nativeRdsTrials081(primary)[0].id,route.id);}assert.equal(sandbox.workerId082(s),null);assert.equal(sandbox.tunepingRoute099({...primary,id:'0'}),null);const now=Date.parse('2026-12-12T14:00:00Z'),row={station:{id:s.uuid,name:s.directoryName,stream_url:s.url},raw_title:'Song - Artist',artist:'Song',title:'Artist',classification:'song',method:'icy',confirmed_at:new Date(now).toISOString(),is_stale:false};assert.equal(sandbox.parseTuneping099({data:[row],missing:[]},now,s).title,'Artist – Song');assert.equal(sandbox.parseTuneping099({data:[{...row,station:{...row.station,id:'wrong'}}]},now,s).title,'');assert.equal(sandbox.parseTuneping099({data:[{...row,is_stale:true}]},now,s).title,'');}
 });
 
 test('Muzyczne Radio partial RDS display omits suffix without changing diagnostics',()=>{
@@ -705,10 +705,13 @@ test('0.1.103 test candidates preserve new Tuneping cohort and remove verified e
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0],list=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
  const fresh=sandbox.pendingTestStations103(list);
  assert.equal(fresh.length,120);
- assert.deepEqual(Array.from(fresh.slice(0,5),s=>s.name),["RMF Leniwa niedziela","RMF Top 1000","RMF - FMF CLASSIC","RMF Classic Na pirackich wodach","RMF Classic Klasyka z werwą"]);
+ assert.deepEqual(Array.from(fresh.slice(6,11),s=>s.name),["RMF Leniwa niedziela","RMF Top 1000","RMF - FMF CLASSIC","RMF Classic Na pirackich wodach","RMF Classic Klasyka z werwą"]);
  for(const s of list.filter(s=>['RMF 20s','Chillizet Covers','ESKA FITNESS','RMF Classic rock'].includes(s.name)))assert.equal(sandbox.isTestStation(s),false);
+ assert.deepEqual(Array.from(fresh.slice(0,6),s=>s.name),['Radio Zachód','Radio Gorzów','Radio Zielona Góra','Radio Opole','RMF Classic Tarantino','RMF Classic Czas skupienia']);
  const a=fresh[0],k=JSON.stringify([a.name,a.url]);
- vm.runInContext('testPassed103['+JSON.stringify(k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),false);
+ vm.runInContext('testPassed103['+JSON.stringify(k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),true);
+ vm.runInContext('testPassed103['+JSON.stringify('0.1.105:'+k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),false);
+ vm.runInContext('delete testPassed103['+JSON.stringify('0.1.105:'+k)+']',sandbox);
  vm.runInContext('delete testPassed103['+JSON.stringify(k)+']',sandbox);
  const good={audio:'OK',playingMs:18000,rds:'TITLE',trackCount:1};
  assert.equal(sandbox.testPass103(good,20000,false),true);
@@ -733,4 +736,34 @@ test('0.1.104 Tuneping multi-part composer titles and spoken programme',()=>{
  const spoken=parse('RMF True Crime','Niebezpieczna dzielnica - Sceny zbrodni','Niebezpieczna dzielnica','Sceny zbrodni');
  assert.equal(spoken.title,'Sceny zbrodni – Niebezpieczna dzielnica');assert.equal(spoken.kind,'programme');assert.equal(spoken.reason,'OK_TUNEPING_PROGRAM');assert.equal(spoken.expiresAt,now+270000);
  assert.equal(parse('RMF Classic Czas skupienia','Glósóli - Sigur Rós','Glósóli','Sigur Rós').kind,undefined);
+});
+
+test('0.1.105 Lubuskie: exact legacy keys, correct Icecast mount and no clock',()=>{
+ const rows=[{listenurl:'http://stream4.nadaje.com:10121/rg-20kbps.aac',title:'MARIKA; PAWEL DOMAGALA - Okruchy Złota'},{listenurl:'http://stream4.nadaje.com:10121/rz-20kbps.aac',title:'Radio Zachod - 17:15'},{mount:'/rzg-20kbps.aac',title:'LATWOGANG; ED SHEERAN - Azizam'}];
+ const j={icestats:{source:rows}};
+ const routes=[['Radio Zachód','http://stream02.zachod.pl:10113','rz-20kbps.aac'],['Radio Gorzów','http://stream02.radiogorzow.pl:10115','rg-20kbps.aac'],['Radio Zielona Góra','https://stream4.nadaje.com:10122/rzg-20kbps.aac','rzg-20kbps.aac']];
+ for(const [name,url,mount] of routes){
+  const route=sandbox.broadcasterSource({name,url});
+  assert.equal(route.mount,mount);assert.equal(route.type,'lubuskie-105');
+ }
+ assert.equal(sandbox.lubuskieSource105({name:'Radio Gorzów',url:'https://example.test/stream'}),null);
+ assert.equal(sandbox.parseLubuskie105(j,'rz-20kbps.aac').title,'');
+ assert.equal(sandbox.parseLubuskie105(j,'rg-20kbps.aac').title,'MARIKA; PAWEL DOMAGALA – Okruchy Złota');
+ assert.equal(sandbox.parseLubuskie105(j,'rzg-20kbps.aac').title,'LATWOGANG; ED SHEERAN – Azizam');
+ assert.equal(sandbox.parseLubuskie105({icestats:{source:rows[2]}},'rzg-20kbps.aac').title,'LATWOGANG; ED SHEERAN – Azizam');
+ assert.equal(sandbox.parseLubuskie105({icestats:{source:[rows[2],rows[2]]}},'rzg-20kbps.aac').title,'');
+});
+
+test('0.1.105 private Worker scope: track identity, expiry and Opole programme semantics',()=>{
+ const now=Date.parse('2026-12-14T18:20:00Z');
+ const track={ok:true,id:'rmf254',station:'RMF #254',source:'rmf-official',kind:'track',freshness:'timestamp-validated',checkedAt:new Date(now-10000).toISOString(),remainingSeconds:22,title:'Dusty Springfield – Son of a Preacher Man'};
+ assert.equal(sandbox.parseScopedWorker105(track,'rmf254',now).expiresAt,now+12000);
+ assert.equal(sandbox.parseScopedWorker105(track,'rmf255',now).title,'');
+ assert.equal(sandbox.parseScopedWorker105({...track,remainingSeconds:9},'rmf254',now).title,'');
+ assert.equal(sandbox.parseScopedWorker105({...track,source:'unknown'},'rmf254',now).title,'');
+ const station={name:'Radio Opole',url:'https://audio.radio.opole.pl/ro1aac'};
+ assert.equal(sandbox.broadcasterSource(station).id,'opole');
+ const programme={...track,id:'opole',station:station.name,source:'opole-official-programme',kind:'programme',title:'AUDIOKRACJA'};
+ assert.equal(sandbox.parseScopedWorker105(programme,'opole',now).kind,'programme');
+ assert.equal(sandbox.parseScopedWorker105({...programme,source:'opole-official-xml'},'opole',now).title,'');
 });
