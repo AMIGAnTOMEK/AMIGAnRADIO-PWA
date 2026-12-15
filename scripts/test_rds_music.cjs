@@ -216,7 +216,8 @@ test('0.1.72 stability requires repeated polls and different titles',()=>{
  const reset=sandbox.advanceRdsStability(p,'C',200000);assert.equal(reset.count,1);assert.equal(reset.changed,false);
 });
 test('0.1.72 Android fallback identity',()=>{
- const s={name:'Radio Hit',url:'http://oxr85.internetdsl.tpnet.pl:8000/;'};
+ const s={name:'Radio Hit',url:'https://mpc.my-control-panel.eu/stream/radiohit'};
+ assert.equal(sandbox.broadcasterSource({...s,url:'http://oxr85.internetdsl.tpnet.pl:8000/;'}),null);
  const x=sandbox.broadcasterSource(s),now=1796722722000;
  assert.equal(x.type,'hit-official');
  const fallback={type:'hit-orb'};
@@ -494,7 +495,11 @@ test('Native import official metadata candidates are exact and use known channel
   const euro=s.url.match(/^https?:\/\/(?:ch|chi|ml|zt|an)\.cdn\.eurozet\.pl\/([A-Z0-9]+)\.mp3$/);
   if(!zpr&&!euro)continue;
   const x=sandbox.broadcasterSource(s);
-  assert.equal(x.type,zpr?'zpr':'euro',s.name);assert.equal(x.id,zpr?zpr[1]:euro[1].toLowerCase()+'_new');
+  if(s.name==='Radio Super Express'){
+   assert.equal(x.type,'zpr-hls-108');assert.equal(x.id,'https://liveradio.timesa.pl/6260-1-noad.aac/chunklist.m3u8');
+   assert.equal(sandbox.broadcasterSource({...s,url:'https://example.com/other'}),null);continue;
+  }
+  assert.equal(x.type,zpr?'zpr':'euro',s.name);assert.equal(x.id,s.name==='Radio ZET Latino'?'zetlat_new':zpr?zpr[1]:euro[1].toLowerCase()+'_new');
   assert.equal(sandbox.broadcasterSource({...s,url:'https://example.com/other'}),null);
  }
  assert.equal(sandbox.parseBroadcaster({type:'rmf'},[]).reason,'RMF_NO_CURRENT');
@@ -505,7 +510,7 @@ test('0.1.91 regional Worker routes validate exact stream, antenna and metadata 
  const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
  const station=name=>rows.find(x=>x.name===name),now=Date.parse('2026-12-10T09:00:00Z'),checkedAt=new Date(now).toISOString();
  for(const [name,id] of [['Radio Katowice','katowice'],['Radio Kraków Kultura','rkk'],['Radio Rzeszów','rzeszow'],['Radio Olsztyn','olsztyn'],['Radio Gdańsk','gdansk'],['Radio Gdańsk Regiony','gdanskregiony'],['Radio Poland','prwest'],['Polskie Radio Dla Zagranicy','preast']]){
-  const st=station(name);assert.equal(sandbox.workerId082(st),id);assert.equal(sandbox.broadcasterSource(st).type,'regional-worker-091');assert.equal(sandbox.workerId082({...st,url:'https://example.test/other'}),null);
+  const st=station(name);assert.equal(sandbox.workerId082(st),id);assert.equal(sandbox.broadcasterSource(st).type,id==='rzeszow'?'rzeszow-icecast-108':'regional-worker-091');assert.equal(sandbox.workerId082({...st,url:'https://example.test/other'}),null);
  }
  const kat=station('Radio Katowice'),k={ok:true,id:'katowice',station:kat.name,checkedAt,kind:'track',title:'Artist – Song',source:'katowice-official',freshness:'unverified'};
  assert.equal(sandbox.parseWorker082(kat,k,now).untimed,true);
@@ -666,9 +671,9 @@ test('Muzyczne Radio partial RDS display omits suffix without changing diagnosti
  assert.equal(sandbox.rankRds082(r),3);assert.equal(r.kind,'partial');
 });
 
-test('Radio Katowice daily parser ready but route deferred until Worker deploy',()=>{
+test('Radio Katowice official daily schedule is active',()=>{
  const s={name:'Radio Katowice',url:'https://stream4.nadaje.com:9213/radiokatowice'};
- assert.equal(sandbox.workerId082(s),'katowice');assert.equal(vm.runInContext("DAILY_SCHEDULE_087_IDS.has('katowice')",sandbox),false);
+ assert.equal(sandbox.workerId082(s),'katowice');assert.equal(vm.runInContext("DAILY_SCHEDULE_087_IDS.has('katowice')",sandbox),true);
  const now=Date.parse('2026-12-12T12:00:00Z'),j={ok:true,kind:'schedule',id:'katowice',station:s.name,source:'katowice-schedule',date:'2026-12-12',day:5,checkedAt:new Date(now).toISOString(),slots:[{start:720,end:840,title:'Magazyn',approximate:true}]};
  const snapshot=sandbox.scheduleSnapshot087(s,'katowice',j,now);assert.ok(snapshot);assert.equal(sandbox.scheduleLocal087(snapshot,780).title,'Magazyn');assert.equal(sandbox.scheduleLocal087(snapshot,840),null);assert.equal(sandbox.scheduleSnapshot087(s,'katowice',{...j,date:'2026-12-11'},now),null);
 });
@@ -708,7 +713,9 @@ test('0.1.103 test candidates preserve new Tuneping cohort and remove verified e
  assert.deepEqual(Array.from(fresh.slice(0,3),s=>s.name),['Radio ZET do biegania','Radio ZET Latino','Radio ZET Dance']);
  const a=fresh[0],k=JSON.stringify([a.name,a.url]);
  vm.runInContext('testPassed103['+JSON.stringify(k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),true);
- vm.runInContext('testPassed103['+JSON.stringify('0.1.107:'+k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),false);
+ vm.runInContext('testPassed103['+JSON.stringify('0.1.107:'+k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),true);
+ vm.runInContext('testPassed103['+JSON.stringify('0.1.108:'+k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),false);
+ vm.runInContext('delete testPassed103['+JSON.stringify('0.1.108:'+k)+']',sandbox);
  vm.runInContext('delete testPassed103['+JSON.stringify('0.1.107:'+k)+']',sandbox);
  vm.runInContext('delete testPassed103['+JSON.stringify(k)+']',sandbox);
  const good={audio:'OK',playingMs:18000,rds:'TITLE',trackCount:1};
@@ -765,4 +772,45 @@ test('0.1.105 private Worker scope: track identity, expiry and Opole programme s
  const programme={...track,id:'opole',station:station.name,source:'opole-official-programme',kind:'programme',title:'AUDIOKRACJA'};
  assert.equal(sandbox.parseScopedWorker105(programme,'opole',now).kind,'programme');
  assert.equal(sandbox.parseScopedWorker105({...programme,source:'opole-official-xml'},'opole',now).title,'');
+});
+
+test('0.1.108 upgrade from old and new HIT keeps one row and 28 audit items',()=>{
+ const app=fs.readFileSync('public/app.js','utf8');
+ const migration=app.slice(app.indexOf('function restoreAuditStations108('),app.indexOf('async function init()'));
+ const list=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
+ const hit=list.find(s=>s.name==='Radio Hit');
+ const legacy={...hit,url:'http://oxr85.internetdsl.tpnet.pl:8000/;'};
+ const custom={name:'Radio Hit',url:'https://example.test/alternate'};
+ const otherKolobrzeg={name:'Radio Kołobrzeg',url:'https://example.test/kolobrzeg'};
+ const prefs=new Map([['last',legacy.url]]);
+ const local={stations:[legacy,...list.filter(s=>s.name!=='Radio Kołobrzeg'),custom,otherKolobrzeg],fav:new Set([legacy.url]),read:(k,d)=>prefs.get(k)??d,write:(k,v)=>prefs.set(k,v),saveList(){}};
+ vm.runInNewContext(migration,local);
+ local.applyAuditStations108({list});
+ assert.equal(local.stations.filter(s=>s.name===hit.name&&s.url===hit.url).length,1);
+ assert.ok(local.stations.includes(custom));
+ assert.ok(local.stations.includes(otherKolobrzeg));
+ assert.equal(sandbox.pendingTestStations103(local.stations).length,28);
+ assert.deepEqual([...local.fav],[hit.url]);
+ assert.equal(prefs.get('last'),hit.url);
+});
+
+test('0.1.108 exact regional sources; PRK weekly dates are not dates of broadcast',()=>{
+ const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
+ const st=name=>rows.find(s=>s.name===name);
+ for(const name of ['Radio Koszalin','Radio Słupsk','Studio Kołobrzeg']){
+  assert.equal(sandbox.broadcasterSource(st(name)).type,'prk-week-108');
+  assert.equal(sandbox.broadcasterSource({...st(name),url:'https://example.test/other'}),null);
+ }
+ const id=27785463,source={query_params:{parent_id:id},items:[{type:'epg_item',status:'published',title:'Muzyka',broadcast_start_time:'21:00',broadcast_end_time:'00:00',broadcast_start_date:'2016-12-05'}]};
+ assert.equal(sandbox.prkSlots108(source,id)[0].end,1440);
+ assert.equal(sandbox.prkSlots108(source,id+1).length,0);
+ for(const name of ['Polskie Radio 24','Polskie Radio Dzieciom','Radio Wrocław Kultura'])assert.equal(sandbox.broadcasterSource(st(name)).type,'regional-worker-091');
+ for(const name of ['Radio Opole 2 Kultura','Radio Łódź','Radio Łódź Nad Wartą','OFF Radio Kraków','Radio Wrocław']){
+  const x=sandbox.broadcasterSource(st(name)),now=Date.parse('2026-12-15T20:01:00Z');
+  assert.equal(x.type,'regional-track-108');
+  const item={ok:true,kind:'track',id:x.worker,station:name,source:x.source,title:'Artist – Song',freshness:x.worker==='offkrakow'?'unverified':'timestamp-validated',checkedAt:new Date(now).toISOString(),remainingSeconds:20};
+  assert.equal(sandbox.parseRegionalTrack108(x,item,now).title,item.title);
+  assert.equal(sandbox.parseRegionalTrack108(x,{...item,source:'unrelated'},now).title,'');
+  assert.equal(sandbox.parseRegionalTrack108(x,item,now+21000).title,'');
+ }
 });

@@ -350,8 +350,10 @@ if(typeof testPassed103!=='object'||Array.isArray(testPassed103))testPassed103={
 // 0.1.107: user-approved outstanding audit cohort; old test flags do not hide unresolved stations.
 const TEST_PENDING_107=new Map([["radio zet do biegania",0],["radio zet latino",1],["radio zet dance",2],["antyradio katowice",3],["antyradio zaraz będzie ciemno",4],["chillizet online warszawa",5],["meloradio poznań",6],["radio super express",7],["radio katowice",8],["radio kraków kultura",9],["radio poland",10],["polskie radio dla zagranicy",11],["radio rzeszów",12],["radio hit",13],["radio białystok",14],["radio opole 2 kultura",15],["radio szczecin extra",16],["radio wrocław kultura",17],["radio szczecin",18],["radio wrocław",19],["radio kołobrzeg",20],["off radio kraków",21],["polskie radio dzieciom",22],["radio koszalin",23],["radio łódź",24],["radio łódź nad wartą",25],["radio słupsk",26],["polskie radio 24",27]]);
 function isTestStation(s){
- const k=JSON.stringify([s.name,s.url]);
- return TEST_PENDING_107.has(s.name.toLocaleLowerCase('pl'))&&testPassed103['0.1.108:'+k]!==true;
+ const k=JSON.stringify([s.name,s.url]),name=s.name.toLocaleLowerCase('pl');
+ if(name==='radio hit'&&s.url!=='https://mpc.my-control-panel.eu/stream/radiohit')return false;
+ if(name==='radio kołobrzeg'&&s.url!=='https://pallas.tkk.pl:8001/stream')return false;
+ return TEST_PENDING_107.has(name)&&testPassed103['0.1.108:'+k]!==true;
 }
 function testPriority103(s){return TEST_PENDING_107.get(s.name.toLocaleLowerCase('pl'))??100;}
 function pendingTestStations103(list){return list.filter(isTestStation).sort((a,b)=>testPriority103(a)-testPriority103(b));}
@@ -1823,7 +1825,53 @@ function parseScopedWorker105(j,id,now=Date.now()){
  return {...(kind==='programme'?programmeMeta(title):{title,reason:'OK_SCOPED_WORKER'}),kind,expiresAt,source:WORKER_RDS_082_BASE+id};
 }
 const scopedCache105=new Map();
+const REGIONAL_TRACK_108={
+ 'Radio Opole 2 Kultura':['http://193.47.151.4:8060/1','opolekultura','opolekultura-official-xml'],
+ 'Radio Łódź':['http://217.113.224.171:80/RadioLodz-1-HQ.aac','lodz','lodz-official-live'],
+ 'Radio Łódź Nad Wartą':['http://217.113.224.171:80/RadioLodz-NW-HQ.aac','lodzwarta','lodz-official-live'],
+ 'OFF Radio Kraków':['http://stream2.nadaje.com:13332/offradiokrakow','offkrakow','offkrakow-official-playlist'],
+ 'Radio Wrocław':['http://stream4.nadaje.com:9240/prw','wroclaw','wroclaw-official-playlist']
+};
+const PRK_WEEK_108={
+ 'Radio Koszalin':['https://stream6.nadaje.com:8503/',27785463,27785461,27785458,27785446,27785444,27785442,27785441],
+ 'Radio Słupsk':['https://stream4.nadaje.com:10335/',28100128,28100132,28100135,28100138,28100142,28100144,28100148],
+ 'Studio Kołobrzeg':['https://stream3.nadaje.com:8079/',66390181,66447858,66447850,66447862,66390221,66447878,66447868]
+};
+function prkSource108(s){const row=Object.hasOwn(PRK_WEEK_108,s?.name)?PRK_WEEK_108[s.name]:null;return row?.[0]===s?.url?row:null;}
+function prkSlots108(j,id){
+ if(Number(j?.query_params?.parent_id)!==id||!Array.isArray(j?.items)||j.items.length>100)return [];
+ const minute=v=>v==='24:00'?1440:localMinute(v);
+ return j.items.flatMap(x=>{
+  if(x?.type!=='epg_item'||x.status!=='published')return [];
+  const start=minute(x.broadcast_start_time),stop=minute(x.broadcast_end_time),end=stop===0&&start>0?1440:stop,title=cleanRds(x.title);
+  return start!==null&&end!==null&&end>start&&title?[{start,end,title}]:[];
+ });
+}
+const prkCache108=new Map();
+async function fetchPrk108(x,controller){
+ const now=Date.now(),date=uradioDay(now),c=warsawTime(now),id=prkSource108(x)?.[c.day+1];
+ if(!id)return emptyMeta('PRK_STATION');
+ const url=x.id+'?parent_id='+id+'&type=epg_item&direct=true&copy=true&count=-1&order=start_date,1';
+ let state=prkCache108.get(id);
+ if(state?.date!==date||(!state.slots.length&&now-state.at>300000)){
+  const slots=prkSlots108(JSON.parse(await fetchBroadcasterText(url,controller,196608)),id);
+  state={date,at:now,slots};prkCache108.set(id,state);
+ }
+ const rows=state.slots.filter(r=>r.start<=c.minute&&c.minute<r.end),titles=[...new Set(rows.map(r=>r.title))];
+ return titles.length===1?{...programmeMeta(titles[0]),source:url,expiresAt:now+((Math.min(...rows.map(r=>r.end))-c.minute)*60-c.sec)*1000}:emptyMeta('PRK_NO_SLOT');
+}
+function parseRegionalTrack108(x,j,now=Date.now()){
+ const age=(now-Date.parse(j?.checkedAt))/1000,left=j?.remainingSeconds;
+ if(j?.ok!==true||j.id!==x.worker||j.station!==x.station||j.source!==x.source||j.kind!=='track'||!freshAge(age,45)||!Number.isFinite(left)||left<=age||left>7200||
+    j.freshness!==(x.worker==='offkrakow'?'unverified':'timestamp-validated'))return emptyMeta('REGIONAL_TRACK_NOT_CURRENT');
+ const track=combinedMeta(j.title);
+ return track.title?{...track,kind:'track',source:x.id,expiresAt:now+Math.min(45000,(left-age)*1000)}:track;
+}
 function broadcasterSource(s){
+ const prk=prkSource108(s);if(prk)return {type:'prk-week-108',id:'https://api.prk24.pl/shared/listing.php',name:s.name,station:s.name,url:s.url};
+ const regional=Object.hasOwn(REGIONAL_TRACK_108,s.name)?REGIONAL_TRACK_108[s.name]:null;
+ if(regional?.[0]===s.url)return {type:'regional-track-108',id:WORKER_RDS_082_BASE+regional[1],worker:regional[1],source:regional[2],station:s.name,url:s.url};
+
  if(s.name==='Radio Kołobrzeg'&&s.url==='https://pallas.tkk.pl:8001/stream')return {type:'kolobrzeg-played-108',id:'https://www.radiokolobrzeg.pl/wp-json/rk/v1/played',station:s.name,url:s.url};
  if(s.name==='Radio Szczecin Extra'&&s.url==='https://stream3.nadaje.com:8201/szczecinextra')return {type:'icecast-exact-108',id:'https://stream3.nadaje.com:8201/status-json.xsl',mount:'/szczecinextra',station:s.name,url:s.url};
  if(s.name==='Radio Szczecin'&&s.url==='https://stream4.nadaje.com:11987/prs')return {type:'icecast-exact-108',id:'https://stream4.nadaje.com:11987/status-json.xsl',mount:'/prs',station:s.name,url:s.url};
@@ -2032,21 +2080,24 @@ const WORKER_RDS_082_STATIONS=[
  ["Radio Gdańsk","http://stream.task.gda.pl:8000/rg1","gdansk"],
  ["Radio Gdańsk Regiony","http://stream.task.gda.pl:8000/rg4","gdanskregiony"],
  ["Radio Poland","http://mp3.polskieradio.pl:8908/;","prwest"],
- ["Polskie Radio Dla Zagranicy","http://stream3.polskieradio.pl:8914/;","preast"]
+ ["Polskie Radio Dla Zagranicy","http://stream3.polskieradio.pl:8914/;","preast"],
+ ["Polskie Radio 24","http://mp3.polskieradio.pl:8080/;","prnews"],
+ ["Polskie Radio Dzieciom","http://stream3.polskieradio.pl:8916/;","prkids"],
+ ["Radio Wrocław Kultura","http://stream4.nadaje.com:9230/rwkultura","wroclawkultura"]
 ];
-const REGIONAL_WORKER_091_IDS=new Set(["katowice","rkk","rzeszow","olsztyn","gdansk","gdanskregiony","prwest","preast"]);
+const REGIONAL_WORKER_091_IDS=new Set(["katowice","rkk","rzeszow","olsztyn","gdansk","gdanskregiony","prwest","preast","prnews","prkids","wroclawkultura"]);
 function workerStation091(s,id){return id==='prwest'?'Polskie Radio dla Zagranicy – Zachód':id==='preast'?'Polskie Radio dla Zagranicy – Wschód':s.name;}
 function workerId082(s){return WORKER_RDS_082_STATIONS.find(x=>x[0]===s?.name&&x[1]===s?.url)?.[2]||null;}
 // BEGIN DAILY SCHEDULE 087
-// Katowice parser is ready; activate the daily endpoint only after Worker 0.1.18 is verified.
-const DAILY_SCHEDULE_087_IDS=new Set(['katowice','wnet','park','warta','pop','hit','oko','bayer','wasze','rkk','gdansk','gdanskregiony','prwest','preast']);
+// Official daily snapshots; station and source are verified against the exact route.
+const DAILY_SCHEDULE_087_IDS=new Set(['katowice','wnet','park','warta','pop','hit','oko','bayer','wasze','rkk','gdansk','gdanskregiony','prwest','preast','prnews','prkids','wroclawkultura']);
 const DAILY_SCHEDULE_087_BASE='https://amiganradio-rds.amigatomek.workers.dev/schedule/';
 let dailySchedule087=read('dailySchedule087',{});
 if(!dailySchedule087||typeof dailySchedule087!=='object'||Array.isArray(dailySchedule087))dailySchedule087={};
 const dailyRetry087=new Map();
 function scheduleSnapshot087(s,id,j,now=Date.now()){
  const date=uradioDay(now),day=warsawTime(now).day,checked=Date.parse(j?.checkedAt);
- if(j?.ok!==true||j.kind!=='schedule'||j.id!==id||j.station!==workerStation091(s,id)||!(j.source===id+'-schedule'||id==='rkk'&&j.source==='rkk-official-schedule'||(id==='prwest'||id==='preast')&&j.source==='pr-official-schedule')||j.date!==date||j.day!==day||!Number.isFinite(checked)||checked>now+60000||!Array.isArray(j.slots)||j.slots.length>250)return null;
+ if(j?.ok!==true||j.kind!=='schedule'||j.id!==id||j.station!==workerStation091(s,id)||!(j.source===id+'-schedule'||id==='rkk'&&j.source==='rkk-official-schedule'||['prwest','preast','prnews','prkids'].includes(id)&&j.source==='pr-official-schedule')||j.date!==date||j.day!==day||!Number.isFinite(checked)||checked>now+60000||!Array.isArray(j.slots)||j.slots.length>250)return null;
  let end=0;const slots=[];
  for(const slot of j.slots){
   const title=cleanRds(slot?.title);
@@ -2058,7 +2109,7 @@ function scheduleSnapshot087(s,id,j,now=Date.now()){
 function scheduleLocal087(snapshot,minute){return snapshot?.slots?.find(x=>minute>=x.start&&minute<x.end)||null;}
 function scheduleStored087(s,id,now=Date.now()){
  const day=warsawTime(now).day,date=uradioDay(now),v=dailySchedule087[id+':'+day];
- if(v?.id!==id||v.station!==s.name||!(v.source===id+'-schedule'||id==='rkk'&&v.source==='rkk-official-schedule'||(id==='prwest'||id==='preast')&&v.source==='pr-official-schedule')||!Array.isArray(v.slots))return null;
+ if(v?.id!==id||v.station!==s.name||!(v.source===id+'-schedule'||id==='rkk'&&v.source==='rkk-official-schedule'||['prwest','preast','prnews','prkids'].includes(id)&&v.source==='pr-official-schedule')||!Array.isArray(v.slots))return null;
  const age=(Date.parse(date+'T00:00:00Z')-Date.parse(v.date+'T00:00:00Z'))/86400000;
  if(!Number.isInteger(age)||age<0||age>14||v.day!==day||(REGIONAL_WORKER_091_IDS.has(id)&&age!==0))return null;
  return {...v,stale:age>0};
@@ -2114,7 +2165,7 @@ function parseWorker082(s,j,now=Date.now()){
  const allowed={krakow:['krakow-live','krakow-schedule'],muzyczne:['onlineradiobox','muzyczne-official'],jard:['jard-official','myradioonline-live','myradioonline-history'],folk:['folk-live','folk-schedule'],centrum:['centrum-official','rc-fm-history'],nasze:['nasze-official'],parada:['parada-official'],rdc:['rdc-official'],wasze:['wasze-schedule'],radioseven:['radio7-schedule'],wnet:['wnet-schedule'],park:['park-schedule'],warta:['warta-schedule'],pop:['pop-schedule'],hit:['hit-orb','radio-hit-history'],oko:['oko-schedule'],bayer:['bayer-schedule'],vibe:['vibe-official']};
  // Regional Worker routes are exact station/stream matches; no cross-antenna fallback.
  if(REGIONAL_WORKER_091_IDS.has(id)){
-  const routes={katowice:'katowice-official',olsztyn:'olsztyn-official',rzeszow:'rzeszow-official-icecast',rkk:'rkk-official-schedule',gdansk:'gdansk-official-schedule',gdanskregiony:'gdansk-official-schedule',prwest:'pr-official-schedule',preast:'pr-official-schedule'};
+  const routes={katowice:'katowice-official',olsztyn:'olsztyn-official',rzeszow:'rzeszow-official-icecast',rkk:'rkk-official-schedule',gdansk:'gdansk-official-schedule',gdanskregiony:'gdansk-official-schedule',prwest:'pr-official-schedule',preast:'pr-official-schedule',prnews:'pr-official-schedule',prkids:'pr-official-schedule',wroclawkultura:'wroclawkultura-schedule'};
   if(j.source!==routes[id])return emptyMeta('WORKER_UNVERIFIED_SOURCE');
   if(id==='katowice'||id==='olsztyn'){
    if(j.kind!=='track'||j.freshness!=='unverified')return emptyMeta('WORKER_KIND_SOURCE');
@@ -2355,6 +2406,8 @@ async function fetchBroadcaster(x,controller){
  const timer=setTimeout(()=>controller.abort(),16000);
  try{
   let u=x.id,j;
+  if(x.type==='prk-week-108')return await fetchPrk108(x,controller);
+  if(x.type==='regional-track-108')return parseRegionalTrack108(x,JSON.parse(await fetchBroadcasterText(u,controller,32768)));
   if(x.type==='kolobrzeg-played-108')return {...parseKolobrzeg108(JSON.parse(await fetchBroadcasterText(u,controller,65536))),source:u};
   if(x.type==='icecast-exact-108')return {...parseExactIcecast108(JSON.parse(await fetchBroadcasterText(u,controller,65536)),x),source:u};
   if(x.type==='bialystok-icecast-108'){
@@ -2532,8 +2585,8 @@ function beginRds(s,a,url,id,cors,attempt,started){
     logAttempt(s,result.source||broadcaster.id,cors,attempt,started,'RDS_PRIMARY_RESULT',result.reason+'; kind='+(result.kind||(result.title?'track':'none'))+(result.workerDetail?'; '+result.workerDetail:''));
    }
    if(!valid())return;r.controller=null;
-   if(['lubuskie-105','scoped-worker-105'].includes(broadcaster.type)){
-    const source=result.source||(broadcaster.type==='lubuskie-105'?broadcaster.id:WORKER_RDS_082_BASE+broadcaster.id);
+   if(['lubuskie-105','scoped-worker-105','regional-track-108','prk-week-108'].includes(broadcaster.type)){
+    const source=result.source||(broadcaster.type==='scoped-worker-105'?WORKER_RDS_082_BASE+broadcaster.id:broadcaster.id);
     if(result.title&&result.kind==='programme'){
      const changed=r.title!==result.title||r.kind!=='programme';r.title=result.title;r.kind='programme';
      $('songTitle').textContent=programmeDisplay088(result.title);$('songTitle').title='Oficjalna ramówka';
@@ -3138,20 +3191,26 @@ function retireKrakowSportowy(){
 }
 // Restore only the two missing audit stations, once, preserving local entries and favourites.
 function restoreAuditStations108(list,defaults){
- const names=new Set(list.map(s=>s.name.normalize('NFC').trim().toLowerCase()));
  const urls=new Set(list.map(s=>s.url));
  const result=list.slice();
  for(const s of defaults){
   const name=s.name.normalize('NFC').trim().toLowerCase();
-  if(!['radio hit','radio kołobrzeg'].includes(name)||names.has(name)||urls.has(s.url))continue;
-  result.push({...s});names.add(name);urls.add(s.url);
+  if(!['radio hit','radio kołobrzeg'].includes(name)||urls.has(s.url))continue;
+  result.push({...s});urls.add(s.url);
  }
  return result;
 }
 function applyAuditStations108(initial){
  if(read('playlist_audit_108_final',false))return;
  const old="http://oxr85.internetdsl.tpnet.pl:8000/;",next="https://mpc.my-control-panel.eu/stream/radiohit";
- stations=stations.map(s=>s.name==='Radio Hit'&&s.url===old?{...s,url:next}:s);
+ const hasCanonicalHit=stations.some(s=>s.name==='Radio Hit'&&s.url===next);
+ let migratedHit=false;
+ stations=stations.flatMap(s=>{
+  if(s.name!=='Radio Hit'||s.url!==old)return [s];
+  if(hasCanonicalHit||migratedHit)return [];
+  migratedHit=true;
+  return [{...s,url:next}];
+ });
  if(fav.delete(old))fav.add(next);
  if(read('last','')===old)write('last',next);
  stations=restoreAuditStations108(stations,initial.list);
@@ -3443,7 +3502,7 @@ function autoTestTick(){
    stable072={...stable072,[key]:true};write('rdsStable075',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
-  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,['0.1.108:'+key]:true};write('rdsTestPassed103',testPassed103);}
+  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(prkSource108(i.station)||DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,['0.1.108:'+key]:true};write('rdsTestPassed103',testPassed103);}
   t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
  }else renderAutoTest();
 }
