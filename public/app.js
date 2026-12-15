@@ -347,14 +347,13 @@ const testPassKey105=k=>TEST_PRIORITY_105.has(k)?'0.1.105:'+k:k;
 const testPrior103=read('rdsConfirmed042',{})||{};
 let testPassed103=read('rdsTestPassed103',{})||{};
 if(typeof testPassed103!=='object'||Array.isArray(testPassed103))testPassed103={};
+// 0.1.107: user-approved outstanding audit cohort; old test flags do not hide unresolved stations.
+const TEST_PENDING_107=new Map([["radio zet do biegania",0],["radio zet latino",1],["radio zet dance",2],["antyradio katowice",3],["antyradio zaraz będzie ciemno",4],["chillizet online warszawa",5],["meloradio poznań",6],["radio super express",7],["radio katowice",8],["radio kraków kultura",9],["radio poland",10],["polskie radio dla zagranicy",11],["radio rzeszów",12],["radio hit",13],["radio białystok",14],["radio opole 2 kultura",15],["radio szczecin extra",16],["radio wrocław kultura",17],["radio szczecin",18],["radio wrocław",19],["radio kołobrzeg",20],["off radio kraków",21],["polskie radio dzieciom",22],["radio koszalin",23],["radio łódź",24],["radio łódź nad wartą",25],["radio słupsk",26],["polskie radio 24",27]]);
 function isTestStation(s){
  const k=JSON.stringify([s.name,s.url]);
- if(noMetadata(s)||testPassed103[testPassKey105(k)]===true)return false;
- if(TEST_PRIORITY_105.has(k))return true;
- if(RDS_TRIAL_082_KEYS.has(k)||TEST_EXTRA_103_KEYS.has(k)||TEST_FORCE_103_KEYS.has(k))return true;
- return isImported090(s)&&!PASSED_TEST_STATION_KEYS.has(k)&&!TEST_VERIFIED_103_KEYS.has(k)&&testPrior103[k]!==true;
+ return TEST_PENDING_107.has(s.name.toLocaleLowerCase('pl'))&&testPassed103['0.1.107:'+k]!==true;
 }
-function testPriority103(s){const k=JSON.stringify([s.name,s.url]);return TEST_PRIORITY_105.has(k)?TEST_PRIORITY_105.get(k)-10:TEST_PRIORITY_103.get(k)??100;}
+function testPriority103(s){return TEST_PENDING_107.get(s.name.toLocaleLowerCase('pl'))??100;}
 function pendingTestStations103(list){return list.filter(isTestStation).sort((a,b)=>testPriority103(a)-testPriority103(b));}
 function testPass103(summary,duration,timedOut,allowProgramme=false){
  return !timedOut&&summary.audio==='OK'&&summary.playingMs>=Math.max(10000,duration-10000)&&
@@ -3370,7 +3369,7 @@ function autoTestTick(){
    stable072={...stable072,[key]:true};write('rdsStable075',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
-  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,[testPassKey105(key)]:true};write('rdsTestPassed103',testPassed103);}
+  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,['0.1.107:'+key]:true};write('rdsTestPassed103',testPassed103);}
   t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
  }else renderAutoTest();
 }
