@@ -1824,6 +1824,7 @@ function parseScopedWorker105(j,id,now=Date.now()){
 }
 const scopedCache105=new Map();
 function broadcasterSource(s){
+ if(s.name==='Radio Super Express'&&s.url==='https://waw.ic.smcdn.pl/6260-1.aac')return {type:'zpr-hls-108',id:'https://liveradio.timesa.pl/6260-1-noad.aac/chunklist.m3u8',station:s.name,url:s.url};
  const lub=lubuskieSource105(s);if(lub)return {type:'lubuskie-105',id:LUBUSKIE_105_STATUS,mount:lub,station:s.name,url:s.url};
  if(s.name==='Radio Opole'&&s.url==='https://audio.radio.opole.pl/ro1aac')return {type:'scoped-worker-105',id:'opole',station:s.name,url:s.url};
  const regionalId=workerId082(s);if(REGIONAL_WORKER_091_IDS.has(regionalId))return {type:'regional-worker-091',id:WORKER_RDS_082_BASE+regionalId,station:s.name,url:s.url};
@@ -2308,10 +2309,22 @@ function parseFolkSchedule081(data,now=Date.now()){
  const a=arr(d?.items).filter(i=>i.isdaypart&&localMinute(i.startTime)!==null&&localMinute(i.startTime)<=minute).sort((a,b)=>localMinute(a.startTime)-localMinute(b.startTime)).at(-1);
  return a?{...programmeMeta(a.title),approximate:true}:emptyMeta('PROGRAM_NO_CURRENT');
 }
+function parseZprHls108(raw,now=Date.now()){
+ let tag=null,stamp=NaN,last=null;
+ for(const line of String(raw).split(/\r?\n/)){
+  if(line.startsWith('#EXT-X-ZPR:')){try{tag=JSON.parse(line.slice(11))}catch{tag=null}}
+  else if(line.startsWith('#EXT-X-PROGRAM-DATE-TIME:'))stamp=Date.parse(line.slice(25));
+  else if(line.trim()&&!line.startsWith('#')){last={tag,stamp};tag=null;stamp=NaN;}
+ }
+ const t=last?.tag,d=t?.data;
+ if(!freshAge((now-last?.stamp)/1000,60)||t?.expired||d?.encoding!=='base64'||!Number.isFinite(t.duration)||!Number.isFinite(d.timeout)||t.duration<0||t.duration>=d.timeout)return emptyMeta('ZPR_HLS_STALE_OR_EMPTY');
+ try{const title=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(d.title),v=>v.charCodeAt(0)));return combinedMeta(title)}catch{return emptyMeta('ZPR_HLS_INVALID')}
+}
 async function fetchBroadcaster(x,controller){
  const timer=setTimeout(()=>controller.abort(),16000);
  try{
   let u=x.id,j;
+  if(x.type==='zpr-hls-108')return {...parseZprHls108(await fetchBroadcasterText(u,controller,65536)),source:u};
   if(x.type==='lubuskie-105')return {...parseLubuskie105(JSON.parse(await fetchBroadcasterText(u,controller,131072)),x.mount),source:u};
   if(x.type==='scoped-worker-105'){
    const cached=scopedCache105.get(x.id);if(cached?.expiresAt>Date.now())return cached;
