@@ -2053,7 +2053,7 @@ function scheduleSnapshot087(s,id,j,now=Date.now()){
 function scheduleLocal087(snapshot,minute){return snapshot?.slots?.find(x=>minute>=x.start&&minute<x.end)||null;}
 function scheduleStored087(s,id,now=Date.now()){
  const day=warsawTime(now).day,date=uradioDay(now),v=dailySchedule087[id+':'+day];
- if(v?.id!==id||v.station!==s.name||v.source!==id+'-schedule'||!Array.isArray(v.slots))return null;
+ if(v?.id!==id||v.station!==s.name||!(v.source===id+'-schedule'||id==='rkk'&&v.source==='rkk-official-schedule')||!Array.isArray(v.slots))return null;
  const age=(Date.parse(date+'T00:00:00Z')-Date.parse(v.date+'T00:00:00Z'))/86400000;
  if(!Number.isInteger(age)||age<0||age>14||v.day!==day||(REGIONAL_WORKER_091_IDS.has(id)&&age!==0))return null;
  return {...v,stale:age>0};
