@@ -1835,7 +1835,7 @@ function broadcasterSource(s){
  if(['RMF - Vibe','RMF - Polska Prywatka','RMF - Game Music'].includes(s.name))return null;
  try{const u=new URL(s.url),host=u.hostname.toLowerCase();if(!(/(?:^|\.)rmfstream\.pl$/.test(host)||['rmfstream1.interia.pl','rmfstream2.interia.pl'].includes(host))||!(/^RMF/i.test(s.name)||s.name==='Radio Gra'))return null;
  const mount=u.pathname.replace(/^\/+|\/+$/g,'').toLowerCase(),id=Object.hasOwn(BROADCASTER_RMF_MOUNTS,mount)?BROADCASTER_RMF_MOUNTS[mount]:null;
- if(id==='254'&&s.name==='RMF Classic Tarantino'||id==='255'&&s.name==='RMF Classic Czas skupienia')return {url:s.url,type:'scoped-worker-105',id:'rmf'+id,station:s.name};
+ if(id==='253'&&s.name==='RMF Classic Klasyka z werwą'||id==='254'&&s.name==='RMF Classic Tarantino'||id==='255'&&s.name==='RMF Classic Czas skupienia')return {url:s.url,type:'scoped-worker-105',id:'rmf'+id,station:s.name};
  return id?{url:s.url,type:'rmf',id,station:s.name}:null;}catch{return null}
 }
 const noMetadata=s=>NO_METADATA_STATIONS.has(s.name)||(s.name==='RMF MAXX Poznań'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_maxxx_poz')||(s.name==='RMF - RADIO RMF24'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24')||(s.name==='RMF24 WROCŁAW'&&s.url==='https://rs103-krk.rmfstream.pl/rmf_24_wroc')||(s.name==='Українське радіо'&&s.url==='https://stream85.polskieradio.pl/radio_ukraina/ukraina.stream/playlist.m3u8');
@@ -2236,7 +2236,7 @@ function parseTuneping099(j,now=Date.now(),s=TUNEPING_099_STATION){
   if(composer&&parts.length>=3&&parts.every(v=>!bad(v)&&!rmfTechnical103(v,v))&&parts.at(-1).toLocaleLowerCase('pl')===composer.toLocaleLowerCase('pl')&&((norm(parts[0])===norm(left)&&norm(parts[1])===norm(right))||(norm(parts[0])===norm(right)&&norm(parts[1])===norm(left))))pair=fullMeta(parts.at(-1),parts.slice(0,-1).join(' - '));
  }
  if(!pair.title)return reject(pair.reason);
- const spoken=s.uuid==='475d6c24-b539-45d8-b540-0c6445179eda';
+ const spoken=s.uuid==='475d6c24-b539-45d8-b540-0c6445179eda'&&/^(?:Sceny zbrodni)$/i.test(pair.title.split(' – ')[0]);
  return {...pair,...(spoken?{kind:'programme'}:{}),reason:spoken?'OK_TUNEPING_PROGRAM':'OK_TUNEPING_RMF',expiresAt:confirmed+TUNEPING_MAX_AGE_SECONDS*1000,detail};
 }
 const TUNEPING_POLL_MS=30000,TUNEPING_LOCAL_DAILY_BUDGET=900;
@@ -2518,7 +2518,16 @@ function beginRds(s,a,url,id,cors,attempt,started){
     }
    }
    if(r.lastTimed&&Date.now()-r.lastTimed<90000){schedule(15000);return;}
-   // Pilot: official RMF first, exact Tuneping fallback; no Worker.
+   // Composer channels: use verified official Worker only when direct metadata and Tuneping fail.
+   if(tunepingPilot&&!result.title&&['251','252'].includes(String(broadcaster.id))){
+    const c=new AbortController();r.controller=c;
+    const id='rmf'+broadcaster.id,endpoint=WORKER_RDS_082_BASE+id;
+    const alternative=await fetchBroadcaster({type:'scoped-worker-105',id,station:s.name,url:s.url},c);
+    if(!valid())return;r.controller=null;
+    logAttempt(s,endpoint,cors,attempt,started,'RDS_TRIAL_081_RESULT',alternative.reason);
+    if(alternative.title)result=alternative;
+   }
+   // Official RMF first, exact Tuneping fallback.
    if(tunepingPilot){
     clearTimeout(r.workerExpiry082);
     const source=result.source||broadcaster.id;
@@ -2534,7 +2543,7 @@ function beginRds(s,a,url,id,cors,attempt,started){
      r.stability072=null;r.title='';r.kind=null;$('songTitle').textContent=s.name;$('songTitle').title='Tuneping: brak aktualnych metadanych';$('tunepingCredit099').hidden=true;media(s);
      logAttempt(s,tunepingRoute.id,cors,attempt,started,'RDS_UNAVAILABLE','RMF/Tuneping: no valid track');
     }
-    schedule(TUNEPING_POLL_MS);return;
+    schedule(result.expiresAt?Math.min(TUNEPING_POLL_MS,Math.max(1000,result.expiresAt-Date.now())):TUNEPING_POLL_MS);return;
    }
    // Untimed metadata may be unchanged during an advert or a spoken break.
    if((['zpr','tuba','revma','parada','nasze','afera','maxx','gniezno-shoutcast'].includes(broadcaster.type)||result.source==='https://www.revma.com/api/stations/umvz3dg5072vv/now_playing/'||broadcaster.type==='muzyczne-text'&&!result.source)&&result.title&&!result.kind){
