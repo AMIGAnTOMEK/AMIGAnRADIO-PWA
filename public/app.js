@@ -2041,7 +2041,7 @@ if(!dailySchedule087||typeof dailySchedule087!=='object'||Array.isArray(dailySch
 const dailyRetry087=new Map();
 function scheduleSnapshot087(s,id,j,now=Date.now()){
  const date=uradioDay(now),day=warsawTime(now).day,checked=Date.parse(j?.checkedAt);
- if(j?.ok!==true||j.kind!=='schedule'||j.id!==id||j.station!==workerStation091(s,id)||!(j.source===id+'-schedule'||id==='rkk'&&j.source==='rkk-official-schedule')||j.date!==date||j.day!==day||!Number.isFinite(checked)||checked>now+60000||!Array.isArray(j.slots)||j.slots.length>250)return null;
+ if(j?.ok!==true||j.kind!=='schedule'||j.id!==id||j.station!==workerStation091(s,id)||!(j.source===id+'-schedule'||id==='rkk'&&j.source==='rkk-official-schedule'||id==='prwest'&&j.source==='pr-official-schedule')||j.date!==date||j.day!==day||!Number.isFinite(checked)||checked>now+60000||!Array.isArray(j.slots)||j.slots.length>250)return null;
  let end=0;const slots=[];
  for(const slot of j.slots){
   const title=cleanRds(slot?.title);
@@ -2053,7 +2053,7 @@ function scheduleSnapshot087(s,id,j,now=Date.now()){
 function scheduleLocal087(snapshot,minute){return snapshot?.slots?.find(x=>minute>=x.start&&minute<x.end)||null;}
 function scheduleStored087(s,id,now=Date.now()){
  const day=warsawTime(now).day,date=uradioDay(now),v=dailySchedule087[id+':'+day];
- if(v?.id!==id||v.station!==s.name||!(v.source===id+'-schedule'||id==='rkk'&&v.source==='rkk-official-schedule')||!Array.isArray(v.slots))return null;
+ if(v?.id!==id||v.station!==s.name||!(v.source===id+'-schedule'||id==='rkk'&&v.source==='rkk-official-schedule'||id==='prwest'&&v.source==='pr-official-schedule')||!Array.isArray(v.slots))return null;
  const age=(Date.parse(date+'T00:00:00Z')-Date.parse(v.date+'T00:00:00Z'))/86400000;
  if(!Number.isInteger(age)||age<0||age>14||v.day!==day||(REGIONAL_WORKER_091_IDS.has(id)&&age!==0))return null;
  return {...v,stale:age>0};
