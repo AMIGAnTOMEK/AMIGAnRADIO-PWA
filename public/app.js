@@ -1824,6 +1824,7 @@ function parseScopedWorker105(j,id,now=Date.now()){
 }
 const scopedCache105=new Map();
 function broadcasterSource(s){
+ if(s.name==='Radio Białystok'&&['https://stream3.nadaje.com:8075/radiobialystok','https://stream4.nadaje.com:15477/radiobialystok'].includes(s.url))return {type:'bialystok-icecast-108',id:'https://stream3.nadaje.com:8075/status-json.xsl',station:s.name,url:s.url};
  if(s.name==='Radio Rzeszów'&&s.url==='https://streaming.g-news.pl:8040/rzeszow')return {type:'rzeszow-icecast-108',id:'https://streaming.g-news.pl:8040/status-json.xsl',station:s.name,url:s.url};
  if(s.name==='Radio Super Express'&&s.url==='https://waw.ic.smcdn.pl/6260-1.aac')return {type:'zpr-hls-108',id:'https://liveradio.timesa.pl/6260-1-noad.aac/chunklist.m3u8',station:s.name,url:s.url};
  const lub=lubuskieSource105(s);if(lub)return {type:'lubuskie-105',id:LUBUSKIE_105_STATUS,mount:lub,station:s.name,url:s.url};
@@ -2329,11 +2330,24 @@ function parseRzeszow108(j){
  if(!title||/^(?:radio rzeszów|polskie radio rzeszów|jingle|jingiel|reklama)$/i.test(title))return emptyMeta('ICECAST_NO_TRACK');
  return /\s+[-–—]\s+/.test(title)?combinedMeta(title):programmeMeta(title);
 }
+function parseBialystok108(j,host){
+ const raw=j?.icestats?.source,rows=Array.isArray(raw)?raw:raw?[raw]:[];
+ const matching=rows.filter(v=>{try{const u=new URL(v.listenurl);return u.hostname===host&&u.pathname==='/radiobialystok'}catch{return false}});
+ if(matching.length!==1)return emptyMeta('ICECAST_MOUNT_MISMATCH');
+ return combinedMeta(matching[0].title);
+}
 async function fetchBroadcaster(x,controller){
  if(x.type==='rzeszow-icecast-108'){try{return {...parseRzeszow108(JSON.parse(await fetchBroadcasterText(x.id,controller,65536))),source:x.id}}catch{return emptyMeta('RZESZOW_ICECAST_NETWORK_OR_PARSE')}}
  const timer=setTimeout(()=>controller.abort(),16000);
  try{
   let u=x.id,j;
+  if(x.type==='bialystok-icecast-108'){
+   for(const url of [u,'https://stream4.nadaje.com:15477/status-json.xsl']){
+    if(controller.signal.aborted)break;
+    try{const result=parseBialystok108(JSON.parse(await fetchBroadcasterText(url,controller,65536)),new URL(url).hostname);if(result.title)return {...result,source:url};}catch{}
+   }
+   return emptyMeta('BIALYSTOK_ICECAST_NO_TRACK');
+  }
   if(x.type==='zpr-hls-108')return {...parseZprHls108(await fetchBroadcasterText(u,controller,65536)),source:u};
   if(x.type==='lubuskie-105')return {...parseLubuskie105(JSON.parse(await fetchBroadcasterText(u,controller,131072)),x.mount),source:u};
   if(x.type==='scoped-worker-105'){
