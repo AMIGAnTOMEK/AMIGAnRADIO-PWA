@@ -2041,7 +2041,7 @@ if(!dailySchedule087||typeof dailySchedule087!=='object'||Array.isArray(dailySch
 const dailyRetry087=new Map();
 function scheduleSnapshot087(s,id,j,now=Date.now()){
  const date=uradioDay(now),day=warsawTime(now).day,checked=Date.parse(j?.checkedAt);
- if(j?.ok!==true||j.kind!=='schedule'||j.id!==id||j.station!==workerStation091(s,id)||j.source!==id+'-schedule'||j.date!==date||j.day!==day||!Number.isFinite(checked)||checked>now+60000||!Array.isArray(j.slots)||j.slots.length>250)return null;
+ if(j?.ok!==true||j.kind!=='schedule'||j.id!==id||j.station!==workerStation091(s,id)||!(j.source===id+'-schedule'||id==='rkk'&&j.source==='rkk-official-schedule')||j.date!==date||j.day!==day||!Number.isFinite(checked)||checked>now+60000||!Array.isArray(j.slots)||j.slots.length>250)return null;
  let end=0;const slots=[];
  for(const slot of j.slots){
   const title=cleanRds(slot?.title);
