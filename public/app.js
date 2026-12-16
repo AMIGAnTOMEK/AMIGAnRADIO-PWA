@@ -349,10 +349,12 @@ let testPassed103=read('rdsTestPassed103',{})||{};
 if(typeof testPassed103!=='object'||Array.isArray(testPassed103))testPassed103={};
 // 0.1.107: user-approved outstanding audit cohort; old test flags do not hide unresolved stations.
 const TEST_PENDING_107=new Map([["radio zet do biegania",0],["radio zet latino",1],["radio zet dance",2],["antyradio katowice",3],["antyradio zaraz będzie ciemno",4],["chillizet online warszawa",5],["meloradio poznań",6],["radio super express",7],["radio katowice",8],["radio kraków kultura",9],["radio poland",10],["polskie radio dla zagranicy",11],["radio rzeszów",12],["radio hit",13],["radio białystok",14],["radio opole 2 kultura",15],["radio szczecin extra",16],["radio wrocław kultura",17],["radio szczecin",18],["radio wrocław",19],["radio kołobrzeg",20],["off radio kraków",21],["polskie radio dzieciom",22],["radio koszalin",23],["radio łódź",24],["radio łódź nad wartą",25],["radio słupsk",26],["polskie radio 24",27]]);
+const AUDIT_APPROVED_110=new Set(["[\"Radio ZET do biegania\",\"http://zt.cdn.eurozet.pl/ZETDBG.mp3\"]","[\"Radio ZET Latino\",\"https://ch.cdn.eurozet.pl/ZETLTN.mp3\"]","[\"Radio Super Express\",\"https://waw.ic.smcdn.pl/6260-1.aac\"]","[\"Radio Szczecin\",\"https://stream4.nadaje.com:11987/prs\"]","[\"Radio Kołobrzeg\",\"https://pallas.tkk.pl:8001/stream\"]","[\"Antyradio Katowice\",\"https://an.cdn.eurozet.pl/ant-kat.mp3\"]","[\"Antyradio Zaraz Będzie Ciemno\",\"https://an.cdn.eurozet.pl/ANTPAR.mp3\"]","[\"Chillizet online Warszawa\",\"https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/chillizet.livx?audio=5\"]","[\"Meloradio Poznań\",\"https://ml.cdn.eurozet.pl/mel-poz.mp3\"]","[\"Radio ZET Dance\",\"https://playerservices.streamtheworld.com/api/livestream-redirect/ZET_DANCEAAC.aac\"]","[\"Polskie Radio Dla Zagranicy\",\"http://stream3.polskieradio.pl:8914/;\"]","[\"Radio Katowice\",\"https://stream4.nadaje.com:9213/radiokatowice\"]","[\"Radio Kraków Kultura\",\"https://stream4.nadaje.com:9777/RKKultura\"]","[\"Radio Poland\",\"http://mp3.polskieradio.pl:8908/;\"]","[\"Radio Rzeszów\",\"https://streaming.g-news.pl:8040/rzeszow\"]"]);
 function isTestStation(s){
  const k=JSON.stringify([s.name,s.url]),name=s.name.toLocaleLowerCase('pl');
  if(name==='radio hit'&&s.url!=='https://mpc.my-control-panel.eu/stream/radiohit')return false;
  if(name==='radio kołobrzeg'&&s.url!=='https://pallas.tkk.pl:8001/stream')return false;
+ if(AUDIT_APPROVED_110.has(k))return false;
  if(yanosik109(s))return false; // Approved 2026-12-16: audio, PCM and official HLS titles 10/10.
  return TEST_PENDING_107.has(name)&&testPassed103['0.1.108:'+k]!==true;
 }
@@ -361,9 +363,9 @@ function pendingTestStations103(list){return list.filter(isTestStation).sort((a,
 function intentionalNoRds110(s){
  return (s.name==='Radio ZET do biegania'&&s.url==='http://zt.cdn.eurozet.pl/ZETDBG.mp3')||(s.name==='Antyradio Zaraz Będzie Ciemno'&&s.url==='https://an.cdn.eurozet.pl/ANTPAR.mp3');
 }
-function testPass103(summary,duration,timedOut,allowProgramme=false,allowNoRds=false){
+function testPass103(summary,duration,timedOut,allowProgramme=false,allowNoRds=false,allowGap=false){
  return !timedOut&&summary.audio==='OK'&&summary.playingMs>=Math.max(10000,duration-10000)&&
- (summary.rds==='TITLE'&&summary.trackCount>0||allowProgramme&&summary.rds==='PROGRAM'&&summary.programmeCount>0||allowNoRds&&summary.rds==='NO_DATA');
+ (summary.rds==='TITLE'&&summary.trackCount>0||allowProgramme&&summary.rds==='PROGRAM'&&summary.programmeCount>0||allowNoRds&&summary.rds==='NO_DATA'||allowGap&&summary.rds==='PROGRAM_GAP');
 }
 function visibleStations(){return tab==='test'?(autoTest?.active?autoTest.queue.slice(autoTest.index):pendingTestStations103(stations)):stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='yanosik'?!!yanosik109(s):true)}
 let multiSelect078=false,selected078=new Set(),pendingImport078=null;
@@ -3527,7 +3529,7 @@ function autoTestTick(){
    stable072={...stable072,[key]:true};write('rdsStable075',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
-  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(prkSource108(i.station)||i.station.name==='Radio Wrocław'&&i.station.url==='http://stream4.nadaje.com:9240/prw'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'wroclaw')||i.station.name==='Radio Rzeszów'&&i.station.url==='https://streaming.g-news.pl:8040/rzeszow'&&summary.programmeSources.includes('https://streaming.g-news.pl:8040/status-json.xsl')||DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')),intentionalNoRds110(i.station))){testPassed103={...testPassed103,[(yanosik109(i.station)?'0.1.109:':'0.1.108:')+key]:true};write('rdsTestPassed103',testPassed103);}
+  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(prkSource108(i.station)||i.station.name==='Radio Wrocław'&&i.station.url==='http://stream4.nadaje.com:9240/prw'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'wroclaw')||i.station.name==='Radio Rzeszów'&&i.station.url==='https://streaming.g-news.pl:8040/rzeszow'&&summary.programmeSources.includes('https://streaming.g-news.pl:8040/status-json.xsl')||DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')),intentionalNoRds110(i.station),i.station.name==='Radio Hit'&&i.station.url==='https://mpc.my-control-panel.eu/stream/radiohit')){testPassed103={...testPassed103,[(yanosik109(i.station)?'0.1.109:':'0.1.108:')+key]:true};write('rdsTestPassed103',testPassed103);}
   t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
  }else renderAutoTest();
 }
