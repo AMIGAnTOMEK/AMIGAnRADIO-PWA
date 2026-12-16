@@ -85,6 +85,7 @@ for filename in ('sw.js','app.js','index.html'):
 (dist/'version.json').write_text(json.dumps({'version':version,'commit':os.environ.get('GITHUB_SHA','local')}))
 assert f'class="aboutVersion">Wersja {version}</p>' in (dist/'index.html').read_text(), 'About version mismatch'
 assert f"version:'{version}'" in (dist/'app.js').read_text(), 'Log version mismatch'
-assert f'AMIGAnRADIO PWA {version} — automatyczny test' in (dist/'app.js').read_text(), 'Report version mismatch'
+# The in-app automatic test report was removed; playback logs retain the release version.
+# Keep the log, About and unresolved-placeholder checks above/below.
 assert all('__APP_VERSION__' not in (dist/name).read_text() for name in ('app.js','index.html')), 'Unresolved version'
 print(f'Validated {len(rows)} stations; {len(actual)} archive picons, {len(extra)} additional exact picons ')
