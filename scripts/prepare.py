@@ -65,6 +65,18 @@ for name, sha in extra.items():
 from prepare_native_import import prepare_native_import
 prepare_native_import(root,out,dist)
 rows=[line.split('\t') for line in (dist/'default_playlist.csv').read_text().split('#FAVORITES')[0].splitlines() if line and not line.startswith('#')]
+# Official Yanosik artwork, downloaded only from the fixed broadcaster bucket.
+from urllib.request import urlopen
+for row in rows:
+    if row[3].startswith('RY') and row[0].startswith('Radio Yanosik'):
+        with urlopen('https://neptis-public.s3.eu-west-1.amazonaws.com/radioyanosikcms/'+row[3], timeout=20) as response:
+            data=response.read(2097153)
+        assert len(data)<=2097152, 'Yanosik artwork too large'
+        from io import BytesIO
+        with Image.open(BytesIO(data)) as im:
+            assert im.format=='PNG'
+            im.verify()
+        (out/row[3]).write_bytes(data)
 assert all(len(row)==4 and (out/row[3]).is_file() for row in rows),'Missing station artwork'
 assert len({row[1] for row in rows})==len(rows), 'Duplicate station URL'
 for filename in ('sw.js','app.js','index.html'):
