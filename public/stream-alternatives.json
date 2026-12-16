@@ -332,5 +332,8 @@
   "http://stream02.zachod.pl:10113": [
     "https://stream02.zachod.pl:10113",
     "https://a.tunzilla.com/http://stream02.zachod.pl:10113"
+  ],
+  "https://stream4.nadaje.com:15477/radiobialystok": [
+    "https://stream3.nadaje.com:8075/radiobialystok"
   ]
 }
