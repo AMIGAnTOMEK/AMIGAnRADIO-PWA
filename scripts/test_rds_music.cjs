@@ -482,7 +482,7 @@ test('0.1.90 native import preserves custom stations and existing names/URLs',()
  const r=c.migrateNative090([{name:'old',url:'a'},{name:'custom-conflict',url:'custom'},{name:'private',url:'p'}],[{name:'maxx',url:'b'},{name:'new',url:'c'},{name:'custom-conflict',url:'d'}],'old','a','maxx','b');
  assert.equal(JSON.stringify(r.map(x=>[x.name,x.url])),JSON.stringify([['maxx','b'],['custom-conflict','custom'],['private','p'],['new','c']]));
  const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0].split('\n').filter(l=>l&&!l.startsWith('#')).map(l=>l.split('\t'));
- assert.equal(new Set(rows.map(r=>r[1])).size,272);
+ assert.equal(new Set(rows.map(r=>r[1])).size,281);
  assert.equal(rows.filter(r=>r[0]==='RMF MAXX Poznań').length,1);
  assert.equal(rows.filter(r=>r[0]==='RMF - Maxxx').length,0);
 });
