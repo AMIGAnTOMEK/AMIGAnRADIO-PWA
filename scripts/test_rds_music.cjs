@@ -153,7 +153,7 @@ test('test queue includes only current release candidates',()=>{
  vm.runInContext(block,sandbox);
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0];
  const stations=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
- assert.equal(stations.length,281);assert.equal(stations.filter(sandbox.isTestStation).length,28);assert.equal(stations.filter(sandbox.isImported090).length,150);
+ assert.equal(stations.length,281);assert.equal(stations.filter(sandbox.isTestStation).length,13);assert.equal(stations.filter(sandbox.isImported090).length,150);
  assert.equal(sandbox.isTestStation({name:'RMF - Vibe',url:'https://rs101-krk-cyfronet.rmfstream.pl/rmf_funk'}),false);
  assert.equal(sandbox.isTestStation({name:'RMF FM',url:'https://rs6-krk2.rmfstream.pl/rmf_fm'}),false);
 });
@@ -708,9 +708,9 @@ test('0.1.103 shared daily quota, individual station cooldown',()=>{
 test('0.1.103 test candidates preserve new Tuneping cohort and remove verified exact identities',()=>{
  const csv=fs.readFileSync('public/default_playlist.csv','utf8').split('#FAVORITES')[0],list=csv.split('\n').filter(l=>l.includes('\t')).map(l=>{const [name,url]=l.split('\t');return {name,url}});
  const fresh=sandbox.pendingTestStations103(list);
- assert.equal(fresh.length,28);
+ assert.equal(fresh.length,13);
  for(const s of list.filter(s=>['RMF 20s','Chillizet Covers','ESKA FITNESS','RMF Classic rock'].includes(s.name)))assert.equal(sandbox.isTestStation(s),false);
- assert.deepEqual(Array.from(fresh.slice(0,3),s=>s.name),['Radio ZET do biegania','Radio ZET Latino','Radio ZET Dance']);
+ assert.deepEqual(Array.from(fresh.slice(0,3),s=>s.name),['Radio Hit','Radio Białystok','Radio Opole 2 Kultura']);
  const a=fresh[0],k=JSON.stringify([a.name,a.url]);
  vm.runInContext('testPassed103['+JSON.stringify(k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),true);
  vm.runInContext('testPassed103['+JSON.stringify('0.1.107:'+k)+']=true',sandbox);assert.equal(sandbox.isTestStation(a),true);
@@ -789,7 +789,7 @@ test('0.1.108 upgrade from old and new HIT keeps one row and 28 audit items',()=
  assert.equal(local.stations.filter(s=>s.name===hit.name&&s.url===hit.url).length,1);
  assert.ok(local.stations.includes(custom));
  assert.ok(local.stations.includes(otherKolobrzeg));
- assert.equal(sandbox.pendingTestStations103(local.stations).length,28);
+ assert.equal(sandbox.pendingTestStations103(local.stations).length,13);
  assert.deepEqual([...local.fav],[hit.url]);
  assert.equal(prefs.get('last'),hit.url);
 });
@@ -816,3 +816,27 @@ test('0.1.108 exact regional sources; PRK weekly dates are not dates of broadcas
 });
 
 test('0.1.109 all ten Yanosik sources approved',()=>{const rows=fs.readFileSync('public/default_playlist.csv','utf8').split('\n').filter(l=>l.startsWith('Radio Yanosik\t')||l.startsWith('Radio Yanosik ')).map(l=>{const [name,url]=l.split('\t');return {name,url}});assert.equal(rows.length,10);for(const s of rows){assert.equal(sandbox.officialMusicSource(s).type,'revma-hls');assert.equal(sandbox.isTestStation(s),false);}assert.equal(sandbox.officialMusicSource(rows.find(s=>s.name==='Radio Yanosik Rock')).mount,'yghk77gym5uvv');});
+
+test('0.1.110 explicit acceptance policies',()=>{
+ const good={audio:'OK',playingMs:20000,rds:'PROGRAM_GAP'};
+ assert.equal(sandbox.testPass103(good,20000,false,false,false,true),true);
+ assert.equal(sandbox.testPass103(good,20000,false),false);
+ assert.equal(sandbox.testPass103({...good,rds:'SCHEDULE_UNAVAILABLE'},20000,false,false,false,true),false);
+ assert.equal(sandbox.testPass103({...good,audio:'FAIL'},20000,false,false,false,true),false);
+ assert.equal(sandbox.testPass103({...good,rds:'NO_DATA'},20000,false,false,true),true);
+ assert.equal(sandbox.testPass103({...good,rds:'UNAVAILABLE'},20000,false,false,true),false);
+});
+test('0.1.110 Wroclaw verified programme',()=>{
+ const now=Date.parse('2026-12-16T21:02:49Z'),x=sandbox.broadcasterSource({name:'Radio Wrocław',url:'http://stream4.nadaje.com:9240/prw'});
+ const j={ok:true,id:'wroclaw',station:'Radio Wrocław',source:'wroclaw-official-schedule',kind:'programme',title:'Muzyczni rówieśnicy — Jerzy Węgrzyn',remainingSeconds:3421,checkedAt:new Date(now).toISOString()};
+ assert.equal(sandbox.parseRegionalTrack108(x,j,now).kind,'programme');
+ assert.equal(sandbox.parseRegionalTrack108(x,{...j,source:'unknown'},now).title,'');
+ assert.equal(sandbox.parseRegionalTrack108(x,j,now+46000).title,'');
+});
+test('0.1.110 Kolobrzeg migration preserves studio and favorites',()=>{
+ const app=fs.readFileSync('public/app.js','utf8'),code=app.slice(app.indexOf('function migrateKolobrzeg110('),app.indexOf('function migrateBialystok160('));
+ const url='https://pallas.tkk.pl:8001/stream',studio={name:'Studio Kołobrzeg',url:'https://stream3.nadaje.com:8079/'},prefs=new Map();
+ const local={stations:[{name:'kolobrzeg',url,picon:'Studio Kołobrzeg.png'},{name:'duplicate',url},studio],fav:new Set([url]),read:(k,d)=>prefs.get(k)??d,write:(k,v)=>prefs.set(k,v),saveList(){}};
+ vm.runInNewContext(code,local);local.migrateKolobrzeg110();local.migrateKolobrzeg110();
+ assert.equal(local.stations.length,2);assert.equal(local.stations[0].name,'Radio Kołobrzeg');assert.equal(local.stations[0].picon,'Radio Kołobrzeg.png');assert.equal(local.stations[1],studio);assert.ok(local.fav.has(url));
+});
