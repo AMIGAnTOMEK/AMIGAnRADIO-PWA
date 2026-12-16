@@ -165,7 +165,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password}catch{return false}}
 function parsePlaylist(text){let list=[],favorites=[],isFav=false,pending='';for(const line of text.replace(/^\uFEFF/,'').split(/\r?\n/)){const l=line.trim();if(!l)continue;if(l==='#FAVORITES'){isFav=true;continue}if(l.startsWith('#EXTINF:')){pending=l.slice(l.indexOf(',')+1);continue}if(l.startsWith('#'))continue;if(isFav){if(safeUrl(l))favorites.push(l);continue}let [name,url,flag,picon]=l.split('\t');if(!url&&safeUrl(l)){url=l;name=pending||new URL(l).hostname;pending=''}if(safeUrl(url)&&name&&!list.some(s=>s.url===url))list.push({name,url,picon:picon||'',favorite:flag==='1'});}return {list,favorites:[...new Set([...favorites,...list.filter(s=>s.favorite).map(s=>s.url)])]}}
 function saveList(){write('stations',stations);write('favorites',[...fav])}
-function icon(s){const y=s&&yanosik109(s);if(y)return 'https://neptis-public.s3.eu-west-1.amazonaws.com/radioyanosikcms/'+y.picon;return s&&s.picon?'picons/'+encodeURIComponent(s.picon):'icon.png'}
+function icon(s){return s&&s.picon?'picons/'+encodeURIComponent(s.picon):'icon.png'}
 function notify(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5000)}
 function stationMode(s){
  const state=dspChecks[s.url];
