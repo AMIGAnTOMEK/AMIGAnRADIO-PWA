@@ -358,9 +358,12 @@ function isTestStation(s){
 }
 function testPriority103(s){return TEST_PENDING_107.get(s.name.toLocaleLowerCase('pl'))??100;}
 function pendingTestStations103(list){return list.filter(isTestStation).sort((a,b)=>testPriority103(a)-testPriority103(b));}
-function testPass103(summary,duration,timedOut,allowProgramme=false){
+function intentionalNoRds110(s){
+ return (s.name==='Radio ZET do biegania'&&s.url==='http://zt.cdn.eurozet.pl/ZETDBG.mp3')||(s.name==='Antyradio Zaraz Będzie Ciemno'&&s.url==='https://an.cdn.eurozet.pl/ANTPAR.mp3');
+}
+function testPass103(summary,duration,timedOut,allowProgramme=false,allowNoRds=false){
  return !timedOut&&summary.audio==='OK'&&summary.playingMs>=Math.max(10000,duration-10000)&&
- (summary.rds==='TITLE'&&summary.trackCount>0||allowProgramme&&summary.rds==='PROGRAM'&&summary.programmeCount>0);
+ (summary.rds==='TITLE'&&summary.trackCount>0||allowProgramme&&summary.rds==='PROGRAM'&&summary.programmeCount>0||allowNoRds&&summary.rds==='NO_DATA');
 }
 function visibleStations(){return tab==='test'?(autoTest?.active?autoTest.queue.slice(autoTest.index):pendingTestStations103(stations)):stations.filter(s=>tab==='fav'?fav.has(s.url):tab==='yanosik'?!!yanosik109(s):true)}
 let multiSelect078=false,selected078=new Set(),pendingImport078=null;
@@ -1865,6 +1868,10 @@ async function fetchPrk108(x,controller){
 }
 function parseRegionalTrack108(x,j,now=Date.now()){
  const age=(now-Date.parse(j?.checkedAt))/1000,left=j?.remainingSeconds;
+ if(x.worker==='wroclaw'&&j?.ok===true&&j.id===x.worker&&j.station===x.station&&j.source==='wroclaw-official-schedule'&&j.kind==='programme'&&freshAge(age,45)&&Number.isFinite(left)&&left>age&&left<=86400){
+  const title=cleanRds(j.title);if(!title||rdsNoise(title,{name:x.station,url:x.url}))return emptyMeta('WORKER_NO_TITLE_OR_LABEL');
+  return {title,kind:'programme',reason:'OK_PROGRAMME',source:x.id,expiresAt:now+Math.min(45000,(left-age)*1000)};
+ }
  if(j?.ok!==true||j.id!==x.worker||j.station!==x.station||j.source!==x.source||j.kind!=='track'||!freshAge(age,45)||!Number.isFinite(left)||left<=age||left>7200||
     j.freshness!==(x.worker==='offkrakow'?'unverified':'timestamp-validated'))return emptyMeta('REGIONAL_TRACK_NOT_CURRENT');
  const track=combinedMeta(j.title);
@@ -3220,6 +3227,12 @@ function applyAuditStations108(initial){
  saveList();write('playlist_audit_108_final',true);
 }
 function migrateYanosik109(){if(read('migration_yanosik109',false))return;const seen=new Set();stations=stations.flatMap(s=>{const y=yanosik109(s);if(!y)return [s];if(fav.delete(s.url))fav.add(y.url);if(read('last','')===s.url)write('last',y.url);if(seen.has(y.id))return [];seen.add(y.id);return [{...s,name:y.name,url:y.url,picon:y.picon}];});for(const y of YANOSIK_109)if(!seen.has(y.id))stations.push({name:y.name,url:y.url,picon:y.picon,favorite:false});saveList();write('migration_yanosik109',true);}
+function migrateKolobrzeg110(){
+ if(read('migration_kolobrzeg110',false))return;
+ const url='https://pallas.tkk.pl:8001/stream';let seen=false;
+ stations=stations.flatMap(s=>{if(s.url!==url)return [s];if(seen)return [];seen=true;return [{...s,name:'Radio Kołobrzeg',picon:'Radio Kołobrzeg.png'}];});
+ saveList();write('migration_kolobrzeg110',true);
+}
 function migrateBialystok160(){
  if(read('migration_bialystok160',false))return;
  const old='https://stream3.nadaje.com:8075/radiobialystok',next='https://stream4.nadaje.com:15477/radiobialystok';
@@ -3228,7 +3241,7 @@ function migrateBialystok160(){
  if(fav.delete(old))fav.add(next);if(read('last','')===old)write('last',next);
  saveList();write('migration_bialystok160',true);
 }
-async function init(){makeFaders();applyVolume();try{const [playlistResponse,sourceResponse]=await Promise.all([fetch('default_playlist.csv'),fetch('stream-alternatives.json').catch(()=>null)]);if(!playlistResponse.ok)throw Error('Brak playlisty');if(sourceResponse?.ok){try{alternatives=await sourceResponse.json()}catch{alternatives={}}}const initial=parsePlaylist(await playlistResponse.text());if(!initial.list.length)throw Error('Pusta playlista');stations=read('stations',initial.list);fav=new Set(read('favorites',initial.favorites));if(!read('migration_remove_eska_hity_152',false)){const oldCount=stations.length;stations=stations.filter(s=>!(s.name.trim().toLowerCase()==='eska - hity na czasie'&&s.url==='https://waw.ic.smcdn.pl/2980-1.mp3'));if(stations.length!==oldCount){fav.delete('https://waw.ic.smcdn.pl/2980-1.mp3');saveList()}write('migration_remove_eska_hity_152',true)}if(!read('migration_rekord_kielce_152',false)){const oldUrl="https://stream4.nadaje.com:8309/ostrowiec",newUrl="https://stream4.nadaje.com:9855/kielce";let changed=false;stations=stations.map(s=>{if(s.name.trim().toLowerCase()==='radio rekord'&&s.url===oldUrl){changed=true;return {...s,name:"Radio Rekord Kielce",url:newUrl}}return s});if(changed){if(fav.delete(oldUrl))fav.add(newUrl);if(read('last','')===oldUrl)write('last',newUrl);saveList()}write('migration_rekord_kielce_152',true)}migratePlaylist152();migratePlusGniezno062();migrateFara067();migrateKpop071();migrateVibe084();applyNativeImport090(initial);retireKrakowSportowy();applyAuditStations108(initial);migrateYanosik109();migrateBialystok160();current=visibleStations().find(s=>s.url===read('last',''))||null;if(current){$('stationName').textContent=current.name;$('stationIcon').src=icon(current);media(current)}updateList()}catch{notify('Nie udało się wczytać playlisty. Odśwież stronę.')}tick()}
+async function init(){makeFaders();applyVolume();try{const [playlistResponse,sourceResponse]=await Promise.all([fetch('default_playlist.csv'),fetch('stream-alternatives.json').catch(()=>null)]);if(!playlistResponse.ok)throw Error('Brak playlisty');if(sourceResponse?.ok){try{alternatives=await sourceResponse.json()}catch{alternatives={}}}const initial=parsePlaylist(await playlistResponse.text());if(!initial.list.length)throw Error('Pusta playlista');stations=read('stations',initial.list);fav=new Set(read('favorites',initial.favorites));if(!read('migration_remove_eska_hity_152',false)){const oldCount=stations.length;stations=stations.filter(s=>!(s.name.trim().toLowerCase()==='eska - hity na czasie'&&s.url==='https://waw.ic.smcdn.pl/2980-1.mp3'));if(stations.length!==oldCount){fav.delete('https://waw.ic.smcdn.pl/2980-1.mp3');saveList()}write('migration_remove_eska_hity_152',true)}if(!read('migration_rekord_kielce_152',false)){const oldUrl="https://stream4.nadaje.com:8309/ostrowiec",newUrl="https://stream4.nadaje.com:9855/kielce";let changed=false;stations=stations.map(s=>{if(s.name.trim().toLowerCase()==='radio rekord'&&s.url===oldUrl){changed=true;return {...s,name:"Radio Rekord Kielce",url:newUrl}}return s});if(changed){if(fav.delete(oldUrl))fav.add(newUrl);if(read('last','')===oldUrl)write('last',newUrl);saveList()}write('migration_rekord_kielce_152',true)}migratePlaylist152();migratePlusGniezno062();migrateFara067();migrateKpop071();migrateVibe084();applyNativeImport090(initial);retireKrakowSportowy();applyAuditStations108(initial);migrateYanosik109();migrateBialystok160();migrateKolobrzeg110();current=visibleStations().find(s=>s.url===read('last',''))||null;if(current){$('stationName').textContent=current.name;$('stationIcon').src=icon(current);media(current)}updateList()}catch{notify('Nie udało się wczytać playlisty. Odśwież stronę.')}tick()}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=play;$('pause').onclick=()=>{if(autoTest?.active)finishAutoTest('przerwany ręcznie');else pause(false)};$('stop').onclick=()=>{if(autoTest?.active)finishAutoTest('przerwany ręcznie');else stop()};$('volume').oninput=e=>{volume=Number(e.target.value);applyVolume()};$('shuffle').setAttribute('aria-pressed',shuffle);$('shuffle').onclick=()=>{stationNavHistory=null;shuffle=!shuffle;write('shuffle',shuffle);$('shuffle').setAttribute('aria-pressed',shuffle)};
 for(const [button,panel] of [['eqToggle','equalizer'],['listToggle','playlist']])$(button).onclick=()=>{$(panel).hidden=!$(panel).hidden;$(button).setAttribute('aria-expanded',!$(panel).hidden)};
 $('yanosikStations').onclick=()=>{tab='yanosik';$('search').value='';updateList()};$('search').oninput=updateList;$('all').onclick=()=>{tab='all';updateList()};$('favorites').onclick=()=>{tab='fav';updateList()};$('testStations').onclick=()=>{tab='test';$('search').value='';updateList()};$('sort').onclick=()=>{stations.sort((a,b)=>a.name.localeCompare(b.name,'pl'));saveList();updateList()};
@@ -3514,7 +3527,7 @@ function autoTestTick(){
    stable072={...stable072,[key]:true};write('rdsStable075',stable072);
    logAttempt(i.station,i.station.url,!!graph,0,performance.now(),'RDS_STABILITY_CONFIRMED','Configurable test; duration='+t.durationMs+'; changed title');
   }
-  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(prkSource108(i.station)||DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')))){testPassed103={...testPassed103,[(yanosik109(i.station)?'0.1.109:':'0.1.108:')+key]:true};write('rdsTestPassed103',testPassed103);}
+  if(isTestStation(i.station)&&testPass103(summary,t.durationMs,timedOut,(prkSource108(i.station)||i.station.name==='Radio Wrocław'&&i.station.url==='http://stream4.nadaje.com:9240/prw'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'wroclaw')||i.station.name==='Radio Rzeszów'&&i.station.url==='https://streaming.g-news.pl:8040/rzeszow'&&summary.programmeSources.includes('https://streaming.g-news.pl:8040/status-json.xsl')||DAILY_SCHEDULE_087_IDS.has(workerId082(i.station))||i.station.name==='Radio Opole'&&i.station.url==='https://audio.radio.opole.pl/ro1aac'&&summary.programmeSources.includes(WORKER_RDS_082_BASE+'opole')||i.station.name==='RMF True Crime'&&i.station.url==='https://rs103-krk.rmfstream.pl/rmf_true_crime'&&summary.programmeSources.includes('https://api.tuneping.com/v1/now-playing?station_ids=475d6c24-b539-45d8-b540-0c6445179eda&max_age_seconds=300')),intentionalNoRds110(i.station))){testPassed103={...testPassed103,[(yanosik109(i.station)?'0.1.109:':'0.1.108:')+key]:true};write('rdsTestPassed103',testPassed103);}
   t.results.push({station:i.station,started:i.started,finished:new Date().toISOString(),...summary,backgroundMs:Math.round(i.backgroundMs),suspendedMs:Math.round(i.suspendedMs),events:i.events});t.index++;t.item=null;saveAutoTest();nextAutoTest();updateList();
  }else renderAutoTest();
 }
