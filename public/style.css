@@ -94,3 +94,12 @@ body{height:100vh;height:100dvh;overflow:hidden}
 #skinToggle{min-width:0;font-size:11px;padding:3px 6px}
 @media(min-width:700px){:root[data-radio-skin] .transport{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-height:500px) and (orientation:landscape){:root[data-radio-skin] .player{grid-template-columns:minmax(0,32fr) minmax(0,17fr) minmax(0,51fr)}:root[data-radio-skin] .knob{width:min(100%,40px)}:root[data-radio-skin] .transport button{min-height:23px}}
+
+/* Match radio/EQ/list panel finish; retain same geometry on every palette. */
+:root[data-radio-skin] .player,:root[data-radio-skin] .equalizer,:root[data-radio-skin] .playlist{background:var(--skin-panel);background-size:100% 100%}
+:root[data-radio-skin] .crt{position:relative;min-height:0;grid-template-rows:minmax(0,1fr);aspect-ratio:1;align-self:center;width:100%}
+:root[data-radio-skin] #artworkCredit{position:absolute;bottom:3px;left:3px;right:3px;max-height:34%;overflow:auto;background:#000c;color:#fff;font-size:clamp(7px,1.5vw,10px);padding:2px;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+:root[data-radio-skin] #artworkCredit[hidden]{display:none}
+:root[data-radio-skin="champagne"] .player h1,:root[data-radio-skin="champagne"] .vol{color:#392719}
+:root[data-radio-skin] .meters{min-height:0;overflow:hidden}
+:root[data-radio-skin] .meters canvas{min-height:0;max-height:100%}
