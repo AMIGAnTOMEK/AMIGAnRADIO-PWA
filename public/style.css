@@ -176,3 +176,72 @@ body{height:100vh;height:100dvh;overflow:hidden}
 :root[data-radio-skin] .station .tune,
 :root[data-radio-skin] .station .star{border-radius:3px}
 :root[data-radio-skin] dialog{border-radius:8px}
+
+/* 0.1.115: fixed player geometry, identical in STOP, BUFFER and PLAY.
+   Measure the player's grid against its parent, not its own query container. */
+:root[data-radio-skin] .left{container-type:inline-size}
+:root[data-radio-skin] .player{
+ --fascia-gap:3px;
+ --meter-width:calc((100cqi - 12px - 2 * var(--fascia-gap)) * .18);
+ --fascia-height:calc(2 * var(--meter-width) - 3px);
+ grid-template-columns:var(--fascia-height) var(--meter-width) minmax(0,1fr);
+ grid-template-rows:auto var(--fascia-height) auto;
+ gap:var(--fascia-gap);
+}
+:root[data-radio-skin] .player>.crt,
+:root[data-radio-skin] .player>.meters,
+:root[data-radio-skin] .player>.readout{
+ align-self:stretch;height:100%;min-height:0;max-height:none;box-sizing:border-box;
+}
+:root[data-radio-skin] .player>.crt{width:100%;aspect-ratio:1}
+:root[data-radio-skin] .crt #stationIcon{width:100%;height:100%;min-height:0;object-fit:contain}
+:root[data-radio-skin] .player>.meters{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;padding:2px;border-width:1px;
+}
+:root[data-radio-skin] .meters canvas{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:1;object-fit:contain}
+:root[data-radio-skin] .player>.readout{
+ grid-template-areas:"lcd" "vol";grid-template-rows:minmax(0,1fr) auto;
+ align-content:stretch;gap:3px;overflow:hidden;
+}
+:root[data-radio-skin] .readout .lcd{
+ display:grid;grid-template-rows:minmax(0,1fr) auto;
+ min-height:0;height:100%;padding:3px;overflow:hidden;
+}
+:root[data-radio-skin] .lcd .now{display:block;min-height:0;overflow:hidden}
+:root[data-radio-skin] .lcd .now>div{
+ display:grid;grid-template-areas:"station" "song" "status" "credit";
+ grid-template-rows:1.2em 1.15em 1.15em 1em;
+ font-size:clamp(9px,3.3cqi,13px);line-height:1.1;min-width:0;
+}
+:root[data-radio-skin] #stationName{grid-area:station;font-size:1em;line-height:1.2;white-space:nowrap;overflow:hidden}
+:root[data-radio-skin] #rdsViewport088{grid-area:song;min-height:0;height:100%}
+:root[data-radio-skin] #songTitle{font-size:.88em;line-height:1.15}
+:root[data-radio-skin] #status{grid-area:status;font-size:.84em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-radio-skin] #tunepingCredit099{grid-area:credit;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.62em!important}
+:root[data-radio-skin] #format{font-size:clamp(8px,2.7cqi,11px);line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-radio-skin] .readout .vol{height:auto;min-height:0;align-content:center}
+:root[data-radio-skin] .readout .knob{width:min(100%,clamp(23px,10cqi,45px))}
+:root[data-radio-skin] .player header{min-width:0;height:16px}
+:root[data-radio-skin] .player header button{
+ min-width:0;min-height:0;height:16px;padding:0 5px;
+ font-size:9px;line-height:1;box-sizing:border-box;
+}
+:root[data-radio-skin] #options{width:30px;font-size:13px}
+:root[data-radio-skin] #skinToggle{width:42px}
+:root[data-radio-skin] .player header h1{font-size:clamp(11px,3.8cqi,15px);line-height:1}
+@media(orientation:landscape) and (max-height:500px){
+ :root[data-radio-skin] .player{--fascia-gap:2px;--meter-width:calc((100cqi - 10px - 2 * var(--fascia-gap)) * .17)}
+ :root[data-radio-skin] .left:has(.equalizer:not([hidden])){
+  grid-template-rows:auto minmax(100px,1fr);align-content:stretch;
+ }
+ :root[data-radio-skin] .equalizer{
+  min-height:0;grid-template-rows:minmax(0,1fr) auto;
+ }
+ :root[data-radio-skin] .equalizer .faders{height:100%;min-height:0}
+ :root[data-radio-skin] .equalizer .fader{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;
+  justify-items:center;align-items:center;gap:2px;
+ }
+ :root[data-radio-skin] .equalizer .fader input{height:100%;min-height:0;max-height:none}
+ :root[data-radio-skin] .eqControls{min-height:0;justify-content:space-between}
+}
