@@ -108,7 +108,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
 :root[data-radio-skin] .player{grid-template-areas:"head head head" "crt meters readout" "transport transport transport";grid-template-rows:auto auto auto;align-items:center;gap:3px}
 :root[data-radio-skin] .meters{align-self:center;justify-content:flex-start;align-items:stretch;height:auto;max-height:none;min-height:0;gap:3px}
 :root[data-radio-skin] .meters canvas{flex:0 0 auto;display:block;width:100%;height:auto;max-height:none;aspect-ratio:1}
-:root[data-radio-skin] .readout{grid-area:readout;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;gap:3px;min-width:0;align-self:stretch}
+:root[data-radio-skin] .readout{grid-area:readout;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"lcd" "vol" "live";align-content:center;gap:3px;min-width:0;align-self:stretch}
 :root[data-radio-skin] .readout .lcd{min-height:0;overflow:hidden;padding:4px}
 :root[data-radio-skin] .readout .vol{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"label knob" "out knob";grid-template-rows:auto auto;gap:0 3px;min-height:0}
 #volLabel{grid-area:label;font-size:10px;font-weight:bold;align-self:end}
