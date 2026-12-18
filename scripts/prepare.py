@@ -64,6 +64,8 @@ for name, sha in extra.items():
     (out/name).write_bytes(data)
 from prepare_native_import import prepare_native_import
 prepare_native_import(root,out,dist)
+from prepare_chopin_picon import prepare_chopin_picon
+prepare_chopin_picon(out)
 rows=[line.split('\t') for line in (dist/'default_playlist.csv').read_text().split('#FAVORITES')[0].splitlines() if line and not line.startswith('#')]
 # Official Yanosik artwork, downloaded only from the fixed broadcaster bucket.
 from urllib.request import urlopen
