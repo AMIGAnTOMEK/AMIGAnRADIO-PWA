@@ -245,3 +245,39 @@ body{height:100vh;height:100dvh;overflow:hidden}
  :root[data-radio-skin] .equalizer .fader input{height:100%;min-height:0;max-height:none}
  :root[data-radio-skin] .eqControls{min-height:0;justify-content:space-between}
 }
+
+/* 0.1.116: three-line LCD; volume knob occupies the reclaimed height.
+   The fixed fascia height and artwork/meter geometry remain unchanged. */
+:root[data-radio-skin] .player>.readout{
+ grid-template-areas:"lcd" "vol";
+ grid-template-rows:auto minmax(0,1fr);
+ gap:3px;
+}
+:root[data-radio-skin] .readout .lcd{
+ display:block;height:auto;min-height:0;padding:3px;
+}
+:root[data-radio-skin] .lcd .now>div{
+ grid-template-areas:"station" "song" "status";
+ grid-template-rows:1.2em 1.15em 1.15em;
+}
+:root[data-radio-skin] .lcdStatus{
+ grid-area:status;display:flex;align-items:center;gap:3px;
+ min-width:0;min-height:0;overflow:hidden;
+}
+:root[data-radio-skin] .lcdStatus #status{flex:1;min-width:0}
+:root[data-radio-skin] .lcdStatus #tunepingCredit099{
+ flex:0 0 auto;max-width:38%;font-size:.62em!important;color:inherit;
+ line-height:1;text-decoration:underline;
+}
+:root[data-radio-skin] .readout .vol{
+ height:100%;min-height:0;container-type:size;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+ grid-template-rows:repeat(2,minmax(0,1fr));
+ align-content:stretch;align-items:center;
+}
+:root[data-radio-skin] .readout .knob{
+ width:min(100%,65px);
+ width:min(100%,calc(100cqh - 4px),82px);
+ max-width:100%;max-height:calc(100cqh - 4px);
+ align-self:center;
+}
