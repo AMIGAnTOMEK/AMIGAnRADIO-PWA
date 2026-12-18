@@ -408,8 +408,8 @@ function bindVolumeKnob(){
 }
 function setDsp(text){
  $('dspStatus').textContent=text;
- $('format').textContent=graph?(sourcePcm?sourcePcm.codec.toUpperCase()+' '+(sourcePcm.rate/1000).toFixed(1)+' kHz · '+(sourcePcm.channels===1?'Mono':'Stereo'):'PCM '+(ctx.sampleRate/1000).toFixed(1)+' kHz · L/R'):'— kHz · —';
- $('format').title=graph?'PCM wyjściowe: '+(ctx.sampleRate/1000).toFixed(1)+' kHz'+(sourcePcm?' · częstotliwość źródła potwierdzona przez dekoder':' · częstotliwość źródła niepotwierdzona'):'';
+ // Technical stream details are diagnostic only; the main LCD has three fixed rows.
+ $('dspStatus').title=graph?'PCM wyjściowe: '+(ctx.sampleRate/1000).toFixed(1)+' kHz'+(sourcePcm?' · '+sourcePcm.codec.toUpperCase()+' '+(sourcePcm.rate/1000).toFixed(1)+' kHz · '+(sourcePcm.channels===1?'Mono':'Stereo'):' · częstotliwość źródła niepotwierdzona'):'';
 }
 function media(s,song=''){
  if(!s)return;
