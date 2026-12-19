@@ -1,8 +1,8 @@
 /* Artwork follows verified live track RDS; never changes the audio or station list. */
 (function(root){
  'use strict';
- const KEY='amiganradio.artwork.v4', TTL=7*86400000, MISS=15*60000, MAX=100;
- const normalize=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').replace(/ [-–—] /g,' - ').toLowerCase();
+ const KEY='amiganradio.artwork.v5', TTL=7*86400000, MISS=15*60000, MAX=100;
+ const normalize=s=>String(s||'').normalize('NFKC').replace(/[‘’ʼ＇]/g,"'").trim().replace(/\s+/g,' ').replace(/ [-–—] /g,' - ').toLowerCase();
  const fold=s=>normalize(s).normalize('NFD').replace(/\p{M}/gu,'');
  const same=(a,b)=>normalize(a)===normalize(b)||fold(a)===fold(b);
  // Preserve internal dashes; try both orders only against exact recording evidence.
@@ -22,6 +22,7 @@
  const quote=s=>'"'+s.replace(/[\\"]/g,'\\$&')+'"';
  let cache={};try{cache=JSON.parse(root.localStorage.getItem(KEY))||{}}catch{}
  let active=null,blockedUntil=0,mbNext=0;
+ const mbMemo=new Map();
  function save(key,art,ttl){
   cache[key]={art,until:Date.now()+ttl,at:Date.now()};
   cache=Object.fromEntries(Object.entries(cache).filter(([,v])=>v?.until>Date.now()).sort((a,b)=>b[1].at-a[1].at).slice(0,MAX));
@@ -29,11 +30,22 @@
  }
  function delay(ms,signal){return new Promise((resolve,reject)=>{if(signal.aborted)return reject(signal.reason);const abort=()=>{clearTimeout(timer);reject(signal.reason)};const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve()},ms);signal.addEventListener('abort',abort,{once:true});})}
  async function json(url,signal,mb=false){
-  if(mb){if(Date.now()<blockedUntil)throw Error('Artwork rate limited');await delay(Math.max(0,mbNext-Date.now()),signal);mbNext=Date.now()+1150;}
-  const res=await fetch(url,{signal,headers:{Accept:'application/json'},credentials:'omit'});
+  if(mb){
+   const memo=mbMemo.get(url);
+   if(memo&&memo.until>Date.now())return memo.data;
+   if(Date.now()<blockedUntil)throw Error('Artwork rate limited');
+   await delay(Math.max(0,mbNext-Date.now()),signal);
+   if(Date.now()<blockedUntil)throw Error('Artwork rate limited');
+   mbNext=Date.now()+2500;
+  }
+  let res;
+  try{res=await fetch(url,{signal,headers:{Accept:'application/json'},credentials:'omit'});}
+  finally{if(mb)mbNext=Math.max(mbNext,Date.now()+2000);}
   if(res.status===429||res.status>=500){const raw=res.headers.get('Retry-After');const ms=raw?(Number.isFinite(Number(raw))?Number(raw)*1000:Date.parse(raw)-Date.now()):60000;blockedUntil=Math.max(blockedUntil,Date.now()+Math.max(30000,ms||60000));throw Error('Artwork temporary HTTP '+res.status+' · '+new URL(url).hostname+new URL(url).pathname+' · retry in '+Math.ceil(Math.max(0,blockedUntil-Date.now())/1000)+'s');}
   if(!res.ok)throw Error('Artwork HTTP '+res.status+' · '+new URL(url).hostname+new URL(url).pathname);
-  return res.json();
+  const data=await res.json();
+  if(mb){mbMemo.delete(url);mbMemo.set(url,{data,until:Date.now()+600000});while(mbMemo.size>32)mbMemo.delete(mbMemo.keys().next().value);}
+  return data;
  }
  function imageWorks(url,signal){return new Promise(resolve=>{
   if(signal.aborted)return resolve(false);
@@ -86,7 +98,7 @@
    if(signal.aborted)return null;
    const q='recording:'+quote(t)+' AND (artist:'+quote(a)+' OR artistname:'+quote(a)+' OR creditname:'+quote(a)+')';
    const data=await json(mb('recording',{query:q,limit:'20'}),signal,true);
-   const found=(data.recordings||[]).filter(r=>exact(r,a,t));
+   const found=(data.recordings||[]).filter(r=>exact(r,a,t)&&r.video!==true);
    if(found.length){rows=found;artist=a;title=t;break}
   }
   if(!rows.length){report('NO_RECORDING','No exact artist/title match in either order');return null}
@@ -95,14 +107,25 @@
   // attached to the exact recording before selecting artwork; never trust a
   // compilation merely because the recording occurs on it.
   const verified=[];
-  const recordingIds=[...new Set(rows.map(r=>r.id).filter(mbid))].slice(0,2);
+  // Prefer recordings that already point at a plausible artist album or single,
+  // then recordings with more known releases. Verify actual release credits below.
+  const evidence=r=>(r.releases||[]).reduce((score,x)=>{
+   const g=x['release-group']||{},types=g['secondary-types']||[];
+   if(types.some(t=>['Compilation','Live','Remix','DJ-mix','Soundtrack'].includes(t)))return score;
+   if(x['artist-credit']?.length&&!ownRelease(x,artist,rows))return score;
+   return Math.max(score,g['primary-type']==='Album'?3:g['primary-type']==='Single'?2:g['primary-type']==='EP'?1:0);
+  },0);
+  const preferred=[...rows].sort((a,b)=>evidence(b)-evidence(a)||(b.releases||[]).length-(a.releases||[]).length);
+  const recordingIds=[...new Set(preferred.map(r=>r.id).filter(mbid))].slice(0,2);
   for(const recording of recordingIds){
    if(signal.aborted)return null;
    const data=await json(mb('release',{recording,inc:'artist-credits+release-groups',status:'official',limit:'100'}),signal,true);
    verified.push(...(data.releases||[]));
+   if(rankReleases(verified,artist,rows).some(r=>r['release-group']?.['primary-type']==='Album'&&!r['release-group']?.['secondary-types']?.length))break;
   }
   const releases=rankReleases([...new Map(verified.map(x=>[x.id,x])).values()],artist,rows);
   report('RELEASES','Eligible artist releases: '+releases.length+' / '+verified.length);
+  if(!releases.length&&verified.length)report('RELEASE_FILTER',verified.slice(0,8).map(r=>[r.title,credits(r),r['release-group']?.['primary-type'],r['release-group']?.['secondary-types']?.join(',')||'',r.status].join(' / ')).join('; ').slice(0,900));
   // Keep the published ranking, but don't let editions of a single album
   // consume the budget for later groups (including the official single).
   const attempted=new Set(),perGroup=new Map();
