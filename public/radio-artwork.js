@@ -1,11 +1,23 @@
 /* Artwork follows verified live track RDS; never changes the audio or station list. */
 (function(root){
  'use strict';
- const KEY='amiganradio.artwork.v1', TTL=7*86400000, MISS=15*60000, MAX=100;
+ const KEY='amiganradio.artwork.v2', TTL=7*86400000, MISS=15*60000, MAX=100;
  const normalize=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
  const fold=s=>normalize(s).normalize('NFD').replace(/\p{M}/gu,'');
  const same=(a,b)=>normalize(a)===normalize(b)||fold(a)===fold(b);
- const split=s=>{const p=String(s||'').split(/\s+[-–—]\s+/,2).map(x=>x.trim());return p.length===2&&p[0]&&p[1]&&p[0].length<=160&&p[1].length<=200?p:null};
+ // Preserve internal dashes; try both orders only against exact recording evidence.
+ function candidates(raw,reverseFirst=false){
+  const parts=String(raw||'').trim().split(/\s+[-–—]\s+/).map(x=>x.trim());
+  if(parts.length<2||parts.length>6||parts.some(x=>!x))return [];
+  const pairs=[],seen=new Set();
+  const add=(a,t)=>{const k=normalize(a)+'|'+normalize(t);if(a&&t&&a.length<=160&&t.length<=200&&!seen.has(k)&&!same(a,t)){seen.add(k);pairs.push([a,t])}};
+  for(const i of [...new Set([1,parts.length-1])]){
+   const left=parts.slice(0,i).join(' - '),right=parts.slice(i).join(' - ');
+   if(reverseFirst){add(right,left);add(left,right)}else{add(left,right);add(right,left)}
+  }
+  return pairs;
+ }
+ const split=s=>candidates(s)[0]||null;
  const mbid=s=>/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(s||'');
  const quote=s=>'"'+s.replace(/[\\"]/g,'\\$&')+'"';
  let cache={};try{cache=JSON.parse(root.localStorage.getItem(KEY))||{}}catch{}
@@ -46,10 +58,17 @@
   if(new URL(url).hostname!=='upload.wikimedia.org'||!await imageWorks(url,signal))return null;
   return {kind:'artist',url,credit:credit+' · '+license,source:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(file.replaceAll(' ','_'))};
  }
- async function resolve(artist,title,signal){
-  const q='recording:'+quote(title)+' AND (artist:'+quote(artist)+' OR artistname:'+quote(artist)+' OR creditname:'+quote(artist)+')';
-  const data=await json(mb('recording',{query:q,limit:'20'}),signal,true);
-  const rows=(data.recordings||[]).filter(r=>exact(r,artist,title));
+ async function resolve(pairs,signal,report){
+  let rows=[],artist='',title='';
+  for(const [a,t] of pairs){
+   if(signal.aborted)return null;
+   const q='recording:'+quote(t)+' AND (artist:'+quote(a)+' OR artistname:'+quote(a)+' OR creditname:'+quote(a)+')';
+   const data=await json(mb('recording',{query:q,limit:'20'}),signal,true);
+   const found=(data.recordings||[]).filter(r=>exact(r,a,t));
+   if(found.length){rows=found;artist=a;title=t;break}
+  }
+  if(!rows.length){report('NO_RECORDING','No exact artist/title match in either order');return null}
+  report('MATCH',artist+' – '+title);
   const releases=[...new Map(rows.flatMap(r=>r.releases||[]).filter(x=>mbid(x.id)).map(x=>[x.id,x])).values()];
   releases.sort((a,b)=>Number(b.status==='Official')-Number(a.status==='Official')||Number(b['release-group']?.['primary-type']==='Album')-Number(a['release-group']?.['primary-type']==='Album'));
   const paths=[...new Set(releases.flatMap(r=>['release/'+r.id,...(mbid(r['release-group']?.id)?['release-group/'+r['release-group'].id]:[])]))].slice(0,8);
@@ -58,19 +77,22 @@
    const url='https://coverartarchive.org/'+path+'/front-250';
    if(await imageWorks(url,signal))return {kind:'album',url,credit:'Cover Art Archive · '+artist+' – '+title,source:'https://musicbrainz.org/'+path};
   }
-  return artistPhoto(rows,artist,signal);
+  const photo=await artistPhoto(rows,artist,signal);
+  if(!photo)report('NO_IMAGE','Recording matched, no usable album or artist image');
+  return photo;
  }
  function cancel(){active?.controller.abort();active=null}
- function update(station,raw,apply){
-  const t=split(raw),key=t?normalize(t[0])+'|'+normalize(t[1]):'';
+ function update(station,raw,apply,options={}){
+  const pairs=candidates(raw,options.reverseFirst),key=pairs.length?normalize(raw).replace(/\s+[-–—]\s+/g,' – '):'';
   if(active?.station===station&&active.key===key){active.apply=apply;apply(active.art);return}
-  cancel();apply(null);if(!t)return;
+  cancel();apply(null);if(!pairs.length)return;
+  if(Date.now()<blockedUntil)return;
   const controller=new AbortController(),job={station,key,controller,apply,art:null};active=job;
+  const report=(code,detail)=>{if(active===job)try{options.report?.(code,detail)}catch{}};
   const prior=cache[key];
-  if(prior?.until>Date.now()){job.art=prior.art;if(prior.art)apply(prior.art);return}
-  if(Date.now()<blockedUntil){active=null;return}
-  const timeout=setTimeout(()=>controller.abort(),30000);
-  resolve(...t,controller.signal).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);job.apply(art)}).catch(()=>{if(active===job)active=null}).finally(()=>clearTimeout(timeout));
+  if(prior?.until>Date.now()){job.art=prior.art;if(prior.art){apply(prior.art);report('CACHE',prior.art.kind)}else report('CACHE_MISS','Recent negative result');return}
+  const timeout=setTimeout(()=>{if(active===job){report('TIMEOUT','Artwork lookup timed out');active=null}controller.abort()},40000);
+  resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));blockedUntil=Math.max(blockedUntil,Date.now()+15000);active=null}}).finally(()=>clearTimeout(timeout));
  }
- root.RadioArtwork={update,cancel,split,same,exact};
+ root.RadioArtwork={update,cancel,split,candidates,same,exact};
 })(window);
