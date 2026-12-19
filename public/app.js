@@ -70,7 +70,7 @@ function rememberFormat(url,mime){
 }
 const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const iosAudio={dsp:null,direct:null};
-const iosModes=['legacy','direct','A','B','C'];
+const iosModes=['legacy','direct','A','B','C','D'];
 let iosMode=read('iosEngine047','C');
 if(!iosModes.includes(iosMode))iosMode='C';
 if(isIOS&&!read('iosEngineMigration077',false)){if(['legacy','A'].includes(iosMode)){iosMode='C';write('iosEngine047',iosMode);}write('iosEngineMigration077',true);}
@@ -82,6 +82,15 @@ function iosInterruptionDecision076({wanted,pending,session,context,signal,healt
  if(session==='interrupted'||context==='interrupted'||(context==='suspended'&&bridgePaused))return pending?'wait':'hold';
  if(!pending)return 'ignore';
  if(session==='active'||(session==='none'&&context==='running')||(session==='none'&&signal==='visible'&&context!=='interrupted'))return healthy?'clear':'resume';
+ return 'wait';
+}
+// Engine D must be allowed to reconnect a suspended direct AudioContext after
+// an explicit interruption ends, even when its independent media anchor is paused.
+function iosInterruptionDecisionD({wanted,pending,session,context,signal,healthy,bridgePaused=false}){
+ if(!wanted)return 'ignore';
+ if(session==='interrupted'||context==='interrupted')return pending?'wait':'hold';
+ if(!pending)return 'ignore';
+ if(session==='active'||session==='none'&&(context==='running'||signal==='visible'))return healthy?'clear':'resume';
  return 'wait';
 }
 // END IOS INTERRUPTION 076
@@ -96,8 +105,10 @@ function iosInterruption076(signal){
  const session=navigator.audioSession?.state||'none',context=ctx?.state||'none';
  // A platform pause action may precede the explicit interruption event.
  if(!iosWanted076&&iosRemotePauseAt076&&iosPauseCorrelated077(Date.now()-iosRemotePauseAt076,session,context)){iosWanted076=true;mediaLog('IOS_PAUSE_CORRELATED','signal='+signal);}
- const healthy=mode==='play'&&(wasmSession?!wasmSession.paused&&!wasmSession.stopped&&context==='running'&&(!wasmBridge||!wasmBridge.element.paused):!!audio&&!audio.paused&&!audio.ended&&(!graph||context==='running'));
- const action=iosInterruptionDecision076({wanted:iosWanted076,pending:!!iosPending076,session,context,signal,healthy,bridgePaused:!!wasmBridge?.element.paused});
+ const directD=activeIOSMode==='D'&&!!wasmSession;
+ const sessionElement=directD?wasmMediaAnchor?.element:wasmBridge?.element;
+ const healthy=mode==='play'&&(wasmSession?!wasmSession.paused&&!wasmSession.stopped&&context==='running'&&(!sessionElement||!sessionElement.paused):!!audio&&!audio.paused&&!audio.ended&&(!graph||context==='running'));
+ const action=(directD?iosInterruptionDecisionD:iosInterruptionDecision076)({wanted:iosWanted076,pending:!!iosPending076,session,context,signal,healthy,bridgePaused:!!sessionElement?.paused});
  if(action==='hold'){
   iosPending076={url:current.url,seq};
   clearTimeout(iosResumeTimer076);iosResumeTimer076=null;
@@ -105,6 +116,7 @@ function iosInterruption076(signal){
   // Retain the authorised element and decoder until the interruption ends.
   endRds(false);if(wasmSession)wasmSession.pause();
   pausedBySystem=true;setStatus('Przerwa systemowa audio','pause');
+  if(directD&&wasmMediaAnchor&&!wasmMediaAnchor.element.paused)wasmMediaAnchor.element.pause();
   return;
  }
  if(action==='wait'){clearTimeout(iosResumeTimer076);iosResumeTimer076=null;return;}
@@ -114,7 +126,7 @@ function iosInterruption076(signal){
  iosResumeTimer076=setTimeout(()=>{
   iosResumeTimer076=null;
   if(!iosWanted076||iosPending076!==ticket||current?.url!==ticket.url||seq!==ticket.seq)return;
-  if(navigator.audioSession?.state==='interrupted'||ctx?.state==='interrupted'||ctx?.state==='suspended'&&wasmBridge?.element.paused)return;
+  if(navigator.audioSession?.state==='interrupted'||ctx?.state==='interrupted'||(!directD&&ctx?.state==='suspended'&&wasmBridge?.element.paused))return;
   iosPending076=null;iosRemotePauseAt076=0;
   mediaLog('IOS_INTERRUPTION_RESUME','signal='+signal);registerMediaActions076();
   // play() reuses the element or reconnects the paused WASM stream.
@@ -137,7 +149,7 @@ function configureIOSSession(experimental){
  }catch(e){mediaLog('IOS_AUDIO_SESSION_FAILED',e.name+': '+e.message);}
 }
 // BEGIN WASM MEDIA ANCHOR
-// Android: a local silent media element holds the media session, while all
+// Android and experimental iOS D: a local silent media element holds the media session, while all
 // audible PCM continues directly to AudioContext.destination. No MediaStream,
 // duplicate radio connection, extra DSP node or audible signal.
 function silentMediaWav(){
@@ -160,7 +172,7 @@ function disposeWasmMediaAnchor(keep=false){
  URL.revokeObjectURL(anchor.url);
 }
 function startWasmMediaAnchor(id){
- if(isIOS||!navigator.mediaSession)return;
+ if(isIOS&&activeIOSMode!=='D'||!navigator.mediaSession)return;
  try{
   if(!wasmMediaAnchor){
    const url=URL.createObjectURL(new Blob([silentMediaWav()],{type:'audio/wav'}));
@@ -172,13 +184,15 @@ function startWasmMediaAnchor(id){
    a.muted=false;a.volume=1;a.src=url;document.body.append(a);
    a.onpause=()=>{
     if(wasmMediaAnchor===anchor&&a.paused&&wasmSession&&mode==='play'){
-     mediaLog('WASM_MEDIA_ANCHOR_PAUSE');pause(true);
+     mediaLog('WASM_MEDIA_ANCHOR_PAUSE');if(isIOS)systemPause();else pause(true);
     }
    };
    a.onplaying=()=>{
     if(wasmMediaAnchor!==anchor)return;
     mediaLog('WASM_MEDIA_ANCHOR_PLAYING');
-    if(mode==='pause'&&!wasmSession)play();
+    if(a.paused)return;
+    if(isIOS&&activeIOSMode==='D'&&iosPending076){iosInterruption076('anchor-playing');return;}
+    if(mode==='pause'&&(!wasmSession||isIOS&&activeIOSMode==='D'&&wasmSession.paused))play();
    };
    a.onerror=()=>{if(wasmMediaAnchor===anchor)mediaLog('WASM_MEDIA_ANCHOR_ERROR','code='+String(a.error?.code||''));};
   }
@@ -220,7 +234,7 @@ let iosDspFailed=read('iosDspFailed044',{});
 if(!iosDspFailed||typeof iosDspFailed!=='object'||Array.isArray(iosDspFailed))iosDspFailed={};
 function rememberIOSFailure(s,url){if(!isIOS)return;iosDspFailed={...iosDspFailed,[s.url]:{url,time:Date.now()}};write('iosDspFailed044',iosDspFailed);}
 function clearIOSFailure(s){if(!isIOS||!iosDspFailed[s.url])return;delete iosDspFailed[s.url];write('iosDspFailed044',iosDspFailed);}
-function mediaLog(event,detail=''){if(current)logAttempt(current,current.url,!!graph,0,performance.now(),event,detail+'; hidden='+document.hidden+'; state='+mode+'; paused='+String(audio?.paused)+'; context='+(ctx?.state||'none')+'; iosEngine='+activeIOSMode+'; audioSession='+ (navigator.audioSession?.state||'none')+'; bridgePaused='+String(wasmBridge?.element.paused))}
+function mediaLog(event,detail=''){if(current)logAttempt(current,current.url,!!graph,0,performance.now(),event,detail+'; hidden='+document.hidden+'; state='+mode+'; paused='+String(audio?.paused)+'; context='+(ctx?.state||'none')+'; iosEngine='+activeIOSMode+'; audioSession='+ (navigator.audioSession?.state||'none')+'; bridgePaused='+String(wasmBridge?.element.paused)+(isIOS&&activeIOSMode==='D'?'; anchorPaused='+String(wasmMediaAnchor?.element.paused):''))}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password}catch{return false}}
 function parsePlaylist(text){let list=[],favorites=[],isFav=false,pending='';for(const line of text.replace(/^\uFEFF/,'').split(/\r?\n/)){const l=line.trim();if(!l)continue;if(l==='#FAVORITES'){isFav=true;continue}if(l.startsWith('#EXTINF:')){pending=l.slice(l.indexOf(',')+1);continue}if(l.startsWith('#'))continue;if(isFav){if(safeUrl(l))favorites.push(l);continue}let [name,url,flag,picon]=l.split('\t');if(!url&&safeUrl(l)){url=l;name=pending||new URL(l).hostname;pending=''}if(safeUrl(url)&&name&&!list.some(s=>s.url===url))list.push({name,url,picon:picon||'',favorite:flag==='1'});}return {list,favorites:[...new Set([...favorites,...list.filter(s=>s.favorite).map(s=>s.url)])]}}
@@ -3022,7 +3036,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
  // Keep iOS engine C and its interruption/recovery path unchanged.
  const backgroundBridge079=false;
  const keepBridge=(isIOS&&iosMode==='C'&&activeIOSMode==='C'||backgroundBridge079)&&!!wasmBridge&&!forceDirect&&!plan&&!testDSP&&!skipWasm;
- const keepAnchor=!isIOS&&!!wasmMediaAnchor&&wasmEnabled&&!forceDirect&&!plan&&!testDSP&&!skipWasm;
+ const keepAnchor=(!isIOS&&wasmEnabled||isIOS&&iosMode==='D'&&activeIOSMode==='D')&&!!wasmMediaAnchor&&!forceDirect&&!plan&&!testDSP&&!skipWasm;
  const id=++seq;const sessionStarted=performance.now();retryDirect=false;retryPlan=null;dispose(keepBridge,keepAnchor);current=s;setPlaybackContext(playbackContext,s);write('last',s.url);
  $('stationName').textContent=s.name;$('stationIcon').src=icon(s);$('stationIcon').onerror=()=>{$('stationIcon').onerror=null;$('stationIcon').src='icon.png'};
  updateList();media(s);
@@ -3030,7 +3044,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
  activeIOSMode=isIOS?iosMode:'legacy';
  if(isIOS&&testDSP)activeIOSMode='legacy';
  if(isIOS&&activeIOSMode==='direct')forceDirect=true;
- const experimental=isIOS&&['A','B','C'].includes(activeIOSMode)&&!forceDirect&&!skipWasm&&!plan;
+ const experimental=isIOS&&['A','B','C','D'].includes(activeIOSMode)&&!forceDirect&&!skipWasm&&!plan;
  if(isIOS){configureIOSSession(experimental);mediaLog('IOS_ENGINE_SELECTED','requested='+iosMode+'; effective='+(forceDirect?'direct':experimental?activeIOSMode:'legacy'));}
  if(!skipWasm&&!plan&&!forceDirect&&(experimental||wasmEnabled)){
   wasmFallbackStation=null;
@@ -3050,7 +3064,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
     log('WASM_START','mpg123-decoder 0.4.8');
     // Request Web Audio activation before any asynchronous network or decoder work.
     const resume=ensureContext();resume.catch(()=>{});
-    if(!isIOS)startWasmMediaAnchor(id);
+    if(!isIOS||activeIOSMode==='D'&&experimental)startWasmMediaAnchor(id);
     const engine=experimental?activeIOSMode:'legacy';
     const bridgePlayback=engine==='C'||backgroundBridge079?createWasmBridge():null;
     log('WASM_OUTPUT_ROUTE',bridgePlayback?'MediaStream bridge':'AudioContext destination');
@@ -3207,12 +3221,12 @@ function pause(system=false){
  if(!system)flushLogs089();
  if(isIOS&&!system)iosCancel076();
  if(wasmSession){
-  if(isIOS&&['A','B','C'].includes(activeIOSMode)){
+  if(isIOS&&['A','B','C','D'].includes(activeIOSMode)){
    if(mode==='pause'&&wasmSession.paused){mediaLog('WASM_PAUSE_ALREADY');return;}
    wasmSession.pause();endRds(false);
    setStatus(system?'Pauza systemowa':'Pauza','pause');
    if(wasmBridge){wasmBridge.element.pause();}
-   else if(ctx&&ctx.state==='running'){ctx.suspend().catch(e=>mediaLog('WASM_CONTEXT_SUSPEND_FAILED',e.name));}
+   else {if(activeIOSMode==='D'&&wasmMediaAnchor)wasmMediaAnchor.element.pause();if(ctx&&ctx.state==='running')ctx.suspend().catch(e=>mediaLog('WASM_CONTEXT_SUSPEND_FAILED',e.name));}
    mediaLog('WASM_PAUSE_RETAINED','bridgeRetained='+!!wasmBridge);return;
   }
   seq++;dispose(false,!isIOS);setStatus(system?'Pauza systemowa':'Pauza','pause');mediaLog('WASM_PAUSE');return;
@@ -3227,7 +3241,7 @@ function play(){
  
  if(isIOS){if(navigator.audioSession?.state==='interrupted'||ctx?.state==='interrupted'){iosWanted076=true;iosInterruption076('play');return;}iosCancel076(true);registerMediaActions076();}
  if(wasmSession&&isIOS&&(wasmSession.paused||wasmSession.stopped)&&mode==='pause'){
-  mediaLog('WASM_RESUME_RECONNECT','sameBridge='+!!wasmBridge);
+  mediaLog('WASM_RESUME_RECONNECT','sameBridge='+!!wasmBridge+'; sameAnchor='+!!wasmMediaAnchor);
   start(current,false,null,0,false,false,true);return;
  }
  if(wasmSession){if(ctx?.state!=='running')ctx?.resume().catch(e=>{mediaLog('WASM_CONTEXT_RESUME_FAILED',e.name);setStatus('Wznów dźwięk przyciskiem PLAY','pause');});if(wasmBridge?.element.paused)wasmBridge.element.play().catch(e=>{mediaLog('IOS_BRIDGE_RESUME_FAILED',e.name);setStatus('Wznów dźwięk przyciskiem PLAY','pause');});return;}
@@ -3236,7 +3250,7 @@ function play(){
 }
 function systemPlay(){mediaLog('MEDIA_SESSION_PLAY');if(isIOS&&current){configureIOSSession(false);media(current,$('songTitle').textContent||'');}play();}
 function systemPause(){mediaLog('MEDIA_SESSION_PAUSE');if(isIOS){if(iosPending076||navigator.audioSession?.state==='interrupted'||ctx?.state==='interrupted'){iosInterruption076('system-pause');return;}const wasWanted=iosWanted076;const previous=iosRemotePauseAt076;iosCancel076();iosRemotePauseAt076=wasWanted?Date.now():previous;}pause(true);}
-function systemStop(){mediaLog('MEDIA_SESSION_STOP');if(isIOS)iosCancel076();if(wasmMediaAnchor&&!isIOS){stop();return;}pause(true);}
+function systemStop(){mediaLog('MEDIA_SESSION_STOP');if(isIOS)iosCancel076();if(wasmMediaAnchor&&(!isIOS||activeIOSMode==='D')){stop();return;}pause(true);}
 document.addEventListener('visibilitychange',()=>{if(current)mediaLog('MEDIA_VISIBILITY');flushLogs089();if(isIOS&&!document.hidden){registerMediaActions076();iosInterruption076('visible');}else if(!isIOS&&!document.hidden&&mode==='play'&&ctx?.state==='suspended'&&!audio?.paused&&!wasmBridge?.element.paused){ctx.resume().catch(e=>mediaLog('BG_CONTEXT_RESUME_FAILED',e.name));}});
 if(isIOS&&navigator.audioSession?.addEventListener)navigator.audioSession.addEventListener('statechange',()=>{mediaLog('IOS_SESSION_STATE');iosInterruption076('session');});
 window.addEventListener('pageshow',()=>{if(current)mediaLog('MEDIA_PAGE_SHOW');if(isIOS){registerMediaActions076();iosInterruption076('visible');}});
