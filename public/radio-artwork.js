@@ -2,7 +2,8 @@
 (function(root){
  'use strict';
  const KEY='amiganradio.artwork.v5', TTL=7*86400000, MISS=15*60000, MAX=100;
- const normalize=s=>String(s||'').normalize('NFKC').replace(/[‘’ʼ＇]/g,"'").trim().replace(/\s+/g,' ').replace(/ [-–—] /g,' - ').toLowerCase();
+ const apostrophes=s=>String(s||'').normalize('NFKC').replace(/[‘’ʼ＇\x60´]/g,"'");
+ const normalize=s=>apostrophes(s).trim().replace(/\s+/g,' ').replace(/ [-–—] /g,' - ').toLowerCase();
  const fold=s=>normalize(s).normalize('NFD').replace(/\p{M}/gu,'');
  const same=(a,b)=>normalize(a)===normalize(b)||fold(a)===fold(b);
  // Preserve internal dashes; try both orders only against exact recording evidence.
@@ -10,7 +11,18 @@
   const parts=String(raw||'').trim().split(/\s+[-–—]\s+/).map(x=>x.trim());
   if(parts.length<2||parts.length>6||parts.some(x=>!x))return [];
   const pairs=[],seen=new Set();
-  const add=(a,t)=>{const k=normalize(a)+'|'+normalize(t);if(a&&t&&a.length<=160&&t.length<=200&&!seen.has(k)&&!same(a,t)){seen.add(k);pairs.push([a,t])}};
+  const push=(a,t)=>{a=apostrophes(a);t=apostrophes(t);const k=normalize(a)+'|'+normalize(t);if(a&&t&&a.length<=160&&t.length<=200&&!seen.has(k)&&!same(a,t)){seen.add(k);pairs.push([a,t])}};
+  const add=(a,t)=>{
+   // Explicit, verified corrections for recurring broadcaster metadata errors.
+   const key=normalize(a)+'|'+normalize(t);
+   if(key==='gypsy kings|volare'){
+    push('Gipsy Kings','Volare');push('Gipsy Kings','Volare (Nel blu dipinto di blu)');
+   }
+   if(key==='george harrisson|i got my mind set on you'||key==='george harrison|i got my mind set on you'){
+    push('George Harrison','Got My Mind Set on You');
+   }
+   push(a,t);
+  };
   for(const i of [...new Set([1,parts.length-1])]){
    const left=parts.slice(0,i).join(' - '),right=parts.slice(i).join(' - ');
    if(reverseFirst){add(right,left);add(left,right)}else{add(left,right);add(right,left)}
