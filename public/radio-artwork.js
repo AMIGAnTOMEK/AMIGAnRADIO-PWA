@@ -31,8 +31,8 @@
  async function json(url,signal,mb=false){
   if(mb){if(Date.now()<blockedUntil)throw Error('Artwork rate limited');await delay(Math.max(0,mbNext-Date.now()),signal);mbNext=Date.now()+1150;}
   const res=await fetch(url,{signal,headers:{Accept:'application/json'},credentials:'omit'});
-  if(res.status===429||res.status>=500){const raw=res.headers.get('Retry-After');const ms=raw?(Number.isFinite(Number(raw))?Number(raw)*1000:Date.parse(raw)-Date.now()):60000;blockedUntil=Math.max(blockedUntil,Date.now()+Math.max(30000,ms||60000));throw Error('Artwork temporary HTTP '+res.status);}
-  if(!res.ok)throw Error('Artwork HTTP '+res.status);
+  if(res.status===429||res.status>=500){const raw=res.headers.get('Retry-After');const ms=raw?(Number.isFinite(Number(raw))?Number(raw)*1000:Date.parse(raw)-Date.now()):60000;blockedUntil=Math.max(blockedUntil,Date.now()+Math.max(30000,ms||60000));throw Error('Artwork temporary HTTP '+res.status+' · '+new URL(url).hostname+new URL(url).pathname+' · retry in '+Math.ceil(Math.max(0,blockedUntil-Date.now())/1000)+'s');}
+  if(!res.ok)throw Error('Artwork HTTP '+res.status+' · '+new URL(url).hostname+new URL(url).pathname);
   return res.json();
  }
  function imageWorks(url,signal){return new Promise(resolve=>{
@@ -133,15 +133,15 @@
  function cancel(){active?.controller.abort();active=null}
  function update(station,raw,apply,options={}){
   const pairs=candidates(raw,options.reverseFirst),key=pairs.length?normalize(raw).replace(/\s+[-–—]\s+/g,' – '):'';
-  if(active?.station===station&&active.key===key){active.apply=apply;apply(active.art);return}
+  if(active?.station===station&&active.key===key&&(!active.retryAt||Date.now()<active.retryAt)){active.apply=apply;active.report=options.report;apply(active.art);return}
   cancel();apply(null);if(!pairs.length)return;
-  if(Date.now()<blockedUntil)return;
-  const controller=new AbortController(),job={station,key,controller,apply,art:null};active=job;
-  const report=(code,detail)=>{if(active===job)try{options.report?.(code,detail)}catch{}};
+  const controller=new AbortController(),job={station,key,controller,apply,report:options.report,art:null};active=job;
+  const report=(code,detail)=>{if(active===job)try{job.report?.(code,detail)}catch{}};
   const prior=cache[key];
-  if(prior?.until>Date.now()){job.art=prior.art;if(prior.art){apply(prior.art);report('CACHE',prior.art.kind)}else report('CACHE_MISS','Recent negative result');return}
+  if(prior?.until>Date.now()){job.art=prior.art;if(prior.art){apply(prior.art);report('CACHE',prior.art.kind)}else{job.retryAt=prior.until;report('CACHE_MISS','Recent negative result')}return}
+  if(Date.now()<blockedUntil){job.retryAt=blockedUntil;report('COOLDOWN','Retry after '+Math.ceil((blockedUntil-Date.now())/1000)+'s');return}
   const timeout=setTimeout(()=>{if(active===job){report('TIMEOUT','Artwork lookup timed out');active=null}controller.abort()},40000);
-  resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));blockedUntil=Math.max(blockedUntil,Date.now()+15000);active=null}}).finally(()=>clearTimeout(timeout));
+  resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);if(!art)job.retryAt=Date.now()+MISS;job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));blockedUntil=Math.max(blockedUntil,Date.now()+15000);active=null}}).finally(()=>clearTimeout(timeout));
  }
  root.RadioArtwork={update,cancel,split,candidates,same,exact,rankReleases};
 })(window);
