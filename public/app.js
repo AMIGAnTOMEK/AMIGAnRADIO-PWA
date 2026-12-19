@@ -423,7 +423,14 @@ function media(s,song=''){
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:song||s.name,artist:song?s.name:'AMIGAnRADIO',artwork:[{src:art?.kind==='album'?art.url:picon}]})}catch{}}
  };
  const liveTrack=!!song&&rdsSession?.station?.url===s.url&&rdsSession?.kind==='track'&&rdsSession?.title===song;
- if(window.RadioArtwork)window.RadioArtwork.update(s.url,liveTrack?song:'',apply);else apply(null);
+ if(window.RadioArtwork){
+  const r=rdsSession;
+  // RMF raw ICY often has title first; normalized broadcaster metadata uses artist first.
+  const reverseFirst=/^rmf\b/i.test(s.name)&&!song.includes(' – ');
+  window.RadioArtwork.update(s.url,liveTrack?song:'',apply,{reverseFirst,
+   report:(code,detail)=>{if(liveTrack&&rdsSession===r&&r.title===song)logAttempt(s,'artwork',r.cors,r.attempt,r.started,'ARTWORK_'+code,song+'; '+detail)}
+  });
+ }else apply(null);
 }
 
 // Exact station and mount matches from full RDS audit 47324559438.
