@@ -3022,7 +3022,8 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
  // Keep iOS engine C and its interruption/recovery path unchanged.
  const backgroundBridge079=false;
  const keepBridge=(isIOS&&iosMode==='C'&&activeIOSMode==='C'||backgroundBridge079)&&!!wasmBridge&&!forceDirect&&!plan&&!testDSP&&!skipWasm;
- const id=++seq;const sessionStarted=performance.now();retryDirect=false;retryPlan=null;dispose(keepBridge);current=s;setPlaybackContext(playbackContext,s);write('last',s.url);
+ const keepAnchor=!isIOS&&!!wasmMediaAnchor&&wasmEnabled&&!forceDirect&&!plan&&!testDSP&&!skipWasm;
+ const id=++seq;const sessionStarted=performance.now();retryDirect=false;retryPlan=null;dispose(keepBridge,keepAnchor);current=s;setPlaybackContext(playbackContext,s);write('last',s.url);
  $('stationName').textContent=s.name;$('stationIcon').src=icon(s);$('stationIcon').onerror=()=>{$('stationIcon').onerror=null;$('stationIcon').src='icon.png'};
  updateList();media(s);
  const sources=streamCandidates(s);
@@ -3091,6 +3092,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
   }
  }
 
+ disposeWasmMediaAnchor();
  let testSources=streamCandidates(s,true);
  // Test one independently audited mirror per selection; retain the confirmed URL as fallback.
  if(testDSP&&!plan&&!Object.hasOwn(EXTRA_SPEED_MIRRORS,s.url)&&RMF_TEST_MIRRORS[s.url]?.length){
