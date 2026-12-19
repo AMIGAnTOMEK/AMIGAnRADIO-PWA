@@ -361,7 +361,7 @@ function toggleSelected078(url){if(selected078.has(url))selected078.delete(url);
 function selectionControls078(){const valid=new Set(stations.map(s=>s.url));for(const u of selected078)if(!valid.has(u))selected078.delete(u);$('multiToggle').setAttribute('aria-pressed',String(multiSelect078));$('multiTools').hidden=!multiSelect078;$('multiCount').textContent='Zaznaczono: '+selected078.size+' / '+stations.length;for(const id of ['multiDelete','multiFavAdd','multiFavRemove','multiExport'])$(id).disabled=!selected078.size;}
 function updateList(){let q=$('search').value.toLocaleLowerCase('pl'),out=document.createDocumentFragment();$('all').textContent='STACJE ('+stations.length+')';$('favorites').textContent='★ ULUBIONE ('+fav.size+')';$('yanosikStations').setAttribute('aria-pressed',tab==='broadcasters');$('broadcasterGroup').hidden=tab!=='broadcasters';$('all').setAttribute('aria-pressed',tab==='all');$('favorites').setAttribute('aria-pressed',tab==='fav');for(const s of visibleStations().filter(s=>s.name.toLocaleLowerCase('pl').includes(q))){let row=document.createElement('div');row.className='station'+(current?.url===s.url?' selected':'')+(multiSelect078&&selected078.has(s.url)?' checked078':'');row.setAttribute('role','listitem');let tune=document.createElement('button');tune.className='tune';let image=document.createElement('img');image.src=icon(s);image.alt='';image.loading='lazy';image.onerror=()=>{image.onerror=null;image.src='icon.png'};let label=document.createElement('span');label.textContent=s.name;label.title=s.name;tune.append(image,label);tune.onclick=()=>{if(multiSelect078){toggleSelected078(s.url);return;}stationNavHistory=null;setPlaybackContext({tab,group:$('broadcasterGroup').value},s);start(s)};let star=document.createElement('button');star.className='star';star.textContent=fav.has(s.url)?'★':'☆';star.setAttribute('aria-label','Ulubione: '+s.name);star.setAttribute('aria-pressed',fav.has(s.url));star.onclick=()=>{fav.has(s.url)?fav.delete(s.url):fav.add(s.url);saveList();updateList()};if(multiSelect078){const check=document.createElement('input');check.type='checkbox';check.className='multiCheck';check.checked=selected078.has(s.url);check.setAttribute('aria-label','Zaznacz '+s.name);check.onchange=()=>toggleSelected078(s.url);row.append(check);}row.append(tune,star);out.append(row)}const scroll=$('stations').scrollTop;$('stations').replaceChildren(out);$('stations').scrollTop=scroll;selectionControls078()}
 function setStatus(message,state){$('status').textContent=message;mode=state;$('play').classList.toggle('active',state==='play');$('pause').classList.toggle('active',state==='pause');if('mediaSession' in navigator){try{if(state!=='loading'||!isIOS)navigator.mediaSession.playbackState=state==='play'?'playing':state==='pause'?'paused':'none'}catch{}}}
-function dispose(keepBridge=false){sourcePcm=null;if(!keepBridge)disposeWasmBridge();if(wasmSession){const w=wasmSession;wasmSession=null;w.stop();}if(iosSample){const sample=iosSample;iosSample=null;sample.controller.abort();try{sample.node?.stop()}catch{}}resumeExisting=null;pausedBySystem=false;resumeBusy=false;endRds();if(mp3Cleanup){const cleanup=mp3Cleanup;mp3Cleanup=null;cleanup();}if(audio)audio.onplaying=audio.onplay=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;if(hls){const instance=hls;hls=null;try{instance.destroy()}catch{}}if(audio){audio.onplaying=audio.onplay=audio.onwaiting=audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio.removeAttribute('src');audio.load();if(!isIOS)audio.remove();audio=null}if(graph){for(const node of graph.nodes){try{node.disconnect()}catch{}}graph=null}}
+function dispose(keepBridge=false){sourcePcm=null;if(!keepBridge)disposeWasmBridge();if(wasmSession){const w=wasmSession;wasmSession=null;w.stop();}if(iosSample){const sample=iosSample;iosSample=null;sample.controller.abort();try{sample.node?.stop()}catch{}}resumeExisting=null;pausedBySystem=false;resumeBusy=false;endRds();if(mp3Cleanup){const cleanup=mp3Cleanup;mp3Cleanup=null;cleanup();}if(audio)audio.onplaying=audio.onplay=audio.onwaiting=audio.onstalled=audio.onpause=audio.onerror=audio.onended=null;if(hls){const instance=hls;hls=null;try{instance.destroy()}catch{}}if(audio){audio.onplaying=audio.onplay=audio.onwaiting=audio.onstalled=audio.onpause=audio.onerror=audio.onended=null;audio.pause();audio.removeAttribute('src');audio.load();if(!isIOS)audio.remove();audio=null}if(graph){for(const node of graph.nodes){try{node.disconnect()}catch{}}graph=null}}
 function createAudio(cors){
  const key=cors?'dsp':'direct';
  if(isIOS&&iosAudio[key]){const a=iosAudio[key];delete a.dataset.mseError;return a;}
@@ -3080,7 +3080,15 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
    const totalMs=Math.round(performance.now()-sessionStarted);
    goodStreams={...goodStreams,[s.url]:url};write('goodStreams',goodStreams);goodModes={...goodModes,[s.url]:{url,cors,engine}};write('goodModes',goodModes);if(cors)recordStartup(s,url,totalMs,mediaMs,pcmMs);logAttempt(s,url,cors,i+1,started,'PLAYING',(engine==='mp3mse'?'MP3 / MSE; ':engine==='hlsjs'?'HLS.js / MSE; ':'')+'mediaReadyMs='+mediaMs+'; pcmCheckMs='+(pcmMs??'n/a')+'; totalStartupMs='+totalMs+'; phases='+JSON.stringify(phases));updateList();
    setDsp(cors?'DSP / rzeczywiste poziomy PCM L/R':'Tryb bez DSP (CORS lub Web Audio).');
+   // A stalled fetch can coexist with uninterrupted playback from the buffer.
+   let waitingSince=null,lastStall=null;
+   const playbackSnapshot=()=>{
+    let ahead=null;
+    try{for(let k=0;k<a.buffered.length;k++){if(a.buffered.start(k)<=a.currentTime&&a.currentTime<=a.buffered.end(k)){ahead=Math.max(0,a.buffered.end(k)-a.currentTime);break}}}catch{}
+    return 'engine='+engine+'; readyState='+a.readyState+'; networkState='+a.networkState+'; currentTime='+a.currentTime.toFixed(3)+'; bufferedAheadSec='+(ahead===null?'unknown':ahead.toFixed(3))+'; waitingMs='+(waitingSince===null?0:Math.round(performance.now()-waitingSince));
+   };
    const playing=()=>{if(id===seq && audio===a && !a.paused){
+    if(waitingSince!==null){mediaLog('BG_ELEMENT_WAIT_RECOVERED',playbackSnapshot());waitingSince=null;}
     const wasPaused=mode==='pause'||pausedBySystem;
     pausedBySystem=false;setStatus(cors?'Odtwarzanie · DSP':'Odtwarzanie · bez DSP','play');
     if(isIOS){registerMediaActions076();iosInterruption076('playing');}
@@ -3088,6 +3096,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
    }};playing();
    // An Android audio-focus pause can arrive as an element event instead of a Media Session action.
    a.onpause=()=>{if(id===seq && audio===a && a.paused && mode!=='stop'){
+    waitingSince=null;lastStall=null;
     if(mode!=='pause'){pausedBySystem=true;endRds(false);setStatus('Pauza systemowa','pause');mediaLog('MEDIA_ELEMENT_PAUSE');}
     if(isIOS)iosInterruption076('element');
    }};
@@ -3104,8 +3113,16 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
     }catch(e){if(id===seq&&audio===a){mediaLog('MEDIA_RESUME_FAILED',e.name+': '+e.message);setStatus('Wznowienie nieudane — naciśnij ▶','pause');if(e.name!=='NotAllowedError')start(s,false,tries,i,testDSP);}}
     finally{if(id===seq)resumeBusy=false;}
    };
-   a.onwaiting=()=>{if(id===seq&&mode!=='pause')setStatus('Buforowanie…','loading')};a.onplaying=playing;
-   a.addEventListener('stalled',()=>{if(id===seq&&audio===a)mediaLog('BG_ELEMENT_STALLED');});
+   a.onwaiting=()=>{if(id===seq&&audio===a&&mode!=='pause'&&!a.paused){
+    if(waitingSince===null){waitingSince=performance.now();mediaLog('BG_ELEMENT_WAITING',playbackSnapshot());}
+    setStatus('Buforowanie…','loading');
+   }};a.onplaying=playing;
+   a.onstalled=()=>{if(id===seq&&audio===a){
+    const now=performance.now(),previous=lastStall;
+    lastStall={wall:now,media:a.currentTime};
+    const progress=previous?'; sinceStallMs='+Math.round(now-previous.wall)+'; mediaAdvancedSec='+(a.currentTime-previous.media).toFixed(3):'';
+    mediaLog('BG_ELEMENT_STALLED',playbackSnapshot()+progress);
+   }};
    const next=()=>{if(id===seq){if(mode==='pause'||a.paused&&pausedBySystem){mediaLog('MEDIA_PAUSED_STREAM_ENDED');return;}logAttempt(s,url,cors,i+1,started,'INTERRUPTED',a.error?.message||'Strumień przerwany');delete goodModes[s.url];write('goodModes',goodModes);delete goodStreams[s.url];write('goodStreams',goodStreams);start(s,false,tries,i+1,testDSP)}};
    a.onerror=next;a.onended=next;
    beginRds(s,a,url,id,cors,i+1,started);
