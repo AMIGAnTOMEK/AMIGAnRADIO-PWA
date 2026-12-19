@@ -701,3 +701,41 @@ test('0.1.110 Kolobrzeg migration preserves studio and favorites',()=>{
 });
 
 test('0.1.111 broadcaster groups and removed station audit',()=>{const js=fs.readFileSync('public/app.js','utf8'),html=fs.readFileSync('public/index.html','utf8');assert.ok(!/autoTest|testStations/.test(html));assert.ok(!/function startAutoTest|function isTestStation/.test(js));const c={yanosik109:s=>s.name.startsWith('Radio Yanosik')};vm.createContext(c);vm.runInContext(js.slice(js.indexOf('const BROADCASTER_GROUPS_111='),js.indexOf('function visibleStations(')),c);for(const [name,group] of [['RMF FM','RMF'],['Radio ZET','Eurozet'],['ESKA','ZPR'],['Polskie Radio 24','Polskie Radio'],['Radio Yanosik Rock','Yanosik'],['Custom','Pozostali']])assert.equal(c.broadcasterGroup111({name,url:'https://example.com/'}),group);});
+
+test('iOS engine D interruption decisions preserve manual pause and allow suspended context recovery',()=>{
+ const app=fs.readFileSync('public/app.js','utf8');
+ const c={};vm.runInNewContext(app.split('// BEGIN IOS INTERRUPTION 076')[1].split('// END IOS INTERRUPTION 076')[0],c);
+ const p={wanted:true,pending:true,session:'active',context:'suspended',signal:'session',healthy:false,bridgePaused:true};
+ assert.equal(c.iosInterruptionDecisionD(p),'resume');
+ assert.equal(c.iosInterruptionDecisionD({...p,wanted:false}),'ignore');
+ assert.equal(c.iosInterruptionDecisionD({...p,session:'interrupted'}),'wait');
+ assert.equal(c.iosInterruptionDecisionD({...p,pending:false,session:'interrupted'}),'hold');
+ assert.equal(c.iosInterruptionDecisionD({...p,context:'interrupted'}),'wait');
+ assert.equal(c.iosInterruptionDecisionD({...p,session:'none',signal:'visible'}),'resume');
+ assert.equal(c.iosInterruptionDecisionD({...p,context:'running',healthy:true}),'clear');
+ assert.equal(c.iosInterruptionDecision076(p),'wait');
+});
+test('iOS D is opt-in and its silent anchor is independent of audio output',async()=>{
+ const app=fs.readFileSync('public/app.js','utf8'),html=fs.readFileSync('public/index.html','utf8');
+ assert.match(html,/<option value="D">/);
+ assert.match(app,/read\('iosEngine047','C'\)/);
+ assert.match(app,/master\.connect\(wasmBridge\?\.output\|\|ctx\.destination\)/);
+ assert.match(app,/const bridgePlayback=engine==='C'\|\|backgroundBridge079\?createWasmBridge\(\):null/);
+ const source=app.split('// BEGIN WASM MEDIA ANCHOR')[1].split('// END WASM MEDIA ANCHOR')[0];
+ let made=0,revoked=0,paused=0,played=0,interrupted=0;
+ const c={isIOS:true,activeIOSMode:'C',navigator:{mediaSession:{}},wasmMediaAnchor:null,wasmSession:{paused:false},mode:'play',seq:1,iosPending076:null,
+  document:{createElement:()=>{made++;return {paused:true,play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true},load(){},remove(){},removeAttribute(){}}},body:{append(){}}},
+  Blob,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL:()=>revoked++},
+  registerMediaActions076(){},mediaLog(){},systemPause(){paused++},pause(){throw Error('wrong pause route')},play(){played++},iosInterruption076(){interrupted++}};
+ vm.runInNewContext(source,c);
+ c.startWasmMediaAnchor(1);assert.equal(made,0);
+ c.activeIOSMode='D';c.startWasmMediaAnchor(1);await Promise.resolve();
+ assert.equal(made,1);const a=c.wasmMediaAnchor.element;
+ assert.equal(a.muted,false);assert.equal(a.paused,false);
+ const wav=c.silentMediaWav();assert.equal(wav.byteLength,480044);assert.equal(new Uint8Array(wav,44).some(Boolean),false);
+ a.paused=true;a.onpause();assert.equal(paused,1);
+ c.mode='pause';c.wasmSession.paused=true;c.iosPending076={};a.paused=false;a.onplaying();assert.equal(interrupted,1);assert.equal(played,0);
+ c.iosPending076=null;a.onplaying();assert.equal(played,1);
+ c.disposeWasmMediaAnchor(true);assert.equal(a.paused,true);assert.ok(c.wasmMediaAnchor);
+ c.disposeWasmMediaAnchor();assert.equal(c.wasmMediaAnchor,null);assert.equal(revoked,1);
+});
