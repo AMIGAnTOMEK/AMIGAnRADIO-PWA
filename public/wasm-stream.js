@@ -29,9 +29,14 @@
    let lastLog=performance.now(),lastPCM=performance.now(),contextSuspendedAt=0;
    let buffering=false,normalizedPeak=0,normalizedBlocks=0,invalidSamples=0;
    const pending=[];let pendingFrames=0;
+   // Interval diagnostics: distinguish starvation, slow decoding and audio-clock stalls.
+   let minBuffer=Infinity,maxReadMs=0,maxDecodeMs=0,maxFlushMs=0,maxNodes=0;
+   let clockWall=performance.now(),clockAudio=this.ctx.currentTime;
+   const observe=()=>{if(played){minBuffer=Math.min(minBuffer,Math.max(0,this.next-this.ctx.currentTime));maxNodes=Math.max(maxNodes,this.nodes.size);}};
    const maxBuffer=Math.max(2.7,Math.min(12,Number(this.options.bufferSeconds)||2.7));
    const flush=()=>{
     if(!pendingFrames)return;
+    observe();const flushStarted=performance.now();
     const buffer=this.ctx.createBuffer(channels,pendingFrames,rate);
     for(let c=0;c<channels;c++){let offset=0;const out=buffer.getChannelData(c);for(const data of pending){out.set(data[c]||data[0],offset);offset+=data[0].length;}}
     const now=this.ctx.currentTime;
@@ -57,6 +62,7 @@
      node.start(begin);
     }
     pending.length=0;pendingFrames=0;
+    maxFlushMs=Math.max(maxFlushMs,performance.now()-flushStarted);observe();
    };
    try{
     this.codec=this.options.allowAAC&&this.options.knownCodec==='aac'?'aac':'mp3';
@@ -110,10 +116,11 @@
       }else contextSuspendedAt=0;
       await sleep(80);
      }
-     let packet;
+     let packet;const readStarted=performance.now();observe();
      try{packet=await deadline(this.reader.read(),12000,'Timeout danych MP3');}
      catch(e){this.controller.abort();throw e;}
      this.check();if(this.paused)await this.waitWhilePaused();
+     maxReadMs=Math.max(maxReadMs,performance.now()-readStarted);observe();
      if(packet.done)throw Error('Strumień zakończony');
      if(!packet.value?.length)continue;
      // Small feed blocks bound synchronous decoding and decoded PCM allocations.
@@ -122,7 +129,9 @@
       if(this.paused)await this.waitWhilePaused();
       while(this.next-this.ctx.currentTime>maxBuffer){this.check();if(this.paused)await this.waitWhilePaused();if(this.ctx.state!=='running'){if(this.engine==='legacy'&&!this.options.bufferSeconds)throw Error('AudioContext wstrzymany');if(!contextSuspendedAt)contextSuspendedAt=performance.now();if(performance.now()-contextSuspendedAt>15000)throw Error('AudioContext wstrzymany przez system');}else contextSuspendedAt=0;await sleep(60);}
       const chunk=packet.value.subarray(offset,offset+8192);bytes+=chunk.length;
+      observe();const decodeStarted=performance.now();
       const decoded=this.codec==='aac'?await decoder.decode(chunk):decoder.decode(chunk);
+      maxDecodeMs=Math.max(maxDecodeMs,performance.now()-decodeStarted);observe();
       if(this.codec==='aac')this.check();
       errors+=decoded.errors?.length||0;
       if(!decoded.samplesDecoded){
@@ -143,12 +152,18 @@
       pending.push(data);pendingFrames+=n;total+=n;lastPCM=performance.now();
       if(pendingFrames>=rate*0.18)flush();
       if(!played&&peak>0.0001&&this.next-this.ctx.currentTime>0.4){
-       played=true;this.hasPCM078=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec}));onPlaying();
+       played=true;clockWall=performance.now();clockAudio=this.ctx.currentTime;observe();this.hasPCM078=true;this.log('WASM_PCM_CONFIRMED',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec}));onPlaying();
       }
       if(!played&&total>rate*12)throw Error('Dekoder zwraca ciszę');
       if(played&&this.options.heartbeat)this.options.heartbeat();
       if(played){const low=this.next-this.ctx.currentTime<0.08;if(low!==buffering){buffering=low;onBuffering(low);}}
-      if(performance.now()-lastLog>=15000){lastLog=performance.now();this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime)}));}
+      if(performance.now()-lastLog>=15000){
+       lastLog=performance.now();observe();
+       this.log('WASM_STATS',JSON.stringify({rate,channels,samples:total,peak,normalizedPeak,normalizedBlocks,invalidSamples,bytes,errors,codec:this.codec,gaps,bufferSec:Math.max(0,this.next-this.ctx.currentTime),
+        minObservedBufferSec:Number.isFinite(minBuffer)?+minBuffer.toFixed(3):null,maxReadMs:Math.round(maxReadMs),maxDecodeMs:Math.round(maxDecodeMs),maxFlushMs:Math.round(maxFlushMs),maxNodes,
+        wallElapsedSec:+((lastLog-clockWall)/1000).toFixed(3),audioElapsedSec:+(this.ctx.currentTime-clockAudio).toFixed(3),context:this.ctx.state}));
+       minBuffer=Infinity;maxReadMs=0;maxDecodeMs=0;maxFlushMs=0;maxNodes=0;clockWall=lastLog;clockAudio=this.ctx.currentTime;
+      }
      }
     }
    }finally{
