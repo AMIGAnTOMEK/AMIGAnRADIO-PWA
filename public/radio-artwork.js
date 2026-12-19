@@ -1,8 +1,8 @@
 /* Artwork follows verified live track RDS; never changes the audio or station list. */
 (function(root){
  'use strict';
- const KEY='amiganradio.artwork.v3', TTL=7*86400000, MISS=15*60000, MAX=100;
- const normalize=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ const KEY='amiganradio.artwork.v4', TTL=7*86400000, MISS=15*60000, MAX=100;
+ const normalize=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').replace(/ [-–—] /g,' - ').toLowerCase();
  const fold=s=>normalize(s).normalize('NFD').replace(/\p{M}/gu,'');
  const same=(a,b)=>normalize(a)===normalize(b)||fold(a)===fold(b);
  // Preserve internal dashes; try both orders only against exact recording evidence.
@@ -103,12 +103,19 @@
   }
   const releases=rankReleases([...new Map(verified.map(x=>[x.id,x])).values()],artist,rows);
   report('RELEASES','Eligible artist releases: '+releases.length+' / '+verified.length);
-  const attempted=new Set();
-  for(const r of releases){
-   for(const path of [mbid(r['release-group']?.id)?'release-group/'+r['release-group'].id:null,'release/'+r.id]){
+  // Keep the published ranking, but don't let editions of a single album
+  // consume the budget for later groups (including the official single).
+  const attempted=new Set(),perGroup=new Map();
+  let limited=false;
+  search: for(const r of releases){
+   const g=r['release-group']?.id,group=mbid(g)?'release-group/'+g:null;
+   const key=group||'release/'+r.id;
+   for(const path of [group,'release/'+r.id]){
     if(!path||attempted.has(path))continue;
-    if(signal.aborted||attempted.size>=8)break;
-    attempted.add(path);
+    if(signal.aborted)return null;
+    if((perGroup.get(key)||0)>=3){limited=true;continue}
+    if(attempted.size>=8){limited=true;break search}
+    attempted.add(path);perGroup.set(key,(perGroup.get(key)||0)+1);
     const url='https://coverartarchive.org/'+path+'/front-250';
     if(await imageWorks(url,signal)){
      const album=r['release-group']?.title||r.title;
@@ -116,10 +123,11 @@
      return {kind:'album',url,credit:'Cover Art Archive · '+artist+' – '+album,source:'https://musicbrainz.org/'+path};
     }
    }
-   if(attempted.size>=8)break;
   }
+  if(signal.aborted)return null;
+  if(limited)report('IMAGE_BUDGET','Skipped album editions after the image probe limit');
   const photo=await artistPhoto(rows,artist,signal);
-  if(!photo)report('NO_IMAGE','Recording matched, no usable album or artist image');
+  if(!photo&&!limited)report('NO_IMAGE','Recording matched, no usable album or artist image');
   return photo;
  }
  function cancel(){active?.controller.abort();active=null}

@@ -33,7 +33,8 @@ jobs:
         run: |
           node --check public/app.js
           node --check public/i18n.js
-          node --test scripts/test_rds_music.cjs scripts/test_i18n.cjs
+          node --check public/radio-artwork.js
+          node --test scripts/test_rds_music.cjs scripts/test_i18n.cjs scripts/test_artwork.cjs
           node --check public/sw.js
           node --check public/wasm-stream.js
           node --check public/pcm-worklet.js
