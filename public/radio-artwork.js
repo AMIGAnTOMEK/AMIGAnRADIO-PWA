@@ -1,7 +1,7 @@
 /* Artwork follows verified live track RDS; never changes the audio or station list. */
 (function(root){
  'use strict';
- const KEY='amiganradio.artwork.v2', TTL=7*86400000, MISS=15*60000, MAX=100;
+ const KEY='amiganradio.artwork.v3', TTL=7*86400000, MISS=15*60000, MAX=100;
  const normalize=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
  const fold=s=>normalize(s).normalize('NFD').replace(/\p{M}/gu,'');
  const same=(a,b)=>normalize(a)===normalize(b)||fold(a)===fold(b);
@@ -42,6 +42,28 @@
  })}
  const credits=r=>(r['artist-credit']||[]).map(c=>(c.name||c.artist?.name||'')+(c.joinphrase||'')).join('');
  function exact(r,artist,title){return same(r.title,title)&&(same(credits(r),artist)||r['artist-credit']?.length===1&&same(r['artist-credit'][0]?.artist?.name,artist))}
+ // Release credits, not the recording's track credit, identify the cover owner.
+ const VA='89ad4ac3-39f7-470e-963a-56509c546377';
+ const ids=x=>(x?.['artist-credit']||[]).map(c=>c.artist?.id).filter(mbid);
+ function ownRelease(r,artist,recordings){
+  const g=r['release-group']||{},credit=g['artist-credit']?.length?g:r;
+  const releaseIds=ids(credit);
+  if([...releaseIds,...ids(r)].includes(VA)||/^(various artists|various|różni wykonawcy|verschiedene interpreten)$/i.test(credits(credit).trim()))return false;
+  const ownIds=recordings.map(ids).filter(x=>x.length);
+  const sameIds=releaseIds.length>0&&ownIds.some(x=>x.length===releaseIds.length&&x.every((id,i)=>id===releaseIds[i]));
+  return sameIds||same(credits(credit),artist)||credit['artist-credit']?.length===1&&same(credit['artist-credit'][0]?.artist?.name,artist);
+ }
+ function rankReleases(releases,artist,recordings){
+  const date=r=>{const d=r['release-group']?.['first-release-date']||r.date||'';return /^\d{4}/.test(d)?d:'9999'};
+  const rank=r=>{
+   const g=r['release-group']||{},types=g['secondary-types'];
+   if(!Array.isArray(types)||!ownRelease(r,artist,recordings)||r.status&&r.status!=='Official')return 99;
+   if(types.some(t=>['DJ-mix','Mixtape/Street','Remix','Live','Soundtrack','Interview','Spokenword','Audiobook','Demo'].includes(t)))return 99;
+   if(types.includes('Compilation'))return 3;
+   return g['primary-type']==='Album'?0:g['primary-type']==='Single'?1:g['primary-type']==='EP'?2:99;
+  };
+  return releases.filter(r=>mbid(r.id)&&rank(r)<99).sort((a,b)=>rank(a)-rank(b)||date(a).localeCompare(date(b))||(a.date||'9999').localeCompare(b.date||'9999')||a.id.localeCompare(b.id));
+ }
  const mb=(path,params)=>'https://musicbrainz.org/ws/2/'+path+'?'+new URLSearchParams({fmt:'json',...params});
  const plain=s=>{const d=new DOMParser().parseFromString(String(s||''),'text/html');return (d.body.textContent||'').trim()};
  async function artistPhoto(rows,artist,signal){
@@ -69,13 +91,32 @@
   }
   if(!rows.length){report('NO_RECORDING','No exact artist/title match in either order');return null}
   report('MATCH',artist+' – '+title);
-  const releases=[...new Map(rows.flatMap(r=>r.releases||[]).filter(x=>mbid(x.id)).map(x=>[x.id,x])).values()];
-  releases.sort((a,b)=>Number(b.status==='Official')-Number(a.status==='Official')||Number(b['release-group']?.['primary-type']==='Album')-Number(a['release-group']?.['primary-type']==='Album'));
-  const paths=[...new Set(releases.flatMap(r=>['release/'+r.id,...(mbid(r['release-group']?.id)?['release-group/'+r['release-group'].id]:[])]))].slice(0,8);
-  for(const path of paths){
+  // Recording search embeds incomplete release metadata. Browse official releases
+  // attached to the exact recording before selecting artwork; never trust a
+  // compilation merely because the recording occurs on it.
+  const verified=[];
+  const recordingIds=[...new Set(rows.map(r=>r.id).filter(mbid))].slice(0,2);
+  for(const recording of recordingIds){
    if(signal.aborted)return null;
-   const url='https://coverartarchive.org/'+path+'/front-250';
-   if(await imageWorks(url,signal))return {kind:'album',url,credit:'Cover Art Archive · '+artist+' – '+title,source:'https://musicbrainz.org/'+path};
+   const data=await json(mb('release',{recording,inc:'artist-credits+release-groups',status:'official',limit:'100'}),signal,true);
+   verified.push(...(data.releases||[]));
+  }
+  const releases=rankReleases([...new Map(verified.map(x=>[x.id,x])).values()],artist,rows);
+  report('RELEASES','Eligible artist releases: '+releases.length+' / '+verified.length);
+  const attempted=new Set();
+  for(const r of releases){
+   for(const path of [mbid(r['release-group']?.id)?'release-group/'+r['release-group'].id:null,'release/'+r.id]){
+    if(!path||attempted.has(path))continue;
+    if(signal.aborted||attempted.size>=8)break;
+    attempted.add(path);
+    const url='https://coverartarchive.org/'+path+'/front-250';
+    if(await imageWorks(url,signal)){
+     const album=r['release-group']?.title||r.title;
+     report('RELEASE_SELECTED',album+' · '+(r.date||'')+' · '+path);
+     return {kind:'album',url,credit:'Cover Art Archive · '+artist+' – '+album,source:'https://musicbrainz.org/'+path};
+    }
+   }
+   if(attempted.size>=8)break;
   }
   const photo=await artistPhoto(rows,artist,signal);
   if(!photo)report('NO_IMAGE','Recording matched, no usable album or artist image');
@@ -94,5 +135,5 @@
   const timeout=setTimeout(()=>{if(active===job){report('TIMEOUT','Artwork lookup timed out');active=null}controller.abort()},40000);
   resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));blockedUntil=Math.max(blockedUntil,Date.now()+15000);active=null}}).finally(()=>clearTimeout(timeout));
  }
- root.RadioArtwork={update,cancel,split,candidates,same,exact};
+ root.RadioArtwork={update,cancel,split,candidates,same,exact,rankReleases};
 })(window);
