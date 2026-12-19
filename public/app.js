@@ -2958,7 +2958,9 @@ async function verifyPCM(id,ms=5000){
 async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWasm=false,resumingWasm=false,retryWasm078=0){
  if(!s)return;
  if(isIOS){iosCancel076(true);registerMediaActions076();}
- const backgroundBridge079=!isIOS;
+ // Android WASM output comparison: bypass MediaStreamDestination/HTMLAudioElement.
+ // Keep iOS engine C and its interruption/recovery path unchanged.
+ const backgroundBridge079=false;
  const keepBridge=(isIOS&&iosMode==='C'&&activeIOSMode==='C'||backgroundBridge079)&&!!wasmBridge&&!forceDirect&&!plan&&!testDSP&&!skipWasm;
  const id=++seq;const sessionStarted=performance.now();retryDirect=false;retryPlan=null;dispose(keepBridge);current=s;setPlaybackContext(playbackContext,s);write('last',s.url);
  $('stationName').textContent=s.name;$('stationIcon').src=icon(s);$('stationIcon').onerror=()=>{$('stationIcon').onerror=null;$('stationIcon').src='icon.png'};
@@ -2989,6 +2991,7 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
     const resume=ensureContext();resume.catch(()=>{});
     const engine=experimental?activeIOSMode:'legacy';
     const bridgePlayback=engine==='C'||backgroundBridge079?createWasmBridge():null;
+    log('WASM_OUTPUT_ROUTE',bridgePlayback?'MediaStream bridge':'AudioContext destination');
     w=new window.AmigaWasmStream(ctx,log,engine,{allowAAC,knownCodec:isIOS?'':knownFormat(url),normalizePCM:true,bufferSeconds:!isIOS?8:2.7});
     wasmSession=w;
     const running=w.run(url,resume,()=>{
