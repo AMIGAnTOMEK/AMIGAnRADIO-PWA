@@ -1,7 +1,7 @@
 /* Artwork follows verified live track RDS; never changes the audio or station list. */
 (function(root){
  'use strict';
- const KEY='amiganradio.artwork.v5', TTL=7*86400000, MISS=15*60000, MAX=100;
+ const KEY='amiganradio.artwork.v5', TTL=30*86400000, MISS=15*60000, MAX=100;
  const apostrophes=s=>String(s||'').normalize('NFKC').replace(/[‘’ʼ＇\x60´]/g,"'");
  const normalize=s=>apostrophes(s).trim().replace(/\s+/g,' ').replace(/ [-–—] /g,' - ').toLowerCase();
  const fold=s=>normalize(s).normalize('NFD').replace(/\p{M}/gu,'');
@@ -15,12 +15,17 @@
   const add=(a,t)=>{
    // Explicit, verified corrections for recurring broadcaster metadata errors.
    const key=normalize(a)+'|'+normalize(t);
-   if(key==='gypsy kings|volare'){
-    push('Gipsy Kings','Volare');push('Gipsy Kings','Volare (Nel blu dipinto di blu)');
+   const names={"gypsy kings":"Gipsy Kings","george harrisson":"George Harrison","guns n'roses":"Guns N' Roses"};
+   const corrected=names[normalize(a)]||a;
+   if(normalize(corrected)==='gipsy kings'&&normalize(t)==='volare'){
+    push(corrected,'Volare');push(corrected,'Volare (Nel blu dipinto di blu)');
    }
-   if(key==='george harrisson|i got my mind set on you'||key==='george harrison|i got my mind set on you'){
-    push('George Harrison','Got My Mind Set on You');
-   }
+   if(normalize(corrected)==='george harrison'&&normalize(t)==='i got my mind set on you')push(corrected,'Got My Mind Set on You');
+   if(normalize(corrected)==='enya'&&normalize(t)==='orinocco flow')push(corrected,'Orinoco Flow');
+   push(corrected,t);
+   // Only explicit edit annotations, never arbitrary parentheses.
+   const clean=t.replace(/\s*(?:\((?:radio edit|radio version|single edit|album version)\)|\[(?:radio edit|radio version|single edit|album version)\])\s*$/i,'').trim();
+   if(clean!==t)push(corrected,clean);
    push(a,t);
   };
   for(const i of [...new Set([1,parts.length-1])]){
@@ -36,7 +41,7 @@
  let active=null,blockedUntil=0,mbNext=0;
  const mbMemo=new Map();
  function save(key,art,ttl){
-  cache[key]={art,until:Date.now()+ttl,at:Date.now()};
+  cache[key]={art,until:Date.now()+ttl,at:Date.now(),revision:6};
   cache=Object.fromEntries(Object.entries(cache).filter(([,v])=>v?.until>Date.now()).sort((a,b)=>b[1].at-a[1].at).slice(0,MAX));
   try{root.localStorage.setItem(KEY,JSON.stringify(cache))}catch{}
  }
@@ -118,7 +123,10 @@
   // Recording search embeds incomplete release metadata. Browse official releases
   // attached to the exact recording before selecting artwork; never trust a
   // compilation merely because the recording occurs on it.
-  const verified=[];
+  const embedded=rows.flatMap(r=>r.releases||[]).filter(r=>r.status==='Official'&&Array.isArray(r['release-group']?.['secondary-types'])&&(r['artist-credit']?.length||r['release-group']?.['artist-credit']?.length));
+  const verified=[...embedded];
+  let incomplete=false,lookupError=null;
+  const hasAlbum=()=>rankReleases(verified,artist,rows).some(r=>r['release-group']?.['primary-type']==='Album'&&!r['release-group']?.['secondary-types']?.length);
   // Prefer recordings that already point at a plausible artist album or single,
   // then recordings with more known releases. Verify actual release credits below.
   const evidence=r=>(r.releases||[]).reduce((score,x)=>{
@@ -129,40 +137,58 @@
   },0);
   const preferred=[...rows].sort((a,b)=>evidence(b)-evidence(a)||(b.releases||[]).length-(a.releases||[]).length);
   const recordingIds=[...new Set(preferred.map(r=>r.id).filter(mbid))].slice(0,2);
-  for(const recording of recordingIds){
+  if(hasAlbum())report('RELEASE_EMBEDDED','Verified official artist album already in recording search');
+  else for(const recording of recordingIds){
    if(signal.aborted)return null;
-   const data=await json(mb('release',{recording,inc:'artist-credits+release-groups',status:'official',limit:'100'}),signal,true);
-   verified.push(...(data.releases||[]));
-   if(rankReleases(verified,artist,rows).some(r=>r['release-group']?.['primary-type']==='Album'&&!r['release-group']?.['secondary-types']?.length))break;
+   try{
+    const data=await json(mb('release',{recording,inc:'artist-credits+release-groups',status:'official',limit:'100'}),signal,true);
+    verified.push(...(data.releases||[]));
+    if(Number(data['release-count'])>(data.releases||[]).length)incomplete=true;
+    if(hasAlbum())break;
+   }catch(e){if(signal.aborted)return null;incomplete=true;lookupError=e;report('RELEASE_PARTIAL',String(e?.message||e));break}
   }
   const releases=rankReleases([...new Map(verified.map(x=>[x.id,x])).values()],artist,rows);
   report('RELEASES','Eligible artist releases: '+releases.length+' / '+verified.length);
   if(!releases.length&&verified.length)report('RELEASE_FILTER',verified.slice(0,8).map(r=>[r.title,credits(r),r['release-group']?.['primary-type'],r['release-group']?.['secondary-types']?.join(',')||'',r.status].join(' / ')).join('; ').slice(0,900));
   // Keep the published ranking, but don't let editions of a single album
   // consume the budget for later groups (including the official single).
-  const attempted=new Set(),perGroup=new Map();
+  const attempted=new Set(),groups=new Map();
   let limited=false;
-  search: for(const r of releases){
-   const g=r['release-group']?.id,group=mbid(g)?'release-group/'+g:null;
-   const key=group||'release/'+r.id;
-   for(const path of [group,'release/'+r.id]){
-    if(!path||attempted.has(path))continue;
+  for(const r of releases){
+   const g=r['release-group']?.id,key=mbid(g)?'release-group/'+g:'release/'+r.id;
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(r);
+  }
+  // Two concurrent probes of the same ranked album; preserve album priority.
+  for(const [key,editions] of groups){
+   if(signal.aborted)return null;
+   const first=editions[0],paths=[...new Set([key,'release/'+first.id,...editions.slice(1).map(r=>'release/'+r.id)])];
+   if(paths.length>3)limited=true;
+   const available=paths.slice(0,3).filter(p=>!attempted.has(p));
+   for(let i=0;i<available.length;i+=2){
     if(signal.aborted)return null;
-    if((perGroup.get(key)||0)>=3){limited=true;continue}
-    if(attempted.size>=8){limited=true;break search}
-    attempted.add(path);perGroup.set(key,(perGroup.get(key)||0)+1);
-    const url='https://coverartarchive.org/'+path+'/front-250';
-    if(await imageWorks(url,signal)){
-     const album=r['release-group']?.title||r.title;
-     report('RELEASE_SELECTED',album+' · '+(r.date||'')+' · '+path);
-     return {kind:'album',url,credit:'Cover Art Archive · '+artist+' – '+album,source:'https://musicbrainz.org/'+path};
+    const batch=available.slice(i,i+Math.min(2,8-attempted.size));
+    if(!batch.length){limited=true;break}
+    for(const p of batch)attempted.add(p);
+    const images=await Promise.all(batch.map(async path=>{
+     const url='https://coverartarchive.org/'+path+'/front-250';
+     return await imageWorks(url,signal)?{path,url}:null;
+    }));
+    const found=images.find(Boolean);
+    if(found&&!signal.aborted){
+     const album=first['release-group']?.title||first.title;
+     report('RELEASE_SELECTED',album+' · '+(first.date||'')+' · '+found.path);
+     return {kind:'album',url:found.url,credit:'Cover Art Archive · '+artist+' – '+album,source:'https://musicbrainz.org/'+found.path};
     }
    }
+   if(attempted.size>=8){limited=true;break}
   }
   if(signal.aborted)return null;
   if(limited)report('IMAGE_BUDGET','Skipped album editions after the image probe limit');
+  if(lookupError)throw lookupError;
   const photo=await artistPhoto(rows,artist,signal);
-  if(!photo&&!limited)report('NO_IMAGE','Recording matched, no usable album or artist image');
+  if(!photo&&(limited||incomplete))throw Error('Artwork incomplete release/image search; retry later');
+  if(!photo)report('NO_IMAGE','Recording matched, no usable album or artist image');
   return photo;
  }
  function cancel(){active?.controller.abort();active=null}
@@ -173,10 +199,10 @@
   const controller=new AbortController(),job={station,key,controller,apply,report:options.report,art:null};active=job;
   const report=(code,detail)=>{if(active===job)try{job.report?.(code,detail)}catch{}};
   const prior=cache[key];
-  if(prior?.until>Date.now()){job.art=prior.art;if(prior.art){apply(prior.art);report('CACHE',prior.art.kind)}else{job.retryAt=prior.until;report('CACHE_MISS','Recent negative result')}return}
-  if(Date.now()<blockedUntil){job.retryAt=blockedUntil;report('COOLDOWN','Retry after '+Math.ceil((blockedUntil-Date.now())/1000)+'s');return}
-  const timeout=setTimeout(()=>{if(active===job){report('TIMEOUT','Artwork lookup timed out');active=null}controller.abort()},40000);
-  resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);if(!art)job.retryAt=Date.now()+MISS;job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));blockedUntil=Math.max(blockedUntil,Date.now()+15000);active=null}}).finally(()=>clearTimeout(timeout));
+  if(prior?.until>Date.now()&&(prior.art||prior.revision===6)){job.art=prior.art;if(prior.art){apply(prior.art);report('CACHE',prior.art.kind)}else{job.retryAt=prior.until;report('CACHE_MISS','Recent negative result')}return}
+  if(Date.now()<blockedUntil&&!pairs.some(([a,t])=>{const q='recording:'+quote(t)+' AND (artist:'+quote(a)+' OR artistname:'+quote(a)+' OR creditname:'+quote(a)+')';return mbMemo.get(mb('recording',{query:q,limit:'20'}))?.until>Date.now()})){job.retryAt=blockedUntil;report('COOLDOWN','Retry after '+Math.ceil((blockedUntil-Date.now())/1000)+'s');return}
+  const timeout=setTimeout(()=>{if(active===job){report('TIMEOUT','Artwork lookup timed out');active=null}controller.abort()},45000);
+  resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);if(!art)job.retryAt=Date.now()+MISS;job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));job.retryAt=Math.max(blockedUntil,Date.now()+30000)}}).finally(()=>clearTimeout(timeout));
  }
  root.RadioArtwork={update,cancel,split,candidates,same,exact,rankReleases};
 })(window);
