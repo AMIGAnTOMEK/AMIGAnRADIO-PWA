@@ -2,6 +2,7 @@
 (function(root){
  'use strict';
  const KEY='amiganradio.artwork.v5', TTL=30*86400000, MISS=15*60000, MAX=100;
+ const INCOMPLETE=Symbol('incomplete artwork search');
  const apostrophes=s=>String(s||'').normalize('NFKC').replace(/[‘’ʼ＇\x60´]/g,"'");
  const normalize=s=>apostrophes(s).trim().replace(/\s+/g,' ').replace(/ [-–—] /g,' - ').toLowerCase();
  const fold=s=>normalize(s).normalize('NFD').replace(/\p{M}/gu,'');
@@ -14,7 +15,6 @@
   const push=(a,t)=>{a=apostrophes(a);t=apostrophes(t);const k=normalize(a)+'|'+normalize(t);if(a&&t&&a.length<=160&&t.length<=200&&!seen.has(k)&&!same(a,t)){seen.add(k);pairs.push([a,t])}};
   const add=(a,t)=>{
    // Explicit, verified corrections for recurring broadcaster metadata errors.
-   const key=normalize(a)+'|'+normalize(t);
    const names={"gypsy kings":"Gipsy Kings","george harrisson":"George Harrison","guns n'roses":"Guns N' Roses"};
    const corrected=names[normalize(a)]||a;
    if(normalize(corrected)==='gipsy kings'&&normalize(t)==='volare'){
@@ -187,7 +187,7 @@
   if(limited)report('IMAGE_BUDGET','Skipped album editions after the image probe limit');
   if(lookupError)throw lookupError;
   const photo=await artistPhoto(rows,artist,signal);
-  if(!photo&&(limited||incomplete))throw Error('Artwork incomplete release/image search; retry later');
+  if(!photo&&(limited||incomplete))return INCOMPLETE;
   if(!photo)report('NO_IMAGE','Recording matched, no usable album or artist image');
   return photo;
  }
@@ -202,7 +202,7 @@
   if(prior?.until>Date.now()&&(prior.art||prior.revision===6)){job.art=prior.art;if(prior.art){apply(prior.art);report('CACHE',prior.art.kind)}else{job.retryAt=prior.until;report('CACHE_MISS','Recent negative result')}return}
   if(Date.now()<blockedUntil&&!pairs.some(([a,t])=>{const q='recording:'+quote(t)+' AND (artist:'+quote(a)+' OR artistname:'+quote(a)+' OR creditname:'+quote(a)+')';return mbMemo.get(mb('recording',{query:q,limit:'20'}))?.until>Date.now()})){job.retryAt=blockedUntil;report('COOLDOWN','Retry after '+Math.ceil((blockedUntil-Date.now())/1000)+'s');return}
   const timeout=setTimeout(()=>{if(active===job){report('TIMEOUT','Artwork lookup timed out');active=null}controller.abort()},45000);
-  resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;job.art=art;save(key,art,art?TTL:MISS);if(!art)job.retryAt=Date.now()+MISS;job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));job.retryAt=Math.max(blockedUntil,Date.now()+30000)}}).finally(()=>clearTimeout(timeout));
+  resolve(pairs,controller.signal,report).then(art=>{if(active!==job||controller.signal.aborted)return;if(art===INCOMPLETE){job.retryAt=Date.now()+120000;report('INCOMPLETE','Release/image search limited; retry after 120s');job.apply(null);return}job.art=art;save(key,art,art?TTL:MISS);if(!art)job.retryAt=Date.now()+MISS;job.apply(art);if(art)report('FOUND',art.kind+' · '+art.credit)}).catch(e=>{if(active===job){report('ERROR',String(e?.message||e).slice(0,180));job.retryAt=Math.max(blockedUntil,Date.now()+30000)}}).finally(()=>clearTimeout(timeout));
  }
  root.RadioArtwork={update,cancel,split,candidates,same,exact,rankReleases};
 })(window);
