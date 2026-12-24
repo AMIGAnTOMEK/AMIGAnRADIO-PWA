@@ -1,8 +1,7 @@
 name: Build and publish AMIGAnRADIO PWA
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
@@ -12,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'AMIGAnTOMEK' && github.triggering_actor == 'AMIGAnTOMEK'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -37,6 +37,7 @@ jobs:
         id: deployment
 
   audit-streams:
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'AMIGAnTOMEK' && github.triggering_actor == 'AMIGAnTOMEK'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
