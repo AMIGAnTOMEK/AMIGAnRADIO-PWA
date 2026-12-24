@@ -1,10 +1,7 @@
 name: Build and publish AMIGAnRADIO PWA
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'PUBLISH_VERSION'
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
@@ -14,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-pwa]'))
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'AMIGAnTOMEK' && github.triggering_actor == 'AMIGAnTOMEK' && (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-pwa]')))
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
