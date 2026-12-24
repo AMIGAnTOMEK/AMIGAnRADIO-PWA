@@ -20,14 +20,7 @@ on:
         description: Optional exact station names, one per line; empty = whole scope
         type: string
         default: ''
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/browser_radio_audit.cjs'
-      - 'assets/native-import/manifest.json'
-      - 'scripts/test_rds_music.cjs'
-      - 'scripts/prepare_native_import.py'
-      - '.github/workflows/browser-radio-audit.yml'
+
 permissions:
   contents: read
 concurrency:
@@ -35,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   browser-audit:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[publish-pwa]')
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'AMIGAnTOMEK' && github.triggering_actor == 'AMIGAnTOMEK'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
