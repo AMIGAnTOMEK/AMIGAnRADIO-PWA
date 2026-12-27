@@ -40,6 +40,13 @@ jobs:
             echo "::error::Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in GitHub pwa-test environment secrets."
             exit 1
           }
+      - name: Create or validate dedicated Cloudflare Pages project
+        if: inputs.target == 'test'
+        id: test_project
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/test_host_project.py
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -73,13 +80,6 @@ jobs:
       - name: Prepare isolated TEST installation
         if: inputs.target == 'test'
         run: python3 scripts/prepare_test_host.py
-      - name: Create or validate dedicated Cloudflare Pages project
-        if: inputs.target == 'test'
-        id: test_project
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: python3 scripts/test_host_project.py
       - name: Deploy TEST directly to Cloudflare (no downloadable artifact)
         if: inputs.target == 'test'
         env:
