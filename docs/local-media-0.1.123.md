@@ -16,3 +16,6 @@ Port of native commits 34a7adedae6e5819a5af3aa2b52bdbbdf73650fd, 5920f7e1a3bf59e
 
 ## Narrow browser correction
 User screenshot (27.12): narrow window showed the EQ underneath the station list because the deck's middle grid track could shrink while its child overflow was visible. Reserve intrinsic player+EQ height and scroll the outer deck; apply to single-column narrow layouts (including landscape below 560 px), leave split panes unchanged. Direct file:// is not a valid installation/test origin: use localhost HTTP or HTTPS. Source fix only; not visually verified or built.
+
+## Wide browser height / narrow EQ flow
+Second screenshot shows unused space below EQ in the wide split layout. With EQ visible, allocate intrinsic player height and remaining column height to the EQ, stretch all faders with labels at both ends, and keep bottom DSP status in the second grid row. Short split windows scroll if needed. Narrow windows now explicitly use vertical flex flow for player and EQ and preserve intrinsic panel heights before the station/media library. No palette, VU, audio or publication change. Static source correction; actual browser rendering remains to verify.

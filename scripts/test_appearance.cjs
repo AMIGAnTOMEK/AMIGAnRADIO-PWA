@@ -105,3 +105,12 @@ test('narrow deck reserves the intrinsic player and EQ height before the library
  assert.ok(fix.includes('grid-template-rows:max-content max-content minmax(315px,1fr)'));
  assert.ok(fix.includes('min-height:max-content;max-height:none;overflow:visible'));
 });
+
+test('split deck expands EQ to fill remaining height and narrow panels keep their flow',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../public/style.css'),'utf8');
+ const fix=css.slice(css.indexOf('/* Wide deck: keep the player'));
+ assert.ok(fix.includes('grid-template-rows:max-content minmax(132px,1fr)'));
+ assert.ok(fix.includes('#equalizer .fader input'));
+ assert.ok(fix.includes('height:100%;min-height:0;max-height:none'));
+ assert.ok(fix.includes('display:flex;flex-direction:column;align-items:stretch;min-height:max-content'));
+});

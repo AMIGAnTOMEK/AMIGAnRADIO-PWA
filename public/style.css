@@ -735,3 +735,40 @@ body{height:100vh;height:100dvh;overflow:hidden}
  }
  :root[data-radio-skin] #deck>.playlist{overflow:auto;min-height:0}
 }
+
+/* Wide deck: keep the player at intrinsic height and assign the remaining
+   column height to the EQ. Faders stretch between their fixed labels.
+   On very short windows the left column scrolls, never overlaps its rows. */
+@media(min-width:700px),(orientation:landscape) and (min-width:560px){
+ :root[data-radio-skin] #deck>.left:has(#equalizer:not([hidden])){
+   grid-template-rows:max-content minmax(132px,1fr);
+   align-content:stretch;align-items:stretch;overflow-y:auto;overflow-x:hidden;
+ }
+ :root[data-radio-skin] #deck>.left:has(#equalizer[hidden]){
+   grid-template-rows:max-content;align-content:start;
+ }
+ :root[data-radio-skin] #equalizer{
+   grid-template-rows:minmax(0,1fr) auto;min-height:132px;
+   align-items:stretch;align-self:stretch;
+ }
+ :root[data-radio-skin] #equalizer .eqControls{
+   align-self:stretch;min-height:0;justify-content:flex-start;
+ }
+ :root[data-radio-skin] #equalizer .eqControls small{margin-top:auto}
+ :root[data-radio-skin] #equalizer .faders{height:auto;min-height:0;align-items:stretch}
+ :root[data-radio-skin] #equalizer .fader{
+   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+   align-items:center;justify-items:center;min-height:0;gap:4px;
+ }
+ :root[data-radio-skin] #equalizer .fader input{
+   align-self:stretch;height:100%;min-height:0;max-height:none;
+ }
+}
+/* Preserve independent intrinsic-height panels in a narrow portrait window. */
+@media(max-width:699px) and (orientation:portrait),(max-width:559px){
+ :root[data-radio-skin] #deck>.left{display:flex;flex-direction:column;align-items:stretch;min-height:max-content}
+ :root[data-radio-skin] #deck>.left>.metal{flex:0 0 auto}
+ :root[data-radio-skin] #equalizer{grid-template-rows:auto auto;min-height:max-content}
+ :root[data-radio-skin] #equalizer .fader{display:flex;flex-direction:column;min-height:0}
+ :root[data-radio-skin] #equalizer .fader input{height:clamp(36px,9dvh,100px)}
+}
