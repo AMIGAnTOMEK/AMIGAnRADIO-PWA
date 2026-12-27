@@ -685,3 +685,27 @@ body{height:100vh;height:100dvh;overflow:hidden}
  :root[data-radio-mode="automotive"] .player:has(#mediaSeekPanel[hidden]){grid-template-areas:"crt readout meters" "transport transport transport" "volume volume volume";grid-template-rows:auto auto auto}
 }
 @media(max-width:350px){#volumeSegments{gap:1px}}
+
+/* Native 2.0 ergonomics: precise horizontal volume, larger Automotive station
+   list, Options with independent scrolling and always-visible close keys. */
+:root[data-radio-skin] .volumeReadout{cursor:ew-resize}
+:root[data-radio-mode="automotive"] #stations .station{
+ min-height:80px;margin:2px 0 4px;gap:4px;
+}
+:root[data-radio-mode="automotive"] #stations .station .tune{
+ min-height:78px;font-size:24px;line-height:28px;padding:6px 7px;gap:8px;
+}
+:root[data-radio-mode="automotive"] #stations .station img{width:64px;height:64px;border-radius:5px}
+:root[data-radio-mode="automotive"] #stations .station .star{width:48px;min-width:48px;min-height:48px;font-size:28px}
+:root[data-radio-mode="automotive"] #broadcasterGroup{min-height:48px;font-size:20px}
+:root[data-radio-mode="automotive"] #broadcasterGroup option{font-size:20px}
+:root[data-radio-skin] #settings{width:min(720px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:92dvh;overflow:hidden;padding:0}
+:root[data-radio-skin] #settings form{display:flex;flex-direction:column;max-height:calc(92dvh - 4px);min-height:0;margin:0}
+#settings .settingsHeader,#settings .settingsFooter{flex:0 0 auto;padding:8px 12px}
+#settings .settingsHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #596164}
+#settings .settingsHeader h2{margin:0;min-width:0;font-size:16px}
+#settings .settingsHeader .close{float:none;min-width:36px;margin:0}
+#settings .settingsScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 12px}
+#settings .settingsFooter{border-top:1px solid #596164;background:var(--skin-panel)}
+:root[data-radio-skin] #settings .settingsDone{display:block;width:100%;margin:0;min-height:36px}
+:root[data-radio-mode="automotive"] #settings .settingsDone,:root[data-radio-mode="tv"] #settings .settingsDone{min-height:48px}

@@ -82,3 +82,18 @@ test('native volume indicator matches 24-segment ceil mapping and ± controls',(
  for(const id of ['volumeDown','volumeUp','volumeKnob','volValue'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
  assert.ok(!html.includes('id="knobPointer"'));
 });
+
+test('native horizontal volume uses the segment track, not percentage readout',()=>{
+ const {volumeFromPosition}=require('../public/radio-skins.js');
+ for(const [x,expected] of [[-1,0],[20,0],[21,1],[70,50],[120,100],[150,100]])assert.equal(volumeFromPosition(x,20,100),expected);
+ assert.equal(volumeFromPosition(10,20,0),0);
+});
+test('Options backdrop geometry and fixed close footer',()=>{
+ const {outsideRect}=require('../public/radio-skins.js');
+ const r={left:10,right:110,top:20,bottom:120};
+ assert.equal(outsideRect(10,20,r),false);assert.equal(outsideRect(50,60,r),false);
+ assert.equal(outsideRect(5,60,r),true);assert.equal(outsideRect(50,130,r),true);
+ const html=fs.readFileSync(require('node:path').join(__dirname,'../public/index.html'),'utf8');
+ assert.ok(html.includes('class="settingsHeader"'));assert.ok(html.includes('class="settingsScroll"'));
+ assert.ok(html.includes('class="settingsFooter"><button class="settingsDone"'));
+});

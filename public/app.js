@@ -447,27 +447,20 @@ function ensureContext(){if(!ctx){let C=window.AudioContext||window.webkitAudioC
 function createGraph(a,pcmSource=null){const source=pcmSource||mediaSources.get(a)||ctx.createMediaElementSource(a),pre=ctx.createGain(),filters=FREQ.map(f=>{let b=ctx.createBiquadFilter();b.type='peaking';b.frequency.value=Math.min(f,ctx.sampleRate*.48);b.Q.value=Math.SQRT2;return b}),lim=ctx.createDynamicsCompressor(),master=ctx.createGain(),split=ctx.createChannelSplitter(2),an=[ctx.createAnalyser(),ctx.createAnalyser()];if(a)mediaSources.set(a,source);const raw=ctx.createAnalyser();raw.fftSize=1024;source.connect(raw);let p=source;p.connect(pre);p=pre;for(const f of filters){p.connect(f);p=f}p.connect(lim);lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.15;lim.connect(master);master.connect(wasmBridge?.output||ctx.destination);lim.connect(split);for(let i=0;i<2;i++){split.connect(an[i],i);an[i].fftSize=1024}graph={nodes:[source,pre,...filters,lim,master,split,...an,raw],pre,filters,master,an,raw,rawBuffer:new Float32Array(raw.fftSize),buffers:an.map(x=>new Float32Array(x.fftSize))};applyEq();applyVolume()}
 function applyEq(){if(graph){const t=ctx.currentTime;graph.pre.gain.setTargetAtTime(eq.enabled?10**(eq.preamp/20):1,t,.02);graph.filters.forEach((f,i)=>f.gain.setTargetAtTime(eq.enabled&&FREQ[i]<ctx.sampleRate*.48?eq.bands[i]:0,t,.02))}write('eq',eq);$('eqEnabled').textContent=eq.enabled?'WŁ.':'WYŁ.';$('eqEnabled').setAttribute('aria-pressed',eq.enabled);$('presetLabel').textContent=eq.preset;document.querySelectorAll('.fader').forEach((el,i)=>{const v=i===0?eq.preamp:eq.bands[i-1];el.querySelector('input').value=v;el.querySelector('output').textContent=v>0?'+'+v:String(v)})}
 function applyVolume(){volume=clamp(Number(volume)||0,0,100);$('volumeKnob').setAttribute('aria-valuenow',String(volume));$('volumeKnob').setAttribute('aria-valuetext',volume+'%');$('volValue').textContent=volume+'%';const lit=window.RadioSkin.volumeSegmentCount(volume);for(const [i,segment] of [...$('volumeSegments').children].entries())segment.classList.toggle('lit',i<lit);$('volumeDown').disabled=volume<=0;$('volumeUp').disabled=volume>=100;if(graph)graph.master.gain.setTargetAtTime(volume/100,ctx.currentTime,.02);else if(audio){try{audio.volume=volume/100}catch{}}write('volume',volume)}
-// Native-style segment readout, plus/minus keys; keep pointer and keyboard adjustment.
+// Native-style volume: absolute horizontal touch mapped to the actual 24-segment track.
 function bindVolumeReadout(){
  const knob=$('volumeKnob');let gesture=null;
  const set=value=>{volume=Math.round(clamp(value,0,100));applyVolume();};
  $('volumeDown').onclick=()=>set(volume-5);$('volumeUp').onclick=()=>set(volume+5);
+ const changeAt=x=>{const r=$('volumeSegments').getBoundingClientRect();set(window.RadioSkin.volumeFromPosition(x,r.left,r.width));};
  knob.addEventListener('pointerdown',e=>{
   if(gesture||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
-  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,value:volume,drag:false};
+  gesture={id:e.pointerId};
   knob.setPointerCapture(e.pointerId);
+  changeAt(e.clientX);
  });
- knob.addEventListener('pointermove',e=>{
-  if(!gesture||gesture.id!==e.pointerId)return;
-  const dy=gesture.y-e.clientY;
-  if(Math.abs(dy)>=4)gesture.drag=true;
-  if(gesture.drag)set(gesture.value+dy/Math.max(1,knob.clientHeight)*100);
- });
- knob.addEventListener('pointerup',e=>{
-  if(!gesture||gesture.id!==e.pointerId)return;
-  const g=gesture;gesture=null;
-  if(!g.drag){const r=knob.getBoundingClientRect();set((e.clientX-r.left)/Math.max(1,r.width)*100);}
- });
+ knob.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId)changeAt(e.clientX);});
+ knob.addEventListener('pointerup',e=>{if(gesture?.id===e.pointerId){changeAt(e.clientX);gesture=null;}});
  for(const event of ['pointercancel','lostpointercapture'])knob.addEventListener(event,e=>{if(gesture?.id===e.pointerId)gesture=null;});
  knob.addEventListener('keydown',e=>{
   let value=volume;
@@ -3476,6 +3469,15 @@ $('import').onclick=()=>{$('file').click();};
 $('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error();const parsed=parsePlaylist(await file.text());if(!parsed.list.length)throw Error();pendingImport078=parsed;$('importCount').textContent='Plik zawiera '+parsed.list.length+' stacji.';$('importDialog').showModal();}catch{notify('Nieprawidłowy plik playlisty.');}finally{e.target.value='';}};
 function applyImport078(replace){const parsed=pendingImport078;if(!parsed)return;if(replace&&!confirm('Zastąpić obecną playlistę i ulubione?'))return;if(replace){resetCurrent078();stations=parsed.list;fav=new Set(parsed.favorites);}else{stations=mergePlaylist078(stations,parsed.list);const urls=new Set(stations.map(s=>s.url));for(const u of parsed.favorites)if(urls.has(u))fav.add(u);}pendingImport078=null;selected078.clear();stationNavHistory=null;saveList();$('importDialog').close();updateList();}
 $('importReplace').onclick=()=>applyImport078(true);$('importAppend').onclick=()=>applyImport078(false);$('importCancel').onclick=()=>{$('importDialog').close();pendingImport078=null;};$('importDialog').addEventListener('close',()=>{pendingImport078=null;});$('export').onclick=()=>exportList();$('options').onclick=()=>$('settings').showModal();
+// Backdrop gestures dismiss Options only when both press and release are outside.
+{const dialog=$('settings');let outsidePointer=null,backdropClick=false;
+ const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&window.RadioSkin.outsideRect(e.clientX,e.clientY,r);};
+ dialog.addEventListener('pointerdown',e=>{backdropClick=false;outsidePointer=e.isPrimary&&e.button===0&&outside(e)?e.pointerId:null;});
+ dialog.addEventListener('pointerup',e=>{backdropClick=outsidePointer===e.pointerId&&outside(e);outsidePointer=null;});
+ dialog.addEventListener('pointercancel',()=>{outsidePointer=null;backdropClick=false;});
+ dialog.addEventListener('click',e=>{if(backdropClick&&outside(e)&&dialog.open){e.preventDefault();e.stopPropagation();dialog.close();}backdropClick=false;});
+ dialog.addEventListener('close',()=>{outsidePointer=null;backdropClick=false;});
+}
 if('mediaSession' in navigator)registerMediaActions076();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else notify('W menu przeglądarki wybierz Dodaj do ekranu głównego / Zainstaluj.');};
 let reloading=false,controllerAtLoad=navigator.serviceWorker?.controller||null,refreshNeeded=false;

@@ -42,6 +42,8 @@
     const p=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
     return hex(p.map(z=>z+m));
   }
+  const volumeFromPosition=(x,left,width)=>width>0?Math.round(Math.max(0,Math.min(1,(x-left)/width))*100):0;
+  const outsideRect=(x,y,r)=>x<r.left||x>r.right||y<r.top||y>r.bottom;
   const volumeSegmentCount=value=>Math.ceil(Math.max(0,Math.min(100,Number(value)||0))*24/100);
   const linear=(colors,angle='180deg')=>'linear-gradient('+angle+','+colors.join(',')+')';
   function apply(id,save=true){
@@ -188,7 +190,7 @@
     for(const n of nodes){if(n===from)continue;const r=n.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,main=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);if(main<2)continue;const s=main+cross*3;if(s<score){score=s;best=n}}
     if(best){e.preventDefault();e.stopPropagation();best.focus();}
   }
-  const api={skins,modes,apply,applyMode,resolveMode,normalizeMode,normalizeSkin,meterShape,rectPoint,volumeSegmentCount,drawMeter,get,metal,tint};
+  const api={skins,modes,apply,applyMode,resolveMode,normalizeMode,normalizeSkin,meterShape,rectPoint,volumeSegmentCount,volumeFromPosition,outsideRect,drawMeter,get,metal,tint};
   root.RadioSkin=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root.document){
