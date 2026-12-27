@@ -53,3 +53,22 @@ test('native meter shapes follow profile and panoramic automotive viewport',()=>
  assert.ok(low[0]<100&&high[0]>100);assert.ok(Math.abs(low[1]-high[1])<.00001);
  assert.deepEqual(rectPoint(-1,.96),low);assert.deepEqual(rectPoint(2,.96),high);
 });
+
+test('unified masthead and source-specific transport retain one copy of every control',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
+ const css=fs.readFileSync(path.join(__dirname,'../public/style.css'),'utf8');
+ const masthead=html.match(/<header class="deckHeader metal">([\s\S]*?)<\/header>/)?.[1]||'';
+ for(const id of ['sourceRadio','sourceMedia','eqToggle','options','skinToggle']){
+  assert.ok(masthead.includes('id="'+id+'"'),id);
+  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+ }
+ const transport=html.match(/<nav class="transport"[^>]*>([\s\S]*?)<\/nav>/)?.[1]||'';
+ for(const id of ['prev','play','pause','stop','next','shuffle','listToggle','add','mediaShuffle','mediaRepeat']){
+  assert.ok(transport.includes('id="'+id+'"'),id);
+  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+ }
+ assert.ok(css.includes('[data-content-view="radio"] #deck:has(#playlist[hidden])'));
+ assert.ok(css.includes('[data-content-view="media"] #deck:has(#mediaPanel[hidden])'));
+ assert.ok(!css.includes('#deck:has(.playlist[hidden])'));
+});

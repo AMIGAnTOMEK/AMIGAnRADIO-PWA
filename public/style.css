@@ -12,8 +12,8 @@ body{height:100vh;height:100dvh;overflow:hidden}
 .meters canvas{max-height:clamp(38px,9dvh,112px)}
 .fader input{height:clamp(44px,11dvh,150px)}
 .knob{width:min(100%,clamp(48px,10dvh,90px))}
-#deck:has(.playlist[hidden]){grid-template-rows:minmax(0,1fr)}
-#deck:has(.playlist[hidden]) .left{max-height:none}
+#deck:has(#playlist[hidden]):has(#mediaPanel[hidden]){grid-template-rows:minmax(0,1fr)}
+#deck:has(#playlist[hidden]):has(#mediaPanel[hidden]) .left{max-height:none}
 @media(max-width:699px){
  .player{gap:3px}.metal{padding:4px}.left{gap:3px}
  .lcd{min-height:56px;padding:4px}.now img{width:34px;height:34px}
@@ -27,7 +27,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
  #deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  .left{grid-column:1;max-height:none;align-content:start}
  .playlist{grid-column:2}
- #deck:has(.playlist[hidden]){grid-template-columns:minmax(0,1fr)}
+ #deck:has(#playlist[hidden]):has(#mediaPanel[hidden]){grid-template-columns:minmax(0,1fr)}
 }
 @media(orientation:landscape) and (max-height:500px){
  .metal{padding:3px}.player{gap:2px}.left{gap:2px}
@@ -335,8 +335,8 @@ body{height:100vh;height:100dvh;overflow:hidden}
 :root[data-radio-mode="tv"] .playlist input,:root[data-radio-mode="tv"] .playlist .tabs button,:root[data-radio-mode="tv"] .playlist footer button{font-size:14px;min-height:44px}
 :root[data-radio-mode="tv"] :is(button,input,select,a,[tabindex]):focus{outline:3px solid var(--skin-accent);outline-offset:-3px}
 @media(min-width:700px){
- :root[data-radio-mode="automotive"] #deck:not(:has(.playlist[hidden])){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
- :root[data-radio-mode="tv"] #deck:not(:has(.playlist[hidden])){grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+ :root[data-radio-mode="automotive"] #deck:has(#playlist:not([hidden])){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ :root[data-radio-mode="tv"] #deck:has(#playlist:not([hidden])){grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
 }
 @media(max-width:559px){
  :root[data-radio-mode="automotive"] .transport,:root[data-radio-mode="tv"] .transport{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"prev play pause stop next" "eq eq list shuffle add"}
@@ -436,7 +436,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
 :root[data-radio-mode="automotive"] .lcd .now>div{font-size:clamp(15px,4cqi,24px)}
 :root[data-radio-mode="automotive"] .station,:root[data-radio-mode="automotive"] .station button{min-height:48px}
 @media(orientation:landscape) and (min-width:560px){
- :root[data-radio-mode="automotive"] #deck:not(:has(.playlist[hidden])){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ :root[data-radio-mode="automotive"] #deck:has(#playlist:not([hidden])){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
  :root[data-radio-mode="automotive"] .left{grid-template-rows:auto auto;align-content:start}
 }
 @media(orientation:landscape) and (max-height:500px){
@@ -449,36 +449,185 @@ body{height:100vh;height:100dvh;overflow:hidden}
  :root[data-radio-mode="automotive"] .player .readout .knob{width:40px}
 }
 
-/* Media uses the same cabinet, palette, VU and transport as Radio. */
-:root[data-radio-skin] .player{grid-template-areas:"head head head" "source source source" "crt meters readout" "seek seek seek" "transport transport transport";grid-template-rows:auto auto var(--fascia-height) auto auto}
-:root[data-radio-mode="standard"] .player,:root[data-radio-mode="tv"] .player{grid-template-areas:"head head" "source source" "crt readout" "meters meters" "seek seek" "transport transport";grid-template-rows:auto auto auto auto auto auto}
-:root[data-radio-mode="automotive"] .player{grid-template-areas:"head head" "source source" "crt meters" "readout readout" "seek seek" "transport transport";grid-template-rows:auto auto auto auto auto auto}
-@media(orientation:portrait){:root[data-radio-mode="standard"] .player{grid-template-areas:"head head head" "source source source" "leftmeter crt rightmeter" "readout readout readout" "seek seek seek" "transport transport transport"}}
-#sourceNav{grid-area:source;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-#sourceNav button{min-height:34px}
-:root[data-radio-mode="automotive"] #sourceNav button,:root[data-radio-mode="tv"] #sourceNav button{min-height:48px}
-#mediaSeekPanel{grid-area:seek;min-width:0;padding:4px 6px;border:1px solid #596164;border-radius:5px;background:var(--skin-display)}
-#mediaSeekPanel label{font-size:11px;color:var(--skin-lcd-ink)}
-#mediaSeek{display:block;width:100%;margin:3px 0;accent-color:var(--skin-accent)}
-.mediaTimes{display:flex;justify-content:space-between;font-size:12px;color:var(--skin-lcd-ink);font-variant-numeric:tabular-nums}
-:root[data-content-view="media"] #playlist{display:none!important}
-:root[data-content-view="media"] #deck:has(#mediaPanel:not([hidden])){grid-template-rows:auto minmax(0,1fr)}
-@media(min-width:700px),(orientation:landscape) and (min-width:560px){
- :root[data-content-view="media"] #deck:has(#mediaPanel:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
- :root[data-content-view="media"] #mediaPanel{grid-column:2}
+
+/* Unified Radio / Media fascia. A single masthead spans the selected panes.
+ * Mode controls geometry; palette variables control color only.
+ * Library visibility is scoped to the current source, not the hidden sibling.
+ */
+:root{--deck-gap:6px;--key-height:36px;--chrome:linear-gradient(145deg,#dfe5e8,#646c70 22%,#353b3d 46%,#d1d7d9 65%,#4a5054 84%,#929a9d);--glass-shadow:inset 0 0 0 1px #080b0d,inset 0 2px 6px #0008}
+:root[data-radio-mode="tv"]{--deck-gap:10px;--key-height:48px}
+:root[data-radio-mode="automotive"]{--deck-gap:7px;--key-height:48px}
+:root[data-radio-skin] #deck{
+ display:grid;max-width:970px;height:100%;min-height:0;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"masthead" "playerpane" "library";
+ grid-template-rows:auto minmax(0,auto) minmax(0,1fr);
+ gap:var(--deck-gap);align-items:stretch;
 }
-:root[data-content-view="media"] #deck:has(#mediaPanel[hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-#mediaPanel{min-height:0;gap:5px}
-#mediaPanel button,#mediaPanel select{min-width:0}
-.mediaImport,.mediaFilters,.mediaPlaylists{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap}
-.mediaImport button,.mediaFilters select,.mediaPlaylists select{flex:1}
-.mediaFilters select,.mediaPlaylists select{background:#141719;color:#f5f2ee;border:1px solid #596164;border-radius:4px;padding:5px;min-height:34px}
-.mediaPlaylists button{font-size:11px}
-#mediaNotice{font-size:11px;line-height:1.2;color:var(--skin-accent);margin:2px 0;overflow-wrap:anywhere}
-#mediaTracks{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--skin-display);border:1px solid #596164;border-radius:5px}
-.mediaTrack .tune span{display:flex;flex-direction:column;min-width:0}
+:root[data-radio-mode="automotive"] #deck{max-width:1400px}
+:root[data-radio-mode="tv"] #deck{max-width:1600px}
+:root[data-radio-skin] #deck>.left{grid-area:playerpane;min-width:0;min-height:0;max-height:none;overflow:auto;align-content:start;grid-template-rows:auto auto;gap:var(--deck-gap);container-type:inline-size}
+:root[data-radio-skin] #deck>.playlist{grid-area:library;min-width:0;min-height:0}
+:root[data-content-view="radio"] #mediaPanel,:root[data-content-view="media"] #playlist{display:none!important}
+:root[data-content-view="radio"] #deck:has(#playlist[hidden]),:root[data-content-view="media"] #deck:has(#mediaPanel[hidden]){
+ grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"masthead" "playerpane";
+ grid-template-rows:auto minmax(0,1fr);
+}
+:root[data-radio-skin] .metal{
+ border:1px solid transparent;
+ background:repeating-linear-gradient(0deg,#ffffff06 0 1px,#00000008 1px 2px,transparent 2px 4px),var(--skin-cabinet);
+ background-clip:padding-box;
+ position:relative;box-shadow:inset 0 0 0 1px #080b0d,0 2px 6px #0009;
+ padding:8px;
+}
+:root[data-radio-skin] .metal::before{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;
+ background:var(--chrome);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ pointer-events:none;
+}
+:root[data-radio-skin] .deckHeader{
+ grid-area:masthead;display:grid;grid-template-columns:minmax(0,1fr);
+ gap:5px;align-items:center;padding:6px 8px;min-width:0;
+}
+.brand{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.brand h1{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:clamp(15px,3.8vw,22px);font-weight:600;letter-spacing:1px;color:#f5f2ee;white-space:nowrap;min-width:0;margin:0;text-shadow:0 1px 2px #000}
+.brandGlyph{display:inline-flex;align-items:center;gap:2px;height:18px;flex:none}
+.brandGlyph i{width:3px;background:var(--skin-accent);border-radius:1px;box-shadow:0 0 4px color-mix(in srgb,var(--skin-accent) 30%,transparent)}
+.brandGlyph i:nth-child(1){height:8px}.brandGlyph i:nth-child(2){height:15px}.brandGlyph i:nth-child(3){height:11px}.brandGlyph i:nth-child(4){height:18px}.brandGlyph i:nth-child(5){height:9px}
+:root[data-radio-skin] #skinToggle{width:auto;min-width:46px;min-height:26px;height:auto;padding:3px 6px;font-size:10px;flex:none}
+#sourceNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0}
+:root[data-radio-skin] #sourceNav button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:var(--key-height);height:auto;min-width:0;width:100%;padding:5px 3px;font-size:12px;line-height:1.15;white-space:nowrap}
+.keyGlyph{display:block;width:19px;height:19px;flex:none}
+:root[data-radio-skin] #sourceNav #eqToggle[aria-expanded=true]{background:var(--skin-lit);border-color:var(--skin-accent);color:var(--skin-key-active);box-shadow:inset 0 -2px 0 var(--skin-accent)}
+:root[data-radio-skin] button[aria-pressed=true],:root[data-radio-skin] button.active{color:var(--skin-key-active);border-color:var(--skin-accent)}
+/* No player header or source row: shared navigation is outside the player. */
+:root[data-radio-skin] .player{
+ display:grid;grid-template-columns:clamp(64px,23cqi,115px) minmax(0,1fr);
+ grid-template-areas:"crt readout" "meters meters" "seek seek" "transport transport";
+ grid-template-rows:auto auto auto auto;gap:6px;align-items:center;min-width:0;
+}
+:root[data-radio-skin] .player:has(#mediaSeekPanel[hidden]){grid-template-areas:"crt readout" "meters meters" "transport transport";grid-template-rows:auto auto auto}
+:root[data-radio-skin] .player>.crt{height:auto;max-height:none;min-height:0;aspect-ratio:1;width:100%;align-self:center;justify-self:center;padding:3px}
+:root[data-radio-skin] .crt #stationIcon{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:contain}
+:root[data-radio-skin] .player>.readout{height:auto;min-height:0;min-width:0;align-content:center;overflow:hidden;grid-template-areas:"lcd" "vol";grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:4px}
+:root[data-radio-skin] .player>.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;align-items:center;justify-items:center;gap:6px;height:auto;width:100%;max-width:728px;justify-self:center}
+:root[data-radio-skin] .meters canvas{display:block;width:100%;height:auto;min-height:0;max-height:none;object-fit:contain;background:transparent}
+:root[data-meter-shape="rect"] .meters canvas{aspect-ratio:2}
+:root[data-meter-shape="round"] .meters canvas{aspect-ratio:1}
+:root[data-radio-skin] .readout .lcd{padding:7px;min-width:0;overflow:hidden;box-shadow:var(--glass-shadow)}
+:root[data-radio-skin] .lcd .now>div{display:grid;grid-template-areas:"station" "song" "status";grid-template-rows:1.3em 1.25em 1.2em;align-items:center;font-size:clamp(13px,3.5cqi,20px)}
+:root[data-radio-skin] #stationName{font-size:1em;font-weight:600;line-height:1.25;text-overflow:ellipsis}
+:root[data-radio-skin] #songTitle{font-size:.87em;line-height:1.2}
+:root[data-radio-skin] #status{font-size:.78em;line-height:1.2}
+:root[data-radio-skin] .readout .vol{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);grid-template-areas:"label knob out";grid-template-rows:auto;min-height:34px;height:auto;container-type:normal;align-items:center;gap:6px;background:var(--skin-display);border:1px solid #596164;border-radius:5px;padding:3px 6px}
+:root[data-radio-skin] #volLabel,:root[data-radio-skin] #volValue{font-size:11px;align-self:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+:root[data-radio-skin] #volValue{color:var(--skin-accent);font-variant-numeric:tabular-nums}
+:root[data-radio-skin] .player .readout .knob{width:36px;max-width:100%;max-height:none}
+:root[data-radio-skin] .transport{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-areas:"prev prev prev play play play pause pause pause stop stop stop next next next" "shuffle shuffle shuffle shuffle shuffle list list list list list add add add add add";grid-template-rows:var(--key-height) minmax(28px,auto);gap:4px}
+:root[data-radio-skin] .transport button{display:flex;align-items:center;justify-content:center;height:100%;min-height:0;min-width:0;font-size:12px;white-space:nowrap;line-height:1;padding:2px 3px}
+:root[data-radio-skin] .transport .keyGlyph{width:22px;height:22px}
+:root[data-radio-skin] .transport #add{font-size:20px}
+:root[data-radio-skin] .transport #mediaShuffle{grid-area:mediaShuffle}
+:root[data-radio-skin] .transport #mediaRepeat{grid-area:mediaRepeat}
+:root[data-content-view="radio"] #mediaShuffle,:root[data-content-view="radio"] #mediaRepeat,:root[data-content-view="media"] #shuffle,:root[data-content-view="media"] #add{display:none!important}
+:root[data-content-view="media"] .transport{grid-template-areas:"prev prev prev play play play pause pause pause stop stop stop next next next" "mediaShuffle mediaShuffle mediaShuffle mediaShuffle mediaShuffle list list list list list mediaRepeat mediaRepeat mediaRepeat mediaRepeat mediaRepeat"}
+#mediaSeekPanel{grid-area:seek;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"elapsed seek duration";align-items:center;gap:6px;padding:5px 8px;background:var(--skin-display);border:1px solid #596164;border-radius:5px}
+#mediaSeekPanel label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mediaSeek{grid-area:seek;width:100%;min-width:0;margin:0;accent-color:var(--skin-accent);cursor:pointer}
+.mediaTimes{display:contents}
+#mediaElapsed,#mediaDuration{font-size:12px;font-variant-numeric:tabular-nums;color:#f5f2ee}
+#mediaElapsed{grid-area:elapsed}#mediaDuration{grid-area:duration}
+:root[data-radio-skin] .playlist{gap:5px;padding:8px;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+:root[data-radio-skin] .playlist h2{font-size:12px;letter-spacing:1px;text-align:left;margin:1px 3px 2px;font-weight:600;color:#f5f2ee}
+:root[data-radio-skin] .playlist input[type=search],:root[data-radio-skin] .playlist select,:root[data-radio-skin] dialog select{
+ width:100%;min-width:0;color:#f5f2ee;font:inherit;font-size:12px;background:var(--skin-display);border:1px solid #596164;border-radius:5px;padding:6px 8px;min-height:32px;
+}
+:root[data-radio-skin] .playlist .tabs{gap:4px}
+:root[data-radio-skin] .playlist .tabs button{font-size:clamp(10px,2.4vw,12px);min-height:32px}
+:root[data-radio-skin] #stations,:root[data-radio-skin] #mediaTracks{flex:1 1 0;min-height:96px;overflow:auto;overscroll-behavior:contain;background:var(--skin-display);border:1px solid #596164;border-radius:5px;padding:3px;box-shadow:var(--glass-shadow);scrollbar-width:thin;scrollbar-color:#929a9d #141719}
+:root[data-radio-skin] .station{margin:2px 0;min-height:42px}
+:root[data-radio-skin] .station .tune{min-height:42px;padding:4px 6px;font-size:13px;font-weight:500;gap:7px}
+:root[data-radio-skin] .station .tune span{min-width:0;flex:1}
+:root[data-radio-skin] .station img{width:32px;height:32px;flex:none;border-radius:4px}
+:root[data-radio-skin] .station .star,:root[data-radio-skin] .mediaTrack .mediaChoose{width:38px;min-height:38px;flex:none;font-size:20px}
+:root[data-radio-skin] .station .tune[aria-pressed=true]{color:var(--skin-key-active);box-shadow:none;background:none;border:0}
+:root[data-radio-skin] .station.playing{border-color:var(--skin-accent);background:var(--skin-lit)}
+:root[data-radio-skin] .mediaTrack.selected:not(.playing){border-color:#929a9d;background:var(--skin-key);box-shadow:inset 3px 0 #929a9d}
+.mediaTrack .tune span{display:flex;flex-direction:column;gap:2px}
 .mediaTrack .tune strong,.mediaTrack .tune small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mediaTrack .tune small{font-size:.82em;opacity:.75}
-.mediaTrack .mediaChoose{width:38px;flex:0 0 auto;font-size:20px}
-#mediaPanel .mediaFooter{grid-template-columns:repeat(2,minmax(0,1fr))}
-:root[data-radio-mode="automotive"] #mediaPanel button,:root[data-radio-mode="tv"] #mediaPanel button{min-height:44px}
+.mediaTrack .tune strong{font-size:1em;font-weight:600}
+.mediaTrack .tune small{font-size:.82em;opacity:.76}
+.mediaTrack .tune small:empty{display:none}
+.mediaImport,.mediaFilters,.mediaPlaylists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex-shrink:0}
+.mediaPlaylists{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mediaPlaylists #mediaPlaylist{grid-column:1/-1}
+:root[data-radio-skin] .mediaImport button,:root[data-radio-skin] .mediaPlaylists button{font-size:12px;min-height:32px;min-width:0;white-space:normal}
+#mediaNotice{font-size:11px;line-height:1.25;color:var(--skin-accent);margin:0 2px;overflow-wrap:anywhere;max-height:2.5em;overflow:auto;flex-shrink:0}
+:root[data-radio-skin] #mediaPanel .mediaFooter{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+:root[data-radio-skin] .playlist footer button{font-size:11px;min-height:32px;white-space:normal;line-height:1.2}
+:root[data-radio-skin] .equalizer{gap:5px;grid-template-columns:74px minmax(0,1fr);min-height:0}
+:root[data-radio-skin] .eqControls h2{font-size:11px;letter-spacing:.5px}
+:root[data-radio-skin] .fader input{height:clamp(36px,9dvh,100px)}
+:root[data-radio-skin] .equalizer p{color:#f5f2eeaf}
+:root[data-radio-skin] dialog input:not([type=checkbox]){background:var(--skin-display);color:#f5f2ee;border:1px solid #596164;border-radius:5px}
+:root[data-radio-skin] dialog input[type=checkbox]{width:auto;margin:0;accent-color:var(--skin-accent)}
+:root[data-radio-skin] #mediaListDialog select{margin-bottom:8px}
+@media(orientation:portrait){
+ :root[data-radio-mode="standard"] .player{
+  grid-template-columns:minmax(0,1fr) clamp(54px,16cqi,82px) minmax(0,1fr);
+  grid-template-areas:"leftmeter crt rightmeter" "readout readout readout" "seek seek seek" "transport transport transport";
+ }
+ :root[data-radio-mode="standard"] .player:has(#mediaSeekPanel[hidden]){grid-template-areas:"leftmeter crt rightmeter" "readout readout readout" "transport transport transport"}
+ :root[data-radio-mode="standard"] .player>.meters{display:contents}
+ :root[data-radio-mode="standard"] #leftMeter{grid-area:leftmeter}
+ :root[data-radio-mode="standard"] #rightMeter{grid-area:rightmeter}
+ :root[data-radio-mode="standard"] .readout .lcd{text-align:center}
+}
+@media(min-width:700px),(orientation:landscape) and (min-width:560px){
+ :root[data-radio-skin] #deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"masthead masthead" "playerpane library";grid-template-rows:auto minmax(0,1fr)}
+ :root[data-radio-mode="automotive"] #deck{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ :root[data-radio-mode="tv"] #deck{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+ :root[data-radio-skin] .deckHeader{grid-template-columns:minmax(0,.85fr) minmax(0,2.1fr);gap:8px}
+ .brand h1{font-size:clamp(13px,2vw,21px)}
+ :root[data-radio-skin] #sourceNav button{font-size:13px}
+ :root[data-radio-skin] .playlist footer{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root[data-radio-mode="automotive"] .player{
+   grid-template-columns:clamp(62px,21cqi,160px) minmax(0,1fr) minmax(0,1.1fr);
+   grid-template-areas:"crt readout meters" "seek seek seek" "transport transport transport";
+   grid-template-rows:auto auto auto;
+ }
+ :root[data-radio-mode="automotive"] .player:has(#mediaSeekPanel[hidden]){grid-template-areas:"crt readout meters" "transport transport transport";grid-template-rows:auto auto}
+ :root[data-radio-mode="automotive"] .player>.meters{max-width:550px;align-items:center}
+ :root[data-radio-mode="automotive"] .player>.crt{width:100%}
+}
+:root[data-radio-mode="tv"] .metal{padding:10px}
+:root[data-radio-mode="tv"] .brand h1{font-size:clamp(18px,2.3vw,26px)}
+:root[data-radio-mode="tv"] #sourceNav button,:root[data-radio-mode="automotive"] #sourceNav button{font-size:15px}
+:root[data-radio-mode="tv"] #sourceNav .keyGlyph,:root[data-radio-mode="automotive"] #sourceNav .keyGlyph{width:22px;height:22px}
+:root[data-radio-mode="tv"] .transport .keyGlyph,:root[data-radio-mode="automotive"] .transport .keyGlyph{width:28px;height:28px}
+:root[data-radio-mode="tv"] .transport,:root[data-radio-mode="automotive"] .transport{grid-template-rows:var(--key-height) 42px}
+:root[data-radio-mode="tv"] .lcd .now>div{font-size:clamp(18px,3.5cqi,27px)}
+:root[data-radio-mode="automotive"] .lcd .now>div{font-size:clamp(15px,3.5cqi,24px)}
+:root[data-radio-mode="tv"] .station,:root[data-radio-mode="tv"] .station .tune,:root[data-radio-mode="tv"] .station .star,:root[data-radio-mode="tv"] .mediaTrack .mediaChoose{min-height:56px}
+:root[data-radio-mode="automotive"] .station,:root[data-radio-mode="automotive"] .station .tune,:root[data-radio-mode="automotive"] .station .star,:root[data-radio-mode="automotive"] .mediaTrack .mediaChoose{min-height:48px}
+:root[data-radio-mode="tv"] .station img{width:46px;height:46px}
+:root[data-radio-mode="automotive"] .station img{width:38px;height:38px}
+:root[data-radio-mode="tv"] .station .tune,:root[data-radio-mode="automotive"] .station .tune{font-size:16px}
+:root[data-radio-mode="tv"] .playlist h2,:root[data-radio-mode="automotive"] .playlist h2{font-size:15px}
+:root[data-radio-mode="tv"] .playlist button,:root[data-radio-mode="tv"] .playlist select,:root[data-radio-mode="tv"] .playlist input[type=search],
+:root[data-radio-mode="automotive"] .playlist button,:root[data-radio-mode="automotive"] .playlist select,:root[data-radio-mode="automotive"] .playlist input[type=search]{min-height:44px;font-size:14px}
+@media(orientation:landscape) and (max-height:500px){
+ :root[data-radio-mode="standard"]{--key-height:30px}
+ :root[data-radio-skin] .deckHeader{padding:4px 6px}
+ :root[data-radio-skin] .player{padding:6px;gap:4px}
+ :root[data-radio-mode="standard"] .player>.meters{max-width:300px}
+ :root[data-radio-mode="automotive"] .player>.meters{max-width:240px}
+ :root[data-radio-mode="standard"] .player .readout .knob{width:30px}
+ :root[data-radio-skin] .fader input{height:clamp(28px,9dvh,52px)}
+}
+@media(max-width:350px){
+ :root[data-radio-skin] #sourceNav button{gap:2px;font-size:11px}
+ :root[data-radio-skin] #sourceNav .keyGlyph{width:16px;height:16px}
+ :root[data-radio-skin] .playlist footer button{font-size:10px}
+}

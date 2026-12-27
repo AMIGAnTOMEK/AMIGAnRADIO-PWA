@@ -89,7 +89,7 @@ function render(){
  const out=d.createDocumentFragment(),visible=visibleTracks();
  for(const u of coverUrls)URL.revokeObjectURL(u);coverUrls=[];
  for(const t of visible){
-  const row=d.createElement('div');row.className='station mediaTrack'+(selected===t.id?' selected':'');row.setAttribute('role','listitem');row.dataset.id=t.id;
+  const row=d.createElement('div');row.className='station mediaTrack'+(selected===t.id?' selected':'')+(active===t.id?' playing':'');row.setAttribute('role','listitem');row.dataset.id=t.id;
   const tune=d.createElement('button');tune.type='button';tune.className='tune';tune.setAttribute('aria-label',t.title+' '+t.artist);tune.setAttribute('aria-pressed',active===t.id?'true':'false');
   const img=d.createElement('img');img.alt='';img.loading='lazy';img.src=t.cover?URL.createObjectURL(t.cover):'icon.png';if(t.cover)coverUrls.push(img.src);
   const label=d.createElement('span'),name=d.createElement('strong'),detail=d.createElement('small');name.textContent=t.title;detail.textContent=[t.artist,t.album].filter(Boolean).join(' · ');label.append(name,detail);tune.append(img,label);
@@ -98,11 +98,11 @@ function render(){
  }
  $('mediaTracks').replaceChildren(out);buttons();
 }
-function mark(){for(const row of $('mediaTracks').children){row.classList.toggle('selected',row.dataset.id===selected);row.querySelector('.tune').setAttribute('aria-pressed',row.dataset.id===active?'true':'false')}}
+function mark(){for(const row of $('mediaTracks').children){row.classList.toggle('selected',row.dataset.id===selected);row.classList.toggle('playing',row.dataset.id===active);row.querySelector('.tune').setAttribute('aria-pressed',row.dataset.id===active?'true':'false')}}
 function selectView(next){
  view=next;d.documentElement.dataset.contentView=view;
  $('sourceRadio').setAttribute('aria-pressed',String(view==='radio'));$('sourceMedia').setAttribute('aria-pressed',String(view==='media'));
- $('mediaPanel').hidden=view!=='media';$('listToggle').setAttribute('aria-expanded',String(view==='media'||!$('playlist').hidden));
+ $('mediaPanel').hidden=view!=='media';$('mediaSeekPanel').hidden=view!=='media';$('listToggle').setAttribute('aria-expanded',String(view==='media'||!$('playlist').hidden));
  if(view==='radio')engine()?.chooseRadio(); // explicit source switch ends local playback, not palette/mode changes.
  if(view==='media'){refreshFilters();render()}
 }
@@ -111,7 +111,7 @@ function playSelected(){if(engine()?.active()&&active===selected){engine().play(
 function step(n,automatic=false){const candidates=queue.filter(id=>tracks.some(t=>t.id===id));const ids=engine()?.active()&&candidates.length?candidates:visibleTracks().map(t=>t.id);let id;if(random&&automatic&&repeat!=='one'){let remaining=ids.filter(x=>!played.has(x));if(!remaining.length&&repeat==='all'){played=new Set([active]);remaining=ids.filter(x=>!played.has(x));if(!remaining.length)remaining=ids}id=nextId(remaining,active,n,true,repeat,automatic)}else id=nextId(ids,active,n,random,repeat,automatic);if(id)start(id,!engine()?.active());else if(automatic)engine()?.stop()}
 function syncState(s){
  const changed=active!==s.id;active=s.id;
- $('mediaSeekPanel').hidden=!s.id;
+ $('mediaSeekPanel').hidden=view!=='media';
  $('mediaSeek').disabled=!s.duration;$('mediaSeek').max=String(s.duration||0);
  if(d.activeElement!==$('mediaSeek')||!seeking)$('mediaSeek').value=String(s.position||0);
  $('mediaElapsed').textContent=time(s.position);$('mediaDuration').textContent=time(s.duration);
