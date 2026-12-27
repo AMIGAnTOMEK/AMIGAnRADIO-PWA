@@ -13,7 +13,7 @@
   const skinKey='amiganradio.skin.v1',modeKey='amiganradio.layout.v1';
   const read=(key,fallback)=>{try{return root.localStorage.getItem(key)||fallback}catch{return fallback}};
   const write=(key,value)=>{try{root.localStorage.setItem(key,value)}catch{}};
-  const normalizeSkin=id=>skins.some(s=>s.id===id)?id:({champagne:'titanium-copper'}[id]||'graphite-gold');
+  const normalizeSkin=id=>skins.some(s=>s.id===id)?id:(id==='champagne'?'titanium-copper':'graphite-gold');
   const normalizeMode=id=>modes.includes(id)?id:'auto';
   const resolveMode=(mode,{width=0,height=0,coarse=false,tv=false}={})=>{
     mode=normalizeMode(mode);
@@ -129,22 +129,24 @@
     line(101.2,134.8,x+1.4,y+1.8,a('#503320')+'66',2.8);line(100,133,x,y,a('#682712'),1.8);line(100,133,x,y,a('#DA9A58'),.6);
     dot(6.4,a('#78420D'));dot(6,a('#EDB449'));dot(4.2,a('#FFC145'));dot(1.5,a('#FFF1B1'),99,132);c.restore();
   }
-  // Directional focus for TV. Native text/range/select editing remains untouched.
+  // TV: horizontal keys edit controls; vertical keys leave them. Native Enter opens select pickers.
   function tvKeys(e){
     const d=root.document;
-    if(d.documentElement.dataset.radioMode!=='tv'||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    if(d.documentElement.dataset.radioMode!=='tv'||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
     const from=d.activeElement;
-    if(from?.matches('input:not([type=checkbox]),textarea,select,[contenteditable=true],[role=slider]'))return;
+    const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
+    const editing=from?.matches('input:not([type=checkbox]):not([type=button]),textarea,select,[contenteditable=true],[role=slider]');
+    if(editing&&horizontal)return;
     const scope=d.querySelector('dialog[open]')||d.getElementById('deck');
     if(!scope)return;
     const nodes=[...scope.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]')].filter(n=>n.tabIndex>=0&&n.getClientRects().length&&root.getComputedStyle(n).visibility!=='hidden');
     if(!nodes.length)return;
     if(!nodes.includes(from)){e.preventDefault();nodes[0].focus();return}
     const p=from.getBoundingClientRect(),cx=p.left+p.width/2,cy=p.top+p.height/2;
-    const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight',sign=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
+    const sign=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
     let best=null,score=Infinity;
     for(const n of nodes){if(n===from)continue;const r=n.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,main=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);if(main<2)continue;const s=main+cross*3;if(s<score){score=s;best=n}}
-    if(best){e.preventDefault();best.focus();}
+    if(best){e.preventDefault();e.stopPropagation();best.focus();}
   }
   const api={skins,modes,apply,applyMode,resolveMode,normalizeMode,normalizeSkin,drawMeter,get,metal,tint};
   root.RadioSkin=api;
@@ -157,6 +159,6 @@
     if(layout)layout.addEventListener('change',()=>applyMode(layout.value));
     root.addEventListener('resize',()=>{if(modePref==='auto')applyMode('auto',false)});
     root.matchMedia?.('(pointer: coarse)').addEventListener?.('change',()=>{if(modePref==='auto')applyMode('auto',false)});
-    d.addEventListener('keydown',tvKeys);
+    d.addEventListener('keydown',tvKeys,true);
   }
 })(typeof window!=='undefined'?window:globalThis);
