@@ -476,15 +476,9 @@ body{height:100vh;height:100dvh;overflow:hidden}
 }
 :root[data-radio-skin] .metal{
  border:1px solid transparent;
- background:repeating-linear-gradient(0deg,#ffffff06 0 1px,#00000008 1px 2px,transparent 2px 4px),var(--skin-cabinet);
- background-clip:padding-box;
+ background:repeating-linear-gradient(0deg,#ffffff06 0 1px,#00000008 1px 2px,transparent 2px 4px) padding-box,var(--skin-cabinet) padding-box,var(--chrome) border-box;
  position:relative;box-shadow:inset 0 0 0 1px #080b0d,0 2px 6px #0009;
  padding:8px;
-}
-:root[data-radio-skin] .metal::before{
- content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;
- background:var(--chrome);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
- pointer-events:none;
 }
 :root[data-radio-skin] .deckHeader{
  grid-area:masthead;display:grid;grid-template-columns:minmax(0,1fr);
@@ -631,3 +625,26 @@ body{height:100vh;height:100dvh;overflow:hidden}
  :root[data-radio-skin] #sourceNav .keyGlyph{width:16px;height:16px}
  :root[data-radio-skin] .playlist footer button{font-size:10px}
 }
+
+/* Short portrait viewports: reserve a usable library; scroll the entire deck
+   rather than letting filters consume every pixel of the song/station list. */
+@media(max-width:699px) and (orientation:portrait){
+ :root[data-radio-skin] #deck{grid-template-rows:auto minmax(0,auto) minmax(230px,1fr);overflow-y:auto;overflow-x:hidden}
+ :root[data-content-view="media"] #deck{grid-template-rows:auto minmax(0,auto) minmax(315px,1fr)}
+ :root[data-radio-skin] #deck>.left{overflow:visible}
+ :root[data-content-view="radio"] #deck:has(#playlist[hidden]),:root[data-content-view="media"] #deck:has(#mediaPanel[hidden]){grid-template-rows:auto minmax(0,1fr)}
+ :root[data-radio-skin] #deck>.playlist{overflow:auto}
+}
+/* Narrow split panes preserve the two visible dials and metadata width. */
+@media(orientation:landscape) and (min-width:560px) and (max-width:950px){
+ :root[data-radio-mode="automotive"] .player{
+  grid-template-columns:clamp(54px,19cqi,96px) minmax(0,1fr);
+  grid-template-areas:"crt readout" "meters meters" "seek seek" "transport transport";
+  grid-template-rows:auto auto auto auto;
+ }
+ :root[data-radio-mode="automotive"] .player:has(#mediaSeekPanel[hidden]){
+  grid-template-areas:"crt readout" "meters meters" "transport transport";grid-template-rows:auto auto auto;
+ }
+}
+:root[data-radio-skin] .mediaTrack .mediaChoose[aria-pressed=true]{border-color:#929a9d;color:#f5f2ee;background:var(--skin-key)}
+:root[data-radio-skin] #mediaTracks .test-empty{padding:18px 8px;line-height:1.5;color:#f5f2eebf}

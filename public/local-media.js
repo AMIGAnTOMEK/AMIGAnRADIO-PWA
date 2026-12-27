@@ -61,7 +61,7 @@ const time=s=>{s=Math.max(0,Math.floor(Number(s)||0));return Math.floor(s/60)+':
 if(typeof module!=='undefined'&&module.exports){module.exports={parseId3,parseFlac,trackKey,nextId,time,isAudio};return}
 if(!root.document)return;
 const d=root.document,$=id=>d.getElementById(id),engine=()=>root.LocalMediaEngine;
-let tracks=[],lists=[],selected=null,active=null,queue=[],view='radio',busy=false,random=false,repeat=false,db=null,coverUrls=[],played=new Set();
+let tracks=[],lists=[],selected=null,active=null,queue=[],view='radio',busy=false,random=false,repeat=false,db=null,coverUrls=[],played=new Set(),mediaListHidden=false;
 const notice=s=>{$('mediaNotice').textContent=s};
 function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('amiganradio-local-media',1);req.onupgradeneeded=()=>{const db=req.result;db.createObjectStore('tracks',{keyPath:'id'});db.createObjectStore('lists',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('blocked'))})}
 function tx(store,mode,operation){return new Promise((resolve,reject)=>{if(!db){reject(Error('no storage'));return}const t=db.transaction(store,mode);let request;try{request=operation(t.objectStore(store))}catch(e){reject(e);return}t.oncomplete=()=>resolve(request?.result);t.onerror=()=>reject(t.error||request?.error);t.onabort=()=>reject(t.error||Error('aborted'))})}
@@ -94,15 +94,19 @@ function render(){
   const img=d.createElement('img');img.alt='';img.loading='lazy';img.src=t.cover?URL.createObjectURL(t.cover):'icon.png';if(t.cover)coverUrls.push(img.src);
   const label=d.createElement('span'),name=d.createElement('strong'),detail=d.createElement('small');name.textContent=t.title;detail.textContent=[t.artist,t.album].filter(Boolean).join(' · ');label.append(name,detail);tune.append(img,label);
   tune.onclick=()=>{selected=t.id;playSelected()};
-  const choose=d.createElement('button');choose.type='button';choose.className='mediaChoose';choose.textContent='⋯';choose.setAttribute('aria-label','Zaznacz utwór');choose.onclick=()=>{selected=t.id;mark();buttons()};row.append(tune,choose);out.append(row);
+  const choose=d.createElement('button');choose.type='button';choose.className='mediaChoose';choose.textContent='⋯';choose.setAttribute('aria-label','Zaznacz utwór');choose.setAttribute('aria-pressed',String(selected===t.id));choose.onclick=()=>{selected=t.id;mark();buttons()};row.append(tune,choose);out.append(row);
  }
+ if(!visible.length){const empty=d.createElement('p');empty.className='test-empty';empty.textContent=tracks.length?'Brak utworów spełniających kryteria.':'Dodaj pliki muzyczne lub folder.';out.append(empty)}
  $('mediaTracks').replaceChildren(out);buttons();
 }
-function mark(){for(const row of $('mediaTracks').children){row.classList.toggle('selected',row.dataset.id===selected);row.classList.toggle('playing',row.dataset.id===active);row.querySelector('.tune').setAttribute('aria-pressed',row.dataset.id===active?'true':'false')}}
+function mark(){for(const row of $('mediaTracks').querySelectorAll('.mediaTrack')){row.classList.toggle('selected',row.dataset.id===selected);row.classList.toggle('playing',row.dataset.id===active);row.querySelector('.tune').setAttribute('aria-pressed',row.dataset.id===active?'true':'false');row.querySelector('.mediaChoose').setAttribute('aria-pressed',String(row.dataset.id===selected))}}
 function selectView(next){
+ if(next===view)return;
+ if(view==='media')mediaListHidden=$('mediaPanel').hidden;
  view=next;d.documentElement.dataset.contentView=view;
  $('sourceRadio').setAttribute('aria-pressed',String(view==='radio'));$('sourceMedia').setAttribute('aria-pressed',String(view==='media'));
- $('mediaPanel').hidden=view!=='media';$('mediaSeekPanel').hidden=view!=='media';$('listToggle').setAttribute('aria-expanded',String(view==='media'||!$('playlist').hidden));
+ $('mediaPanel').hidden=view!=='media'||mediaListHidden;$('mediaSeekPanel').hidden=view!=='media';$('listToggle').setAttribute('aria-expanded',String(view==='media'?!$('mediaPanel').hidden:!$('playlist').hidden));
+ $('prev').setAttribute('aria-label',view==='media'?'Poprzedni utwór':'Poprzednia stacja');$('next').setAttribute('aria-label',view==='media'?'Następny utwór':'Następna stacja');
  if(view==='radio')engine()?.chooseRadio(); // explicit source switch ends local playback, not palette/mode changes.
  if(view==='media'){refreshFilters();render()}
 }
