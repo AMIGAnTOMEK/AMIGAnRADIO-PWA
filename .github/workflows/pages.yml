@@ -1,6 +1,15 @@
 name: Build and publish AMIGAnRADIO PWA
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Test: tylko artefakt ZIP; Pages: publikacja publiczna'
+        type: choice
+        required: true
+        default: test
+        options:
+          - test
+          - pages
 
 permissions:
   contents: read
@@ -14,17 +23,18 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.actor == 'AMIGAnTOMEK' && github.triggering_actor == 'AMIGAnTOMEK' && (github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: ${{ inputs.target == 'pages' && 'github-pages' || 'pwa-test' }}
     steps:
       - uses: actions/checkout@v6
       - name: Confirm explicit release version
+        if: inputs.target == 'pages'
         run: |
           test "$(cat PUBLISH_VERSION | tr -d '[:space:]')" = "$(cat VERSION | tr -d '[:space:]')"
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - uses: actions/configure-pages@v6
+        if: inputs.target == 'pages'
       - name: Validate JavaScript and prepare exact artwork
         run: |
           node --check public/app.js
@@ -50,12 +60,23 @@ jobs:
           python3 -m pip install --user Pillow
           python3 scripts/resolve_regional.py
           python3 scripts/prepare.py
+      - name: Upload test build (no Pages deployment)
+        if: inputs.target == 'test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AMIGAnRADIO-PWA-test
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v5
+        if: inputs.target == 'pages'
         with:
           retention-days: 1
           path: dist
       - name: Allow artifact indexing
+        if: inputs.target == 'pages'
         run: sleep 15
       - uses: actions/deploy-pages@v5
+        if: inputs.target == 'pages'
         id: deployment
 
