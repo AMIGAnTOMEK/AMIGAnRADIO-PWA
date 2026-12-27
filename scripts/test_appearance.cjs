@@ -1,0 +1,27 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {skins,modes,normalizeSkin,normalizeMode,resolveMode,metal,tint,apply,get}=require('../public/radio-skins.js');
+test('native palette names and accent colors',()=>{
+ assert.deepEqual(skins.map(x=>[x.name,x.accent]),[['Graphite Gold','#FFB547'],['Sapphire','#68B8EF'],['Black Diamond','#A5DDF5'],['Titanium Copper','#CC8967']]);
+ assert.equal(normalizeSkin('classic'),'graphite-gold');assert.equal(normalizeSkin('champagne'),'titanium-copper');
+ assert.equal(normalizeSkin('walnut'),'graphite-gold');assert.equal(normalizeSkin('sapphire'),'sapphire');
+ assert.equal(normalizeSkin('invalid'),'graphite-gold');
+});
+test('native color roles preserve baseline and red markings',()=>{
+ assert.equal(metal('#303538',skins[0]),'#303538');assert.equal(tint('#FFF5CE',skins[0],true),'#FFF5CE');
+ for(const s of skins){assert.equal(tint('#AC2715',s,true),'#AC2715');assert.equal(tint('#C7CED1',s,true),'#C7CED1');}
+ assert.notEqual(metal('#303538',skins[1]),'#303538');assert.notEqual(tint('#FFF5CE',skins[1],true),'#FFF5CE');
+});
+test('automatic selection and explicit overrides',()=>{
+ const landscape={width:854,height:384,coarse:true};
+ assert.equal(resolveMode('auto',landscape),'automotive');assert.equal(resolveMode('auto',{width:384,height:854,coarse:true}),'standard');
+ assert.equal(resolveMode('auto',{width:1920,height:1080}),'standard');assert.equal(resolveMode('auto',{tv:true}),'tv');
+ assert.equal(resolveMode('standard',landscape),'standard');assert.equal(resolveMode('tv',landscape),'tv');assert.equal(resolveMode('automotive',{}),'automotive');
+ assert.equal(normalizeMode('bogus'),'auto');assert.deepEqual(modes,['auto','standard','automotive','tv']);
+});
+test('palette switch retains stable IDs, layout controls and existing player DOM',()=>{
+ const html=fs.readFileSync(require('node:path').join(__dirname,'../public/index.html'),'utf8');
+ for(const id of ['appearanceMode','appearancePalette','leftMeter','rightMeter','play','stationIcon','stations','equalizer'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+ for(const s of skins){assert.equal(apply(s.id,false),s.id);assert.equal(get().id,s.id)}
+});

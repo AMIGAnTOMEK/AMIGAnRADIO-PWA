@@ -281,3 +281,64 @@ body{height:100vh;height:100dvh;overflow:hidden}
  max-width:100%;max-height:calc(100cqh - 4px);
  align-self:center;
 }
+
+/* Premium Hi-Fi color roles: independent of layout preference. */
+:root[data-radio-skin]{background:#080b0d;color:#f5f2ee;--ink:#f5f2ee}
+:root[data-radio-skin] .metal{border-color:#d1d7d9 #646c70 #353b3d #929a9d;box-shadow:0 2px 6px #000b,inset 0 0 0 1px #080b0d}
+:root[data-radio-skin] button{box-shadow:0 1px 2px #0009,inset 0 0 0 1px #080b0d}
+:root[data-radio-skin] button.active,:root[data-radio-skin] button[aria-pressed=true]{background:var(--skin-lit);color:var(--skin-key-active);box-shadow:inset 0 0 0 1px var(--skin-accent)}
+:root[data-radio-skin] .lcd,:root[data-radio-skin] #stations,:root[data-radio-skin] .playlist input,:root[data-radio-skin] #multiTools,:root[data-radio-skin] #logText{background:var(--skin-display)}
+:root[data-radio-skin] #multiTools,:root[data-radio-skin] #logText,:root[data-radio-skin] dialog a{color:var(--skin-accent)}
+:root[data-radio-skin] .station .tune,:root[data-radio-skin] .station .star{background:none;box-shadow:none}
+:root[data-radio-skin] .station .star[aria-pressed=true]{background:none;box-shadow:none;color:var(--skin-accent)}
+:root[data-radio-skin] .station.checked078{box-shadow:inset 3px 0 var(--skin-accent);background:var(--skin-selection)}
+:root[data-radio-skin] .station .multiCheck{accent-color:var(--skin-accent)}
+:root[data-radio-skin] .meters{background:var(--skin-cabinet)}
+:root[data-radio-skin] .meters canvas{background:transparent}
+:root[data-radio-skin] dialog{background:var(--skin-cabinet);color:#f5f2ee}
+:root[data-radio-skin] :is(button,input,select,a,[tabindex]):focus-visible{outline:2px solid var(--skin-accent);outline-offset:2px}
+.appearanceSection{border-top:1px solid var(--skin-frame);border-bottom:1px solid var(--skin-frame);padding:10px 0;margin:12px 0}
+.appearanceSection h3{margin:0 0 8px;color:var(--skin-accent);font-size:15px}
+.appearanceSection label{margin:8px 0 4px}
+.appearanceSection select{width:100%;min-height:36px;font:inherit;color:#f5f2ee;background:#141719;border:1px solid #929a9d;border-radius:4px;padding:5px}
+ 
+/* Standard keeps the existing responsive deck. Automotive and TV are
+ * explicit presentation profiles, not alternate players or audio sessions. */
+:root[data-radio-mode="automotive"] #deck{max-width:1400px}
+:root[data-radio-mode="automotive"] .player header{height:auto;min-height:48px}
+:root[data-radio-mode="automotive"] .player header button{height:48px;min-height:48px;min-width:48px;width:auto;padding:6px 10px;font-size:14px}
+:root[data-radio-mode="automotive"] .player header h1{font-size:clamp(16px,4cqi,26px)}
+:root[data-radio-mode="automotive"] .transport{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"prev play pause stop next" "eq eq list shuffle add";grid-template-rows:repeat(2,minmax(48px,auto));gap:4px}
+:root[data-radio-mode="automotive"] .transport button{min-height:48px;font-size:22px}
+:root[data-radio-mode="automotive"] .transport :is(#eqToggle,#listToggle,#shuffle,#add){min-height:48px;font-size:14px}
+:root[data-radio-mode="automotive"] .now strong{font-size:clamp(13px,3.8cqi,21px)}
+:root[data-radio-mode="automotive"] .station,:root[data-radio-mode="automotive"] .station button,:root[data-radio-mode="automotive"] .playlist .tabs button{min-height:48px}
+:root[data-radio-mode="automotive"] .station .tune{font-size:16px}
+:root[data-radio-mode="automotive"] .station img{width:38px;height:38px}
+:root[data-radio-mode="automotive"] .station .star{min-width:48px}
+:root[data-radio-mode="automotive"] .left{overflow:auto;align-content:start}
+:root[data-radio-mode="automotive"] .playlist input{font-size:16px;min-height:42px}
+:root[data-radio-mode="tv"] #deck{max-width:1600px;gap:12px}
+:root[data-radio-mode="tv"] .metal{padding:10px}
+:root[data-radio-mode="tv"] .player header{height:auto;min-height:48px}
+:root[data-radio-mode="tv"] .player header button{width:auto;min-width:60px;height:48px;min-height:48px;font-size:16px;padding:8px 12px}
+:root[data-radio-mode="tv"] .player header h1{font-size:clamp(19px,4cqi,36px)}
+:root[data-radio-mode="tv"] .transport{grid-template-rows:repeat(2,minmax(28px,auto));gap:4px}
+:root[data-radio-mode="tv"] .transport button{min-height:60px;font-size:26px}
+:root[data-radio-mode="tv"] .transport :is(#eqToggle,#listToggle,#shuffle,#add){min-height:30px;font-size:14px}
+:root[data-radio-mode="tv"] .now strong{font-size:clamp(16px,4cqi,27px)}
+:root[data-radio-mode="tv"] .station,:root[data-radio-mode="tv"] .station button{min-height:56px}
+:root[data-radio-mode="tv"] .station .tune{font-size:clamp(16px,1.6vw,23px)}
+:root[data-radio-mode="tv"] .station img{width:46px;height:46px}
+:root[data-radio-mode="tv"] .station .star{min-width:56px}
+:root[data-radio-mode="tv"] .playlist h2{font-size:18px}
+:root[data-radio-mode="tv"] .playlist input,:root[data-radio-mode="tv"] .playlist .tabs button,:root[data-radio-mode="tv"] .playlist footer button{font-size:14px;min-height:44px}
+:root[data-radio-mode="tv"] :is(button,input,select,a,[tabindex]):focus{outline:3px solid var(--skin-accent);outline-offset:-3px}
+@media(min-width:700px){
+ :root[data-radio-mode="automotive"] #deck:not(:has(.playlist[hidden])){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ :root[data-radio-mode="tv"] #deck:not(:has(.playlist[hidden])){grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+}
+@media(max-width:559px){
+ :root[data-radio-mode="automotive"] .transport,:root[data-radio-mode="tv"] .transport{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"prev play pause stop next" "eq eq list shuffle add"}
+ :root[data-radio-mode="tv"] .player header button{min-width:44px;padding:5px}
+}

@@ -4,6 +4,11 @@
 const languages={pl:'Polski',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',pt:'Português',cs:'Čeština',sk:'Slovenčina',uk:'Українська'};
 const codes=Object.keys(languages);
 const rows=[
+"Wygląd|Appearance|Erscheinungsbild|Apparence|Apariencia|Aspetto|Aparência|Vzhled|Vzhľad|Вигляд",
+"Tryb interfejsu|Interface mode|Oberflächenmodus|Mode d’interface|Modo de interfaz|Modalità interfaccia|Modo de interface|Režim rozhraní|Režim rozhrania|Режим інтерфейсу",
+"Automatyczny|Automatic|Automatisch|Automatique|Automático|Automatico|Automático|Automatický|Automatický|Автоматичний",
+"Standardowy|Standard|Standard|Standard|Estándar|Standard|Padrão|Standardní|Štandardný|Стандартний",
+"Kolorystyka Premium Hi-Fi|Premium Hi-Fi palette|Premium-Hi-Fi-Farbpalette|Palette Premium Hi-Fi|Paleta Premium Hi-Fi|Palette Premium Hi-Fi|Paleta Premium Hi-Fi|Paleta Premium Hi-Fi|Paleta Premium Hi-Fi|Палітра Premium Hi-Fi",
 'Język|Language|Sprache|Langue|Idioma|Lingua|Idioma|Jazyk|Jazyk|Мова',
 'Automatycznie (system)|Automatic (system)|Automatisch (System)|Automatique (système)|Automático (sistema)|Automatico (sistema)|Automático (sistema)|Automaticky (systém)|Automaticky (systém)|Автоматично (система)',
 'Odtwarzacz|Player|Player|Lecteur|Reproductor|Lettore|Reprodutor|Přehrávač|Prehrávač|Програвач',
