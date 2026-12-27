@@ -4,6 +4,8 @@
 const languages={pl:'Polski',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',pt:'Português',cs:'Čeština',sk:'Slovenčina',uk:'Українська'};
 const codes=Object.keys(languages);
 const rows=[
+"Ciszej|Volume down|Leiser|Moins fort|Bajar volumen|Abbassa volume|Diminuir volume|Ztišit|Stíšiť|Тихіше",
+"Głośniej|Volume up|Lauter|Plus fort|Subir volumen|Alza volume|Aumentar volume|Zesílit|Zosilniť|Гучніше",
 "Poprzedni utwór|Previous track|Vorheriger Titel|Morceau précédent|Canción anterior|Brano precedente|Faixa anterior|Předchozí skladba|Predchádzajúca skladba|Попередня композиція",
 "Następny utwór|Next track|Nächster Titel|Morceau suivant|Siguiente canción|Brano successivo|Faixa seguinte|Další skladba|Nasledujúca skladba|Наступна композиція",
 "Dodaj pliki muzyczne lub folder.|Add music files or a folder.|Musikdateien oder Ordner hinzufügen.|Ajoutez des fichiers musicaux ou un dossier.|Añade archivos de música o una carpeta.|Aggiungi file musicali o una cartella.|Adicione ficheiros de música ou uma pasta.|Přidejte hudební soubory nebo složku.|Pridajte hudobné súbory alebo priečinok.|Додайте музичні файли або папку.",

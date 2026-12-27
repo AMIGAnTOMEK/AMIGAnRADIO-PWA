@@ -72,3 +72,13 @@ test('unified masthead and source-specific transport retain one copy of every co
  assert.ok(css.includes('[data-content-view="media"] #deck:has(#mediaPanel[hidden])'));
  assert.ok(!css.includes('#deck:has(.playlist[hidden])'));
 });
+
+test('native volume indicator matches 24-segment ceil mapping and ± controls',()=>{
+ const {volumeSegmentCount}=require('../public/radio-skins.js');
+ for(const [v,n] of [[-5,0],[0,0],[1,1],[5,2],[50,12],[80,20],[99,24],[100,24],[150,24]])assert.equal(volumeSegmentCount(v),n);
+ const html=fs.readFileSync(require('node:path').join(__dirname,'../public/index.html'),'utf8');
+ const segments=html.match(/<span id="volumeSegments"[^>]*>([\s\S]*?)<\/span>/)?.[1]||'';
+ assert.equal((segments.match(/<i(?:\s[^>]*)?>/g)||[]).length,24);
+ for(const id of ['volumeDown','volumeUp','volumeKnob','volValue'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+ assert.ok(!html.includes('id="knobPointer"'));
+});

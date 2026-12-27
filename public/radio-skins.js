@@ -42,6 +42,7 @@
     const p=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
     return hex(p.map(z=>z+m));
   }
+  const volumeSegmentCount=value=>Math.ceil(Math.max(0,Math.min(100,Number(value)||0))*24/100);
   const linear=(colors,angle='180deg')=>'linear-gradient('+angle+','+colors.join(',')+')';
   function apply(id,save=true){
     selected=skins.find(s=>s.id===normalizeSkin(id));
@@ -60,7 +61,9 @@
         'skin-knob-edge':'#929A9D','skin-knob-light':'#D1D7D9',
         'skin-display':linear(['#090B0D','#141719','#080A0B'].map(m)),
         'skin-cabinet':linear(['#1D2123','#080A0C','#141719'].map(m)),
-        'skin-lit':linear(['#392819','#18140F','#15110D','#35200C'].map(a))
+        'skin-lit':linear(['#392819','#18140F','#15110D','#35200C'].map(a)),
+        'skin-volume-on':linear(['#9D5010','#FFC26B','#FFF3C6','#E99B32','#9F4B0D'].map(a),'90deg'),
+        'skin-volume-off':linear(['#2B2C2B','#171918'].map(m))
       };
       for(const [k,v] of Object.entries(vars))style.setProperty('--'+k,v);
       const button=d.getElementById('skinToggle'),select=d.getElementById('appearancePalette');
@@ -185,7 +188,7 @@
     for(const n of nodes){if(n===from)continue;const r=n.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,main=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);if(main<2)continue;const s=main+cross*3;if(s<score){score=s;best=n}}
     if(best){e.preventDefault();e.stopPropagation();best.focus();}
   }
-  const api={skins,modes,apply,applyMode,resolveMode,normalizeMode,normalizeSkin,meterShape,rectPoint,drawMeter,get,metal,tint};
+  const api={skins,modes,apply,applyMode,resolveMode,normalizeMode,normalizeSkin,meterShape,rectPoint,volumeSegmentCount,drawMeter,get,metal,tint};
   root.RadioSkin=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root.document){
