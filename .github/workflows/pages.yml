@@ -31,7 +31,8 @@ jobs:
           node --check public/i18n.js
           node --check public/radio-artwork.js
           node --check public/radio-skins.js
-          node --test scripts/test_rds_music.cjs scripts/test_i18n.cjs scripts/test_artwork.cjs scripts/test_appearance.cjs
+          node --check public/local-media.js
+          node --test scripts/test_rds_music.cjs scripts/test_i18n.cjs scripts/test_artwork.cjs scripts/test_appearance.cjs scripts/test_local_media.cjs
           node --check public/sw.js
           node --check public/wasm-stream.js
           node --check public/pcm-worklet.js

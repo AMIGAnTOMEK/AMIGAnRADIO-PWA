@@ -3031,6 +3031,7 @@ async function verifyPCM(id,ms=5000){
 }
 async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWasm=false,resumingWasm=false,retryWasm078=0){
  if(!s)return;
+ if(localTrack){chooseRadioSource();}
  if(isIOS){iosCancel076(true);registerMediaActions076();}
  // Android WASM output comparison: bypass MediaStreamDestination/HTMLAudioElement.
  // Keep iOS engine C and its interruption/recovery path unchanged.
@@ -3216,8 +3217,85 @@ async function start(s,forceDirect=false,plan=null,index=0,testDSP=false,skipWas
  delete goodStreams[s.url];write('goodStreams',goodStreams);delete goodModes[s.url];write('goodModes',goodModes);
  recordDSP(s,s.url,false,false,true);updateList();setStatus('Brak połączenia ze stacją','stop');setDsp('DSP niedostępne.');notify('Sprawdzono dostępne adresy. '+(lastError?.message||'Strumień niedostępny.'));
 }
-function stop(){flushLogs089();if(isIOS)iosCancel076();seq++;retryPlan=null;retryDirect=false;dispose();setStatus('Zatrzymano','stop');setDsp('DSP dostępne dla strumieni z CORS.')}
+// BEGIN LOCAL MEDIA BRIDGE — same audio element lifecycle, EQ, volume and VU graph.
+let localTrack=null,localObjectUrl='',localCoverUrl='',radioBeforeLocal=null;
+function localSessionMetadata(){
+ if(!localTrack)return;
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:localTrack.title,artist:localTrack.artist||'',album:localTrack.album||'',artwork:[{src:localCoverUrl||new URL('icon.png',location.href).href}]})}catch{}
+}
+function localSync(){
+ if(!localTrack)return;
+ const duration=Number.isFinite(audio?.duration)?audio.duration:0,position=Math.min(duration,Math.max(0,audio?.currentTime||0));
+ window.LocalMedia?.sync({id:localTrack.id,position,duration,state:mode});
+ try{if(duration>0)navigator.mediaSession?.setPositionState({duration,position,playbackRate:audio?.playbackRate||1});else navigator.mediaSession?.setPositionState()}catch{}
+}
+function leaveLocalMedia(){
+ if(!localTrack)return;
+ localTrack=null;
+ if(localObjectUrl)URL.revokeObjectURL(localObjectUrl);
+ if(localCoverUrl)URL.revokeObjectURL(localCoverUrl);
+ localObjectUrl=localCoverUrl='';
+ try{navigator.mediaSession?.setPositionState()}catch{}
+ for(const action of ['seekto','seekbackward','seekforward'])try{navigator.mediaSession?.setActionHandler(action,null)}catch{}
+ window.LocalMedia?.sync({id:null,position:0,duration:0,state:'stop'});
+}
+function localSeek(seconds){if(localTrack&&audio&&Number.isFinite(audio.duration)&&Number.isFinite(seconds)){audio.currentTime=Math.max(0,Math.min(audio.duration,seconds));localSync()}}
+function localPause(){if(!localTrack||!audio)return;audio.pause();setStatus('Pauza','pause');localSync()}
+function localStop(){if(!localTrack||!audio)return;audio.pause();localSeek(0);setStatus('Zatrzymano','stop');localSync()}
+function localPlay(){
+ if(!localTrack||!audio)return;
+ const el=audio,id=seq;
+ try{if(graph)ctx.resume().catch(()=>{if(id===seq&&audio===el){el.pause();setStatus('Wznów dźwięk przyciskiem PLAY','pause');localSync()}});el.play().catch(()=>{if(id===seq&&audio===el){setStatus('Nie można odtworzyć pliku','pause');localSync()}})}catch{setStatus('Nie można odtworzyć pliku','pause');localSync()}
+}
+function startLocal(track){
+ if(!track?.file||!track.id)return;
+ if(isIOS)iosCancel076();
+ if(!localTrack)radioBeforeLocal=current;
+ const id=++seq;retryDirect=false;retryPlan=null;current=null;dispose();leaveLocalMedia();
+ window.RadioArtwork?.cancel();localTrack=track;
+ localObjectUrl=URL.createObjectURL(track.file);
+ localCoverUrl=track.cover?URL.createObjectURL(track.cover):'';
+ $('stationName').textContent=track.title;
+ $('songTitle').textContent=[track.artist,track.album].filter(Boolean).join(' · ');
+ $('stationIcon').onerror=null;$('stationIcon').src=localCoverUrl||'icon.png';
+ $('stationIcon').alt=track.title;$('stationIcon').title=track.title;$('artworkCredit').hidden=true;$('tunepingCredit099').hidden=true;
+ setStatus('Łączenie…','loading');
+ if(isIOS)configureIOSSession(false);
+ let el;
+ try{
+  const ready=ensureContext();ready.catch(()=>{});
+  el=createAudio(true);audio=el;createGraph(el);setDsp('DSP: plik lokalny');
+ }catch{
+  if(graph){for(const node of graph.nodes)try{node.disconnect()}catch{}graph=null}
+  if(el&&!isIOS)el.remove();el=createAudio(false);audio=el;applyVolume();setDsp('Odtwarzanie lokalne bez DSP');
+ }
+ const valid=()=>id===seq&&localTrack===track&&audio===el;
+ el.preload='metadata';
+ el.onplaying=()=>{if(valid()){setStatus('Odtwarzanie','play');localSync()}};
+ el.onwaiting=()=>{if(valid()){setStatus('Buforowanie','loading');localSync()}};
+ el.onpause=()=>{if(valid()&&!el.ended&&mode!=='stop'){setStatus('Pauza','pause');localSync()}};
+ el.onerror=()=>{if(valid()){setStatus('Nie można odtworzyć pliku','stop');localSync()}};
+ el.onended=()=>{if(valid()){setStatus('Zatrzymano','stop');localSync();window.LocalMedia?.ended()}};
+ for(const event of ['timeupdate','durationchange','loadedmetadata','seeked']){
+  // Reused iOS elements must not accumulate handlers.
+  el['on'+event]=()=>{if(valid())localSync()};
+ }
+ el.src=localObjectUrl;
+ localSessionMetadata();registerMediaActions076();
+ for(const [action,handler] of Object.entries({seekto:d=>localSeek(d.seekTime),seekbackward:d=>localSeek((audio?.currentTime||0)-(d.seekOffset||10)),seekforward:d=>localSeek((audio?.currentTime||0)+(d.seekOffset||10))}))try{navigator.mediaSession?.setActionHandler(action,handler)}catch{}
+ localSync();localPlay();
+}
+function chooseRadioSource(){
+ if(!localTrack)return;
+ seq++;dispose();leaveLocalMedia();current=radioBeforeLocal;radioBeforeLocal=null;
+ $('stationName').textContent=current?.name||'AMIGAnRADIO';$('stationIcon').src=current?icon(current):'icon.png';$('songTitle').textContent='';setStatus('Zatrzymano','stop');setDsp('DSP dostępne dla strumieni z CORS.');
+ if(current)media(current);else try{navigator.mediaSession.metadata=null}catch{}
+}
+window.LocalMediaEngine={start:startLocal,seek:localSeek,play:localPlay,pause:localPause,stop:localStop,active:()=>!!localTrack,chooseRadio:chooseRadioSource,state:()=>({id:localTrack?.id||null,state:mode})};
+// END LOCAL MEDIA BRIDGE
+function stop(){if(localTrack){localStop();return;}flushLogs089();if(isIOS)iosCancel076();seq++;retryPlan=null;retryDirect=false;dispose();setStatus('Zatrzymano','stop');setDsp('DSP dostępne dla strumieni z CORS.')}
 function pause(system=false){
+ if(localTrack){localPause();return;}
  if(!system)flushLogs089();
  if(isIOS&&!system)iosCancel076();
  if(wasmSession){
@@ -3238,6 +3316,7 @@ function pause(system=false){
  mediaLog(system?'MEDIA_SYSTEM_PAUSE':'MEDIA_USER_PAUSE');
 }
 function play(){
+ if(localTrack){localPlay();return;}
  
  if(isIOS){if(navigator.audioSession?.state==='interrupted'||ctx?.state==='interrupted'){iosWanted076=true;iosInterruption076('play');return;}iosCancel076(true);registerMediaActions076();}
  if(wasmSession&&isIOS&&(wasmSession.paused||wasmSession.stopped)&&mode==='pause'){
@@ -3248,9 +3327,9 @@ function play(){
  if(resumeExisting && audio && (audio.paused||mode==='pause'||ctx&&graph&&ctx.state!=='running')){resumeExisting();return;}
  if(mode==='pause'||mode==='stop'||!audio){const p=retryPlan;start(current||playbackStations()[0],retryDirect,p?.plan||null,p?.index||0,p?.testDSP??false);}
 }
-function systemPlay(){mediaLog('MEDIA_SESSION_PLAY');if(isIOS&&current){configureIOSSession(false);media(current,$('songTitle').textContent||'');}play();}
-function systemPause(){mediaLog('MEDIA_SESSION_PAUSE');if(isIOS){if(iosPending076||navigator.audioSession?.state==='interrupted'||ctx?.state==='interrupted'){iosInterruption076('system-pause');return;}const wasWanted=iosWanted076;const previous=iosRemotePauseAt076;iosCancel076();iosRemotePauseAt076=wasWanted?Date.now():previous;}pause(true);}
-function systemStop(){mediaLog('MEDIA_SESSION_STOP');if(isIOS)iosCancel076();if(wasmMediaAnchor&&(!isIOS||activeIOSMode==='D')){stop();return;}pause(true);}
+function systemPlay(){if(localTrack){localPlay();return;}mediaLog('MEDIA_SESSION_PLAY');if(isIOS&&current){configureIOSSession(false);media(current,$('songTitle').textContent||'');}play();}
+function systemPause(){if(localTrack){localPause();return;}mediaLog('MEDIA_SESSION_PAUSE');if(isIOS){if(iosPending076||navigator.audioSession?.state==='interrupted'||ctx?.state==='interrupted'){iosInterruption076('system-pause');return;}const wasWanted=iosWanted076;const previous=iosRemotePauseAt076;iosCancel076();iosRemotePauseAt076=wasWanted?Date.now():previous;}pause(true);}
+function systemStop(){if(localTrack){localStop();return;}mediaLog('MEDIA_SESSION_STOP');if(isIOS)iosCancel076();if(wasmMediaAnchor&&(!isIOS||activeIOSMode==='D')){stop();return;}pause(true);}
 document.addEventListener('visibilitychange',()=>{if(current)mediaLog('MEDIA_VISIBILITY');flushLogs089();if(isIOS&&!document.hidden){registerMediaActions076();iosInterruption076('visible');}else if(!isIOS&&!document.hidden&&mode==='play'&&ctx?.state==='suspended'&&!audio?.paused&&!wasmBridge?.element.paused){ctx.resume().catch(e=>mediaLog('BG_CONTEXT_RESUME_FAILED',e.name));}});
 if(isIOS&&navigator.audioSession?.addEventListener)navigator.audioSession.addEventListener('statechange',()=>{mediaLog('IOS_SESSION_STATE');iosInterruption076('session');});
 window.addEventListener('pageshow',()=>{if(current)mediaLog('MEDIA_PAGE_SHOW');if(isIOS){registerMediaActions076();iosInterruption076('visible');}});
@@ -3284,6 +3363,7 @@ function stationStepChoice(visible,all,currentUrl,n,randomMode,state,random=Math
 // END STATION NAVIGATION
 let stationNavHistory=null;
 function step(n,source='ui'){
+ if(localTrack){window.LocalMedia?.step(n);return;}
  if(isIOS&&iosPending076){mediaLog('IOS_NAV_DURING_INTERRUPTION','direction='+n);return;}
  let visible=playbackStations();
  if(!visible.length)return;
@@ -3373,13 +3453,13 @@ function migrateBialystok160(){
  if(fav.delete(old))fav.add(next);if(read('last','')===old)write('last',next);
  saveList();write('migration_bialystok160',true);
 }
-async function init(){makeFaders();bindVolumeKnob();applyVolume();try{const [playlistResponse,sourceResponse]=await Promise.all([fetch('default_playlist.csv'),fetch('stream-alternatives.json').catch(()=>null)]);if(!playlistResponse.ok)throw Error('Brak playlisty');if(sourceResponse?.ok){try{alternatives=await sourceResponse.json()}catch{alternatives={}}}const initial=parsePlaylist(await playlistResponse.text());if(!initial.list.length)throw Error('Pusta playlista');stations=read('stations',initial.list);fav=new Set(read('favorites',initial.favorites));if(!read('migration_remove_eska_hity_152',false)){const oldCount=stations.length;stations=stations.filter(s=>!(s.name.trim().toLowerCase()==='eska - hity na czasie'&&s.url==='https://waw.ic.smcdn.pl/2980-1.mp3'));if(stations.length!==oldCount){fav.delete('https://waw.ic.smcdn.pl/2980-1.mp3');saveList()}write('migration_remove_eska_hity_152',true)}if(!read('migration_rekord_kielce_152',false)){const oldUrl="https://stream4.nadaje.com:8309/ostrowiec",newUrl="https://stream4.nadaje.com:9855/kielce";let changed=false;stations=stations.map(s=>{if(s.name.trim().toLowerCase()==='radio rekord'&&s.url===oldUrl){changed=true;return {...s,name:"Radio Rekord Kielce",url:newUrl}}return s});if(changed){if(fav.delete(oldUrl))fav.add(newUrl);if(read('last','')===oldUrl)write('last',newUrl);saveList()}write('migration_rekord_kielce_152',true)}migratePlaylist152();migratePlusGniezno062();migrateFara067();migrateKpop071();migrateVibe084();applyNativeImport090(initial);retireKrakowSportowy();applyAuditStations108(initial);migrateYanosik109();migrateBialystok160();migrateKolobrzeg110();current=stations.find(s=>s.url===read('last',''))||null;restorePlaybackContext();if(current){$('stationName').textContent=current.name;$('stationIcon').src=icon(current);media(current)}updateList()}catch{notify('Nie udało się wczytać playlisty. Odśwież stronę.')}tick()}
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=play;$('pause').onclick=()=>{pause(false)};$('stop').onclick=()=>{stop()};$('shuffle').setAttribute('aria-pressed',shuffle);$('shuffle').onclick=()=>{stationNavHistory=null;shuffle=!shuffle;write('shuffle',shuffle);$('shuffle').setAttribute('aria-pressed',shuffle)};
-for(const [button,panel] of [['eqToggle','equalizer'],['listToggle','playlist']])$(button).onclick=()=>{$(panel).hidden=!$(panel).hidden;$(button).setAttribute('aria-expanded',!$(panel).hidden)};
+async function init(){makeFaders();bindVolumeKnob();applyVolume();try{const [playlistResponse,sourceResponse]=await Promise.all([fetch('default_playlist.csv'),fetch('stream-alternatives.json').catch(()=>null)]);if(!playlistResponse.ok)throw Error('Brak playlisty');if(sourceResponse?.ok){try{alternatives=await sourceResponse.json()}catch{alternatives={}}}const initial=parsePlaylist(await playlistResponse.text());if(!initial.list.length)throw Error('Pusta playlista');stations=read('stations',initial.list);fav=new Set(read('favorites',initial.favorites));if(!read('migration_remove_eska_hity_152',false)){const oldCount=stations.length;stations=stations.filter(s=>!(s.name.trim().toLowerCase()==='eska - hity na czasie'&&s.url==='https://waw.ic.smcdn.pl/2980-1.mp3'));if(stations.length!==oldCount){fav.delete('https://waw.ic.smcdn.pl/2980-1.mp3');saveList()}write('migration_remove_eska_hity_152',true)}if(!read('migration_rekord_kielce_152',false)){const oldUrl="https://stream4.nadaje.com:8309/ostrowiec",newUrl="https://stream4.nadaje.com:9855/kielce";let changed=false;stations=stations.map(s=>{if(s.name.trim().toLowerCase()==='radio rekord'&&s.url===oldUrl){changed=true;return {...s,name:"Radio Rekord Kielce",url:newUrl}}return s});if(changed){if(fav.delete(oldUrl))fav.add(newUrl);if(read('last','')===oldUrl)write('last',newUrl);saveList()}write('migration_rekord_kielce_152',true)}migratePlaylist152();migratePlusGniezno062();migrateFara067();migrateKpop071();migrateVibe084();applyNativeImport090(initial);retireKrakowSportowy();applyAuditStations108(initial);migrateYanosik109();migrateBialystok160();migrateKolobrzeg110();const restored=stations.find(s=>s.url===read('last',''))||null;if(localTrack)radioBeforeLocal=restored;else current=restored;restorePlaybackContext();if(current){$('stationName').textContent=current.name;$('stationIcon').src=icon(current);media(current)}updateList()}catch{notify('Nie udało się wczytać playlisty. Odśwież stronę.')}tick()}
+$('prev').onclick=()=>window.LocalMedia?.visible()&&!localTrack?window.LocalMedia.step(-1):step(-1);$('next').onclick=()=>window.LocalMedia?.visible()&&!localTrack?window.LocalMedia.step(1):step(1);$('play').onclick=()=>window.LocalMedia?.visible()&&!localTrack?window.LocalMedia.playSelected():play();$('pause').onclick=()=>{pause(false)};$('stop').onclick=()=>{stop()};$('shuffle').setAttribute('aria-pressed',shuffle);$('shuffle').onclick=()=>{stationNavHistory=null;shuffle=!shuffle;write('shuffle',shuffle);$('shuffle').setAttribute('aria-pressed',shuffle)};
+for(const [button,panel] of [['eqToggle','equalizer'],['listToggle','playlist']])$(button).onclick=()=>{const target=button==='listToggle'&&window.LocalMedia?.visible()?'mediaPanel':panel;$(target).hidden=!$(target).hidden;$(button).setAttribute('aria-expanded',!$(target).hidden)};
 $('yanosikStations').onclick=()=>{tab='broadcasters';$('search').value='';updateList()};$('broadcasterGroup').onchange=updateList;$('search').oninput=updateList;$('all').onclick=()=>{tab='all';updateList()};$('favorites').onclick=()=>{tab='fav';updateList()};$('sort').onclick=()=>{stations.sort((a,b)=>a.name.localeCompare(b.name,'pl'));saveList();updateList()};
 $('eqEnabled').onclick=()=>{eq.enabled=!eq.enabled;applyEq()};$('resetEq').onclick=()=>{let on=eq.enabled;eq=flat();eq.enabled=on;applyEq()};$('presetButton').onclick=openPresets;$('savePreset').onclick=()=>{let n=$('presetName').value.trim();if(!n)return;custom[n]={...eq,bands:[...eq.bands],preset:n};eq.preset=n;write('custom',custom);applyEq();$('presetDialog').close()};
 $('add').onclick=()=>{editStation(null);};$('edit').onclick=()=>{const s=multiSelect078&&selected078.size===1?stations.find(s=>selected078.has(s.url)):!multiSelect078?stations.find(s=>s.url===current?.url):null;if(s)editStation(s);else notify('Wybierz jedną stację');};$('remove').onclick=()=>{if(multiSelect078){$('multiDelete').click();return;}if(!current)return;if(confirm('Usunąć '+current.name+'?')){stop();stations=stations.filter(s=>s.url!==current.url);fav.delete(current.url);resetCurrent078();saveList();updateList()}};$('cancelEdit').onclick=()=>$('stationDialog').close();$('stationForm').onsubmit=e=>{e.preventDefault();let name=$('editName').value.trim(),url=$('editUrl').value.trim();if(!name||!safeUrl(url)){notify('Podaj poprawny adres HTTP lub HTTPS.');return}if(stations.some(s=>s.url===url&&s!==editTarget)){notify('Stacja już istnieje.');return}if(editTarget){if(current===editTarget)stop();if(fav.delete(editTarget.url))fav.add(url);const oldUrl=editTarget.url;Object.assign(editTarget,{name,url});if(read('last','')===oldUrl)write('last',url);if(current===editTarget){$('stationName').textContent=name;media(current)}}else stations.push({name,url,picon:''});saveList();updateList();$('stationDialog').close()};
-function resetCurrent078(){stop();current=null;window.RadioArtwork?.cancel();if($('artworkCredit'))$('artworkCredit').hidden=true;setPlaybackContext({tab:'all'},null);write('last','');$('stationName').textContent='AMIGAnRADIO';$('stationIcon').src='icon.png';$('songTitle').textContent='';try{navigator.mediaSession.metadata=null;}catch{}}
+function resetCurrent078(){if(localTrack){radioBeforeLocal=null;write('last','');return;}stop();current=null;window.RadioArtwork?.cancel();if($('artworkCredit'))$('artworkCredit').hidden=true;setPlaybackContext({tab:'all'},null);write('last','');$('stationName').textContent='AMIGAnRADIO';$('stationIcon').src='icon.png';$('songTitle').textContent='';try{navigator.mediaSession.metadata=null;}catch{}}
 function mergePlaylist078(existing,imported){const map=new Map(existing.map(s=>[s.url,s]));for(const s of imported)if(!map.has(s.url))map.set(s.url,s);return [...map.values()];}
 $('multiToggle').onclick=()=>setMulti078(!multiSelect078);
 $('multiDone').onclick=()=>setMulti078(false);
@@ -3506,7 +3586,7 @@ $('wasmDecoder').onchange=()=>{
  wasmFallbackStation=null;
  if(wasPlaying&&current){$('settings').close();start(current);}else notify(wasmEnabled?'Dekoder WebAssembly włączony':'Dekoder WebAssembly wyłączony');
 };
-$('testIOSPCM').hidden=!isIOS;$('testIOSPCM').onclick=testIOSPCM;
+$('testIOSPCM').hidden=!isIOS;$('testIOSPCM').onclick=()=>{if(localTrack){notify('Najpierw przełącz na Radio');return;}testIOSPCM()};
 $('retryIOSDSP').hidden=!isIOS;$('retryIOSDSP').onclick=()=>{if(!current){notify('Wybierz stację');return;}clearIOSFailure(current);$('settings').close();start(current,false,null,0,true,true);};
 $('showLogs').onclick=()=>{$('logText').value=playbackLog.map(x=>JSON.stringify(x)).join('\n');$('logDialog').showModal()};$('copyLogs').onclick=async()=>{const t=$('logText');try{await navigator.clipboard.writeText(t.value);notify('Skopiowano logi')}catch{t.focus();t.select();notify('Zaznaczono logi — skopiuj ręcznie')}};$('downloadLogs').onclick=()=>{const u=URL.createObjectURL(new Blob([$('logText').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='AMIGAnRADIO-log.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('clearLogs').onclick=()=>{if(confirm('Wyczyścić logi?')){playbackLog=[];write('playbackLog',playbackLog);$('logText').value=''}};
 
