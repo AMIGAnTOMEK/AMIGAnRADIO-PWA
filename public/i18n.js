@@ -4,6 +4,26 @@
 const languages={pl:'Polski',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',pt:'Português',cs:'Čeština',sk:'Slovenčina',uk:'Українська'};
 const codes=Object.keys(languages);
 const rows=[
+"Źródło dźwięku|Audio source|Audioquelle|Source audio|Fuente de audio|Sorgente audio|Fonte de áudio|Zdroj zvuku|Zdroj zvuku|Джерело звуку",
+"Pozycja utworu|Track position|Titelposition|Position du morceau|Posición de pista|Posizione brano|Posição da faixa|Pozice skladby|Pozícia skladby|Позиція композиції",
+"BIBLIOTEKA MUZYCZNA|MUSIC LIBRARY|MUSIKBIBLIOTHEK|BIBLIOTHÈQUE MUSICALE|BIBLIOTECA MUSICAL|LIBRERIA MUSICALE|BIBLIOTECA MUSICAL|HUDEBNÍ KNIHOVNA|HUDOBNÁ KNIŽNICA|МУЗИЧНА БІБЛІОТЕКА",
+"Dodaj pliki|Add files|Dateien hinzufügen|Ajouter des fichiers|Añadir archivos|Aggiungi file|Adicionar ficheiros|Přidat soubory|Pridať súbory|Додати файли",
+"Dodaj folder|Add folder|Ordner hinzufügen|Ajouter un dossier|Añadir carpeta|Aggiungi cartella|Adicionar pasta|Přidat složku|Pridať priečinok|Додати папку",
+"Szukaj utworów…|Search tracks…|Titel suchen…|Chercher des morceaux…|Buscar canciones…|Cerca brani…|Pesquisar faixas…|Hledat skladby…|Hľadať skladby…|Пошук композицій…",
+"Szukaj utworów|Search tracks|Titel suchen|Chercher des morceaux|Buscar canciones|Cerca brani|Pesquisar faixas|Hledat skladby|Hľadať skladby|Пошук композицій",
+"Wszyscy wykonawcy|All artists|Alle Künstler|Tous les artistes|Todos los artistas|Tutti gli artisti|Todos os artistas|Všichni interpreti|Všetci interpreti|Усі виконавці",
+"Wszystkie albumy|All albums|Alle Alben|Tous les albums|Todos los álbumes|Tutti gli album|Todos os álbuns|Všechna alba|Všetky albumy|Усі альбоми",
+"Wszystkie utwory|All tracks|Alle Titel|Tous les morceaux|Todas las canciones|Tutti i brani|Todas as faixas|Všechny skladby|Všetky skladby|Усі композиції",
+"Nowa playlista|New playlist|Neue Wiedergabeliste|Nouvelle playlist|Nueva lista|Nuova playlist|Nova lista|Nový playlist|Nový playlist|Новий плейлист",
+"Usuń playlistę|Delete playlist|Wiedergabeliste löschen|Supprimer la playlist|Eliminar lista|Elimina playlist|Eliminar lista|Smazat playlist|Odstrániť playlist|Видалити плейлист",
+"Dodaj do playlisty|Add to playlist|Zur Wiedergabeliste hinzufügen|Ajouter à la playlist|Añadir a lista|Aggiungi a playlist|Adicionar à lista|Přidat do playlistu|Pridať do playlistu|Додати до плейлиста",
+"Usuń z playlisty|Remove from playlist|Aus Wiedergabeliste entfernen|Retirer de la playlist|Quitar de lista|Rimuovi da playlist|Remover da lista|Odebrat z playlistu|Odstrániť z playlistu|Вилучити з плейлиста",
+"Usuń utwór|Remove track|Titel entfernen|Supprimer le morceau|Eliminar canción|Rimuovi brano|Remover faixa|Odebrat skladbu|Odstrániť skladbu|Вилучити композицію",
+"Powtarzaj|Repeat|Wiederholen|Répéter|Repetir|Ripeti|Repetir|Opakovat|Opakovať|Повторювати",
+"Powtarzaj 1|Repeat one|Einen Titel wiederholen|Répéter un morceau|Repetir una|Ripeti uno|Repetir uma|Opakovat jednu|Opakovať jednu|Повторювати одну",
+"Nazwa playlisty|Playlist name|Name der Wiedergabeliste|Nom de la playlist|Nombre de lista|Nome playlist|Nome da lista|Název playlistu|Názov playlistu|Назва плейлиста",
+"Wybierz playlistę|Choose playlist|Wiedergabeliste wählen|Choisir une playlist|Elegir lista|Scegli playlist|Escolher lista|Vyberte playlist|Vyberte playlist|Виберіть плейлист",
+"Muzyka jest przechowywana lokalnie.|Music is stored locally.|Musik wird lokal gespeichert.|La musique est stockée localement.|La música se guarda localmente.|La musica è salvata localmente.|A música é guardada localmente.|Hudba je uložena místně.|Hudba je uložená lokálne.|Музика зберігається локально.",
 "Wygląd|Appearance|Erscheinungsbild|Apparence|Apariencia|Aspetto|Aparência|Vzhled|Vzhľad|Вигляд",
 "Tryb interfejsu|Interface mode|Oberflächenmodus|Mode d’interface|Modo de interfaz|Modalità interfaccia|Modo de interface|Režim rozhraní|Režim rozhrania|Режим інтерфейсу",
 "Automatyczny|Automatic|Automatisch|Automatique|Automático|Automatico|Automático|Automatický|Automatický|Автоматичний",
@@ -159,7 +179,7 @@ try{pref=JSON.parse(localStorage.getItem(key))||'auto';}catch{}
 if(pref!=='auto'&&!codes.includes(pref))pref='auto';
 let lang=resolve(pref,navigator.languages?.length?navigator.languages:[navigator.language]);
 const originals=new WeakMap(),attrs=new WeakMap();
-const exclude='script,style,textarea,#stations,#autoTestChoices,#presets,#songTitle,#stationName,#logText,[data-i18n-ignore]';
+const exclude='script,style,textarea,#stations,#mediaTracks,#autoTestChoices,#presets,#songTitle,#stationName,#logText,[data-i18n-ignore]';
 function nodeText(n){if(!n.parentElement||n.parentElement.closest(exclude)||!n.nodeValue.trim())return;const old=originals.get(n);const source=old&&n.nodeValue===old.rendered?old.source:n.nodeValue;const rendered=translate(source,lang);originals.set(n,{source,rendered});if(n.nodeValue!==rendered)n.nodeValue=rendered;}
 function nodeAttrs(el){if(el.closest(exclude))return;let store=attrs.get(el)||{};for(const name of ['aria-label','placeholder']){if(!el.hasAttribute(name))continue;const current=el.getAttribute(name),old=store[name],source=old&&current===old.rendered?old.source:current,rendered=translate(source,lang);store[name]={source,rendered};if(current!==rendered)el.setAttribute(name,rendered);}attrs.set(el,store);}
 function apply(root){if(root.nodeType===3){nodeText(root);return;}if(root.nodeType!==1||root.closest(exclude))return;nodeAttrs(root);const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(walker.nextNode())nodeText(walker.currentNode);for(const el of root.querySelectorAll('[aria-label],[placeholder]'))nodeAttrs(el);}

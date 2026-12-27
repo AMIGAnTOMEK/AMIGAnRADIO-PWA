@@ -61,7 +61,7 @@ const time=s=>{s=Math.max(0,Math.floor(Number(s)||0));return Math.floor(s/60)+':
 if(typeof module!=='undefined'&&module.exports){module.exports={parseId3,parseFlac,trackKey,nextId,time,isAudio};return}
 if(!root.document)return;
 const d=root.document,$=id=>d.getElementById(id),engine=()=>root.LocalMediaEngine;
-let tracks=[],lists=[],selected=null,active=null,queue=[],view='radio',busy=false,random=false,repeat=false,db=null,coverUrls=[];
+let tracks=[],lists=[],selected=null,active=null,queue=[],view='radio',busy=false,random=false,repeat=false,db=null,coverUrls=[],played=new Set();
 const notice=s=>{$('mediaNotice').textContent=s};
 function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('amiganradio-local-media',1);req.onupgradeneeded=()=>{const db=req.result;db.createObjectStore('tracks',{keyPath:'id'});db.createObjectStore('lists',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('blocked'))})}
 function tx(store,mode,operation){return new Promise((resolve,reject)=>{if(!db){reject(Error('no storage'));return}const t=db.transaction(store,mode);let request;try{request=operation(t.objectStore(store))}catch(e){reject(e);return}t.oncomplete=()=>resolve(request?.result);t.onerror=()=>reject(t.error||request?.error);t.onabort=()=>reject(t.error||Error('aborted'))})}
@@ -73,7 +73,7 @@ function visibleTracks(){
  let found=tracks.filter(t=>(!artist||artist===t.artist)&&(!album||album===t.album)&&(!list||list.ids.includes(t.id))&&[t.title,t.artist,t.album].some(x=>x.toLocaleLowerCase().includes(q)));
  return list?found.sort((a,b)=>list.ids.indexOf(a.id)-list.ids.indexOf(b.id)):found.sort(order);
 }
-function options(el,values,label){const prior=el.value;el.replaceChildren();const blank=d.createElement('option');blank.value='';blank.textContent=label;el.append(blank);for(const [value,name] of values){const o=d.createElement('option');o.value=value;o.textContent=name;el.append(o)}if([...el.options].some(o=>o.value===prior))el.value=prior}
+function options(el,values,label){const prior=el.value;el.replaceChildren();const blank=d.createElement('option');blank.value='';blank.textContent=label;el.append(blank);for(const [value,name] of values){const o=d.createElement('option');o.value=value;o.textContent=name;o.setAttribute('data-i18n-ignore','');el.append(o)}if([...el.options].some(o=>o.value===prior))el.value=prior}
 function refreshFilters(){
  options($('mediaArtist'),[...new Set(tracks.map(t=>t.artist).filter(Boolean))].sort().map(x=>[x,x]),'Wszyscy wykonawcy');
  options($('mediaAlbum'),[...new Set(tracks.map(t=>t.album).filter(Boolean))].sort().map(x=>[x,x]),'Wszystkie albumy');
@@ -106,9 +106,9 @@ function selectView(next){
  if(view==='radio')engine()?.chooseRadio(); // explicit source switch ends local playback, not palette/mode changes.
  if(view==='media'){refreshFilters();render()}
 }
-function start(id,replaceQueue=true){const t=tracks.find(t=>t.id===id);if(!t||!engine())return;selected=id;if(replaceQueue){queue=visibleTracks().map(t=>t.id);if(!queue.includes(id))queue=[id,...queue]}active=id;engine().start(t);mark();buttons()}
+function start(id,replaceQueue=true){const t=tracks.find(t=>t.id===id);if(!t||!engine())return;selected=id;if(replaceQueue){queue=visibleTracks().map(t=>t.id);if(!queue.includes(id))queue=[id,...queue];played=new Set()}played.add(id);active=id;engine().start(t);mark();buttons()}
 function playSelected(){if(engine()?.active()&&active===selected){engine().play();return}const visible=visibleTracks();const id=visible.some(t=>t.id===selected)?selected:visible[0]?.id;if(id)start(id);else notice('Dodaj pliki muzyczne.')}
-function step(n,automatic=false){const candidates=queue.filter(id=>tracks.some(t=>t.id===id));const ids=engine()?.active()&&candidates.length?candidates:visibleTracks().map(t=>t.id);const id=nextId(ids,active,n,random,repeat,automatic);if(id)start(id,!engine()?.active());else if(automatic)engine()?.stop()}
+function step(n,automatic=false){const candidates=queue.filter(id=>tracks.some(t=>t.id===id));const ids=engine()?.active()&&candidates.length?candidates:visibleTracks().map(t=>t.id);let id;if(random&&automatic&&repeat!=='one'){let remaining=ids.filter(x=>!played.has(x));if(!remaining.length&&repeat==='all'){played=new Set([active]);remaining=ids.filter(x=>!played.has(x));if(!remaining.length)remaining=ids}id=nextId(remaining,active,n,true,repeat,automatic)}else id=nextId(ids,active,n,random,repeat,automatic);if(id)start(id,!engine()?.active());else if(automatic)engine()?.stop()}
 function syncState(s){
  const changed=active!==s.id;active=s.id;
  $('mediaSeekPanel').hidden=!s.id;
@@ -137,9 +137,33 @@ $('mediaImportFiles').onclick=()=>$('mediaFiles').click();$('mediaImportFolder')
 if(!('webkitdirectory' in $('mediaFolder')))$('mediaImportFolder').hidden=true;
 for(const id of ['mediaFiles','mediaFolder'])$(id).onchange=e=>{const files=[...e.target.files];e.target.value='';importFiles(files)};
 for(const id of ['mediaArtist','mediaAlbum','mediaPlaylist'])$(id).onchange=render;$('mediaSearch').oninput=render;
-$('mediaNewList').onclick=async()=>{if(!db)return;const name=prompt('Nazwa playlisty')?.trim();if(!name)return;const list={id:crypto.randomUUID?.()||String(Date.now()),name:name.slice(0,100),ids:[]};try{await put('lists',list);lists.push(list);refreshFilters();$('mediaPlaylist').value=list.id;render()}catch{notice('Nie udało się zapisać playlisty.')}};
+let listDialogMode='new',pendingTrack=null;
+function openListDialog(mode){
+ listDialogMode=mode;pendingTrack=selected;
+ const creating=mode==='new';
+ $('mediaListTitle').textContent=creating?'Nowa playlista':'Dodaj do playlisty';
+ $('mediaListNameLabel').hidden=$('mediaListName').hidden=!creating;$('mediaListName').required=creating;$('mediaListName').value='';
+ $('mediaListChoiceLabel').hidden=$('mediaListChoice').hidden=creating;$('mediaListChoice').required=!creating;
+ options($('mediaListChoice'),lists.map(x=>[x.id,x.name]),'Wybierz playlistę');if(!creating&&getList())$('mediaListChoice').value=getList().id;
+ $('mediaListDialog').showModal();(creating?$('mediaListName'):$('mediaListChoice')).focus();
+}
+$('mediaListCancel').onclick=()=>$('mediaListDialog').close();
+$('mediaNewList').onclick=()=>{if(db)openListDialog('new')};
+$('mediaListForm').onsubmit=async e=>{
+ e.preventDefault();if(!db)return;
+ try{
+  if(listDialogMode==='new'){
+   const name=$('mediaListName').value.trim();if(!name)return;
+   const list={id:crypto.randomUUID?.()||String(Date.now()),name:name.slice(0,100),ids:[]};await put('lists',list);lists.push(list);refreshFilters();$('mediaPlaylist').value=list.id;
+  }else{
+   const list=lists.find(l=>l.id===$('mediaListChoice').value);if(!list||!tracks.some(t=>t.id===pendingTrack))return;
+   if(!list.ids.includes(pendingTrack)){const changed={...list,ids:[...list.ids,pendingTrack]};await put('lists',changed);lists=lists.map(l=>l.id===changed.id?changed:l)}
+  }
+  $('mediaListDialog').close();render();
+ }catch{notice('Nie udało się zapisać playlisty.')}
+};
 $('mediaDeleteList').onclick=async()=>{const list=getList();if(!list||!confirm('Usunąć playlistę?'))return;try{await del('lists',list.id);lists=lists.filter(x=>x.id!==list.id);refreshFilters();render()}catch{notice('Nie udało się usunąć playlisty.')}};
-$('mediaAddToList').onclick=async()=>{if(!selected||!lists.length)return;const current=getList();let list=current;if(!list){const name=prompt('Wybierz nazwę playlisty: '+lists.map(l=>l.name).join(', '));list=lists.find(l=>l.name===name)}if(!list||list.ids.includes(selected))return;const changed={...list,ids:[...list.ids,selected]};try{await put('lists',changed);lists=lists.map(l=>l.id===changed.id?changed:l);render()}catch{notice('Nie udało się zapisać playlisty.')}};
+$('mediaAddToList').onclick=()=>{if(selected&&lists.length)openListDialog('add')};
 $('mediaRemoveFromList').onclick=async()=>{const list=getList();if(!list||!selected)return;const changed={...list,ids:list.ids.filter(x=>x!==selected)};try{await put('lists',changed);lists=lists.map(l=>l.id===changed.id?changed:l);render()}catch{notice('Nie udało się zapisać playlisty.')}};
 $('mediaRemoveTrack').onclick=async()=>{const id=selected;if(!id||!confirm('Usunąć utwór z biblioteki? Oryginalny plik pozostanie.'))return;try{if(active===id){engine()?.chooseRadio();active=null}await del('tracks',id);tracks=tracks.filter(t=>t.id!==id);selected=null;queue=queue.filter(x=>x!==id);for(const list of lists.filter(l=>l.ids.includes(id))){const changed={...list,ids:list.ids.filter(x=>x!==id)};await put('lists',changed);lists=lists.map(l=>l.id===changed.id?changed:l)}refreshFilters();render()}catch{notice('Nie udało się usunąć utworu.')}};
 $('mediaShuffle').onclick=()=>{random=!random;$('mediaShuffle').setAttribute('aria-pressed',String(random))};
