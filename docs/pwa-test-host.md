@@ -1,3 +1,9 @@
+# PWA hosting decision
+
+27.12.2026: owner abandoned separate Cloudflare TEST hosting after repeated API 403/10000 errors and explicitly chose to continue on the normal public GitHub Pages installation. The manual owner-only Pages workflow is restored. VERSION and PUBLISH_VERSION match 0.1.123; actual deployment is exclusively by the owner through Run workflow. DC links to this same public URL, so PWA changes become visible from DC after deployment; no DC repository edits or Android release changes. No downloadable test ZIP. The platform-required Pages deployment artifact retains the existing one-day retention. Cloudflare provisioning and diagnostic scripts/workflow removed; unused pwa-test credentials should be revoked/removed by the owner. Existing RDS Workers are unrelated and unchanged.
+
+## Historical abandoned configuration
+
 # PWA TEST — separate HTTPS deployment
 
 Source stays on main. The owner manually runs the existing Build and publish AMIGAnRADIO PWA workflow with target=test (default). No ZIP artifact is uploaded in this mode. The test job builds once, marks only dist as TEST, uploads directly to a dedicated Cloudflare Pages project and verifies the exact live commit. The resulting HTTPS address is in the run Summary. The test host is a different origin, so production service worker/cache, IndexedDB and localStorage cannot be shared. The TEST site is publicly reachable by URL (noindex is not authentication). No changes to DC or stable Pages; target=pages remains guarded by VERSION == PUBLISH_VERSION.

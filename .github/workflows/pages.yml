@@ -1,15 +1,6 @@
 name: Build and publish AMIGAnRADIO PWA
 on:
   workflow_dispatch:
-    inputs:
-      target:
-        description: 'Test: osobny adres HTTPS; Pages: publikacja publiczna'
-        type: choice
-        required: true
-        default: test
-        options:
-          - test
-          - pages
 
 permissions:
   contents: read
@@ -23,35 +14,17 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.actor == 'AMIGAnTOMEK' && github.triggering_actor == 'AMIGAnTOMEK' && (github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     environment:
-      name: ${{ inputs.target == 'pages' && 'github-pages' || 'pwa-test' }}
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - name: Confirm explicit release version
-        if: inputs.target == 'pages'
         run: |
           test "$(cat PUBLISH_VERSION | tr -d '[:space:]')" = "$(cat VERSION | tr -d '[:space:]')"
-      - name: Check test hosting configuration
-        if: inputs.target == 'test'
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || {
-            echo "::error::Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in GitHub pwa-test environment secrets."
-            exit 1
-          }
-      - name: Create or validate dedicated Cloudflare Pages project
-        if: inputs.target == 'test'
-        id: test_project
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: python3 scripts/test_host_project.py
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - uses: actions/configure-pages@v6
-        if: inputs.target == 'pages'
       - name: Validate JavaScript and prepare exact artwork
         run: |
           node --check public/app.js
@@ -77,30 +50,12 @@ jobs:
           python3 -m pip install --user Pillow
           python3 scripts/resolve_regional.py
           python3 scripts/prepare.py
-      - name: Prepare isolated TEST installation
-        if: inputs.target == 'test'
-        run: python3 scripts/prepare_test_host.py
-      - name: Deploy TEST directly to Cloudflare (no downloadable artifact)
-        if: inputs.target == 'test'
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CI: 'true'
-        run: npx --yes wrangler@4 pages deploy dist --project-name=amiganradio-pwa-test --branch=main
-      - name: Verify the TEST site and record its address
-        if: inputs.target == 'test'
-        env:
-          TEST_URL: ${{ steps.test_project.outputs.url }}
-        run: python3 scripts/verify_test_host.py
       - uses: actions/upload-pages-artifact@v5
-        if: inputs.target == 'pages'
         with:
           retention-days: 1
           path: dist
       - name: Allow artifact indexing
-        if: inputs.target == 'pages'
         run: sleep 15
       - uses: actions/deploy-pages@v5
-        if: inputs.target == 'pages'
         id: deployment
 
