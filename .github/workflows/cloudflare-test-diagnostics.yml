@@ -1,0 +1,17 @@
+name: Diagnose Cloudflare TEST access
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'AMIGAnTOMEK' && github.triggering_actor == 'AMIGAnTOMEK' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: pwa-test
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify token and Pages access (read-only)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/diagnose_test_host.py
