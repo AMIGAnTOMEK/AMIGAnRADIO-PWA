@@ -342,3 +342,109 @@ body{height:100vh;height:100dvh;overflow:hidden}
  :root[data-radio-mode="automotive"] .transport,:root[data-radio-mode="tv"] .transport{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"prev play pause stop next" "eq eq list shuffle add"}
  :root[data-radio-mode="tv"] .player header button{min-width:44px;padding:5px}
 }
+
+/* Native-inspired fascia refinement. Keep controls, data and their IDs;
+   change only profile geometry and shared Premium Hi-Fi surface treatment. */
+:root[data-radio-skin] .metal{
+ background:repeating-linear-gradient(0deg,#ffffff06 0 1px,#00000008 1px 2px,transparent 2px 4px),var(--skin-cabinet);
+ border:1px solid #929a9d;border-radius:8px;
+ box-shadow:inset 0 0 0 1px #d1d7d9,inset 0 0 0 3px #353b3d,inset 0 0 0 4px #080b0d,0 2px 5px #0009;
+ padding:6px;
+}
+:root[data-radio-skin] .player header h1{font-weight:500;letter-spacing:1px;color:#f5f2ee;display:flex;justify-content:center;align-items:center;gap:0}
+:root[data-radio-skin] .player header h1::before{
+ content:"";width:16px;height:13px;flex:none;margin-right:5px;
+ background:var(--skin-accent);
+ clip-path:polygon(0 60%,12% 60%,12% 30%,24% 30%,24% 75%,36% 75%,36% 10%,48% 10%,48% 65%,60% 65%,60% 0,72% 0,72% 45%,84% 45%,84% 25%,100% 25%,100% 100%,0 100%);
+}
+:root[data-radio-skin] .player header{gap:5px}
+:root[data-radio-skin] button{border:1px solid #596164;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff17,inset 0 -1px 0 #0008,0 1px 2px #0008}
+:root[data-radio-skin] button.active,:root[data-radio-skin] button[aria-pressed=true]{border-color:var(--skin-accent);box-shadow:inset 0 0 0 1px #0008,inset 0 -2px 0 var(--skin-accent),0 0 5px #0005}
+:root[data-radio-skin] .station .tune,:root[data-radio-skin] .station .star{border:0;box-shadow:none;background:none}
+:root[data-radio-skin] .player .crt,:root[data-radio-skin] .player .lcd,:root[data-radio-skin] #stations{
+ border:1px solid #596164;box-shadow:inset 0 0 0 1px #080b0d,inset 0 1px 3px #0007;border-radius:5px;
+}
+:root[data-radio-skin] .player .crt{background:var(--skin-display)}
+:root[data-radio-skin] .player .meters{background:none;border:0;box-shadow:none;padding:0}
+:root[data-radio-skin] .meters canvas{border:0;background:transparent}
+:root[data-radio-skin] .lcd{font-family:Arial,sans-serif}
+:root[data-radio-skin] #stationName{color:#f5f2ee;font-weight:700}
+:root[data-radio-skin] #songTitle{color:#f5f2eed9}
+:root[data-radio-skin] #status{color:var(--skin-accent)}
+:root[data-radio-skin] .station{margin:2px 3px;min-height:38px;border:1px solid #596164;border-radius:5px;background:var(--skin-key)}
+:root[data-radio-skin] .station.selected{border-color:var(--skin-accent);background:var(--skin-lit);color:#f5f2ee}
+:root[data-radio-skin] .station .tune{font-family:Arial,sans-serif}
+:root[data-radio-skin] .station img{border-radius:4px}
+:root[data-radio-skin] .playlist .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+:root[data-radio-skin] .playlist h2{color:#f5f2eed9;font-weight:500;letter-spacing:1px}
+:root[data-radio-skin] .playlist input{font-family:Arial,sans-serif;border:1px solid #596164}
+:root[data-radio-skin] #stations{padding:3px;scrollbar-color:#929a9d #141719;scrollbar-width:thin}
+:root[data-radio-skin] .transport button{line-height:1.15}
+:root[data-radio-skin] .player>.readout{overflow:visible}
+:root[data-radio-skin] .player .readout .vol{container-type:normal;min-height:36px}
+:root[data-radio-skin] .player .readout .knob{width:clamp(28px,10cqi,54px);max-width:100%;max-height:none}
+:root[data-radio-skin] .lcd .now>div{font-size:clamp(13px,3.8cqi,19px);grid-template-rows:1.25em 1.2em 1.2em}
+:root[data-radio-skin] .readout .lcd{padding:7px}
+:root[data-radio-skin] .player header{height:auto;min-height:34px}
+:root[data-radio-skin] .player header button{height:34px;min-height:34px;min-width:36px;font-size:12px}
+:root[data-radio-skin] .player header h1{font-size:clamp(13px,3.5cqi,20px)}
+/* Standard and TV: artwork + metadata row, horizontal 2:1 meters. */
+:root[data-radio-mode="standard"] .player,:root[data-radio-mode="tv"] .player{
+ grid-template-columns:clamp(60px,23cqi,115px) minmax(0,1fr);
+ grid-template-areas:"head head" "crt readout" "meters meters" "transport transport";
+ grid-template-rows:auto auto auto auto;gap:6px;align-items:center;
+}
+:root[data-radio-mode="standard"] .player>.crt,:root[data-radio-mode="tv"] .player>.crt{height:auto;aspect-ratio:1}
+:root[data-radio-mode="standard"] .player>.readout,:root[data-radio-mode="tv"] .player>.readout{height:auto;grid-template-rows:auto auto;align-content:center}
+:root[data-radio-mode="standard"] .player>.meters,:root[data-radio-mode="tv"] .player>.meters{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:6px;height:auto;align-items:center;
+}
+:root[data-meter-shape="rect"] .meters canvas{aspect-ratio:2;width:100%;height:auto;max-height:none;object-fit:contain}
+:root[data-radio-mode="standard"] .transport button{min-height:34px;font-size:15px}
+:root[data-radio-mode="standard"] .transport :is(#eqToggle,#listToggle,#shuffle,#add){min-height:24px;font-size:11px}
+@media(orientation:portrait){
+ :root[data-radio-mode="standard"] .player{
+   grid-template-columns:minmax(0,1fr) clamp(54px,16cqi,82px) minmax(0,1fr);
+   grid-template-areas:"head head head" "leftmeter crt rightmeter" "readout readout readout" "transport transport transport";
+ }
+ :root[data-radio-mode="standard"] .player>.meters{display:contents}
+ :root[data-radio-mode="standard"] #leftMeter{grid-area:leftmeter}
+ :root[data-radio-mode="standard"] #rightMeter{grid-area:rightmeter}
+ :root[data-radio-mode="standard"] .player>.crt{grid-area:crt}
+ :root[data-radio-mode="standard"] .readout .lcd{text-align:center}
+ :root[data-radio-mode="standard"] .readout .vol{grid-template-columns:1fr 54px 1fr;grid-template-areas:"label knob out";grid-template-rows:auto}
+}
+:root[data-radio-mode="tv"] .player header{min-height:48px}
+:root[data-radio-mode="tv"] .player header button{height:48px;min-height:48px;min-width:52px;font-size:16px}
+:root[data-radio-mode="tv"] .player header h1{font-size:clamp(19px,4cqi,30px)}
+:root[data-radio-mode="tv"] .lcd .now>div{font-size:clamp(16px,4cqi,27px)}
+:root[data-radio-mode="tv"] .player>.meters{gap:8px;max-width:728px;width:100%;justify-self:center}
+:root[data-radio-mode="tv"] .station,:root[data-radio-mode="tv"] .station button{min-height:56px}
+/* Automotive: large horizontally arranged meter pair and metadata.
+   Preserve the functional list and management controls underneath or alongside. */
+:root[data-radio-mode="automotive"] .player{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"head head" "crt meters" "readout readout" "transport transport";
+ grid-template-rows:auto auto auto auto;align-items:center;gap:6px;
+}
+:root[data-radio-mode="automotive"] .player>.crt{height:auto;width:min(100%,160px);justify-self:center;aspect-ratio:1}
+:root[data-radio-mode="automotive"] .player>.meters{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:5px;height:auto}
+:root[data-meter-shape="round"] .meters canvas{aspect-ratio:1;width:100%;height:auto;max-height:none}
+:root[data-radio-mode="automotive"] .player>.readout{height:auto;grid-template-columns:minmax(0,1fr) minmax(80px,.45fr);grid-template-areas:"lcd vol";grid-template-rows:auto;align-items:center}
+:root[data-radio-mode="automotive"] .player header{min-height:48px}
+:root[data-radio-mode="automotive"] .player header button{height:48px;min-height:48px;min-width:48px;font-size:14px}
+:root[data-radio-mode="automotive"] .player header h1{font-size:clamp(15px,4cqi,24px)}
+:root[data-radio-mode="automotive"] .lcd .now>div{font-size:clamp(15px,4cqi,24px)}
+:root[data-radio-mode="automotive"] .station,:root[data-radio-mode="automotive"] .station button{min-height:48px}
+@media(orientation:landscape) and (min-width:560px){
+ :root[data-radio-mode="automotive"] #deck:not(:has(.playlist[hidden])){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ :root[data-radio-mode="automotive"] .left{grid-template-rows:auto auto;align-content:start}
+}
+@media(orientation:landscape) and (max-height:500px){
+ :root[data-radio-mode="standard"] .player>.meters{width:100%;max-width:320px;justify-self:center}
+ :root[data-radio-mode="standard"] .player>.readout{gap:2px}
+ :root[data-radio-mode="standard"] .player .readout .knob{width:36px}
+ :root[data-radio-mode="standard"] .left{grid-template-rows:auto auto;align-content:start}
+ :root[data-radio-mode="automotive"] .player>.crt{width:min(100%,96px)}
+ :root[data-radio-mode="automotive"] .player>.meters{max-width:230px;justify-self:center}
+ :root[data-radio-mode="automotive"] .player .readout .knob{width:40px}
+}

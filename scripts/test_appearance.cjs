@@ -42,3 +42,14 @@ test('layout and palette settings persist independently without reloading the do
  window.innerWidth=384;window.innerHeight=854;listeners.resize();
  assert.equal(document.documentElement.dataset.radioMode,'standard');assert.equal(store.get('amiganradio.layout.v1'),'auto');
 });
+
+test('native meter shapes follow profile and panoramic automotive viewport',()=>{
+ const {meterShape,rectPoint}=require('../public/radio-skins.js');
+ assert.equal(meterShape('standard',390,844),'rect');
+ assert.equal(meterShape('tv',1920,1080),'rect');
+ assert.equal(meterShape('automotive',1000,600),'round');
+ assert.equal(meterShape('automotive',1200,400),'rect');
+ const low=rectPoint(0,.96),high=rectPoint(1,.96);
+ assert.ok(low[0]<100&&high[0]>100);assert.ok(Math.abs(low[1]-high[1])<.00001);
+ assert.deepEqual(rectPoint(-1,.96),low);assert.deepEqual(rectPoint(2,.96),high);
+});

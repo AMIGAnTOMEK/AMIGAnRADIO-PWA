@@ -79,6 +79,9 @@
     if(d){
       d.documentElement.dataset.radioMode=resolved;
       d.documentElement.dataset.radioModePreference=modePref;
+      const shape=meterShape(resolved,root.innerWidth,root.innerHeight);
+      d.documentElement.dataset.meterShape=shape;
+      for(const id of ['leftMeter','rightMeter']){const c=d.getElementById(id);if(c&&typeof c.getContext==='function'){const width=shape==='rect'?480:512,height=shape==='rect'?240:512;if(c.width!==width)c.width=width;if(c.height!==height)c.height=height;}}
       const select=d.getElementById('appearanceMode');if(select)select.value=modePref;
     }
     if(save)write(modeKey,modePref);
@@ -118,7 +121,41 @@
     arc(89,-150,111,'#D8E0E2',1.3,100,100);arc(90,35,110,'#B9BFC1',1,100,100);
     faces.set(canvas,{id:s.id,label,bitmap});return bitmap;
   }
+  // Native HiFiRectMeter: 2:1 glass face, same normalized dBFS input.
+  const rectPoint=(value,r)=>{const a=(-155+130*Math.max(0,Math.min(1,value)))*Math.PI/180;return [100+Math.cos(a)*85*r,86+Math.sin(a)*65*r]};
+  const meterShape=(profile,width,height)=>profile==='automotive'&&!(width>=800&&height>0&&width>height*2.3)?'round':'rect';
+  const rectFaces=new WeakMap();
+  function drawRectMeter(canvas,value,label){
+    const c=canvas.getContext('2d');if(!c)return;
+    const s=get(),w=canvas.width,h=canvas.height;if(!w||!h)return;
+    let old=rectFaces.get(canvas);
+    if(!old||old.id!==s.id||old.label!==label){
+      const bitmap=canvas.ownerDocument.createElement('canvas');bitmap.width=480;bitmap.height=240;
+      const b=bitmap.getContext('2d');b.scale(2.4,2.4);
+      const tone=v=>tint(v,s,true);
+      const rect=(x,y,X,Y,r,fill)=>{b.beginPath();if(b.roundRect)b.roundRect(x,y,X-x,Y-y,r);else b.rect(x,y,X-x,Y-y);b.fillStyle=fill;b.fill()};
+      const line=(p,q,col,width)=>{b.beginPath();b.moveTo(...p);b.lineTo(...q);b.lineWidth=width;b.lineCap='round';b.strokeStyle=tone(col);b.stroke()};
+      const text=(v,x,y,sz,col)=>{b.fillStyle=tone(col);b.font='bold '+sz+'px Arial,sans-serif';b.textAlign='center';b.textBaseline='alphabetic';b.fillText(v,x,y)};
+      const gradient=(g,colors,stops)=>{colors.forEach((v,i)=>g.addColorStop(stops[i],tone(v)));return g};
+      rect(0,0,200,100,5,tone('#080A0B'));
+      rect(1,1,199,99,5,gradient(b.createLinearGradient(0,0,180,100),['#F1F4F5','#62696D','#DDE1E3','#34383B','#BFC6C9'],[0,.26,.49,.73,1]));
+      rect(3.2,3.2,196.8,96.8,4,tone('#181A1B'));rect(5,5,195,95,3,tone('#746044'));
+      rect(6,6,194,94,2.5,gradient(b.createRadialGradient(100,45,0,100,45,115),['#FFF5CE','#FFE3AD','#E1AB64','#9C6535'],[0,.42,.77,1]));
+      for(let i=0;i<80;i++){const v=i/80;line(rectPoint(v,.88),rectPoint((i+1)/80,.88),v>=.875?'#AA2E22':'#493523',1)}
+      for(let i=0;i<=20;i++){const v=i/20,major=i%5===0,col=v>=.875?'#AA2E22':'#39271B';line(rectPoint(v,major?.77:.82),rectPoint(v,.96),col,major?1.3:.65);if(major){const [x,y]=rectPoint(v,1.08);text(String(i*2-40),x,y+2.6,9,col)}}
+      text('VU · dBFS',100,59,10,'#39271B');text(label,100,73,9,'#39271B');
+      rect(6,90,194,94,1,tone('#2B241D'));const glass=b.createLinearGradient(0,6,0,42);glass.addColorStop(0,'#ffffff35');glass.addColorStop(1,'transparent');rect(6,6,194,42,2.5,glass);
+      old={id:s.id,label,bitmap};rectFaces.set(canvas,old);
+    }
+    const a=col=>tint(col,s),[x,y]=rectPoint(Math.max(0,Math.min(1,Number(value)||0)),.96);
+    const scale=Math.min(w/200,h/100);
+    c.save();c.clearRect(0,0,w,h);c.translate((w-200*scale)/2,(h-100*scale)/2);c.scale(scale,scale);c.drawImage(old.bitmap,0,0,200,100);
+    const line=(x0,y0,x1,y1,color,width)=>{c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineWidth=width;c.lineCap='round';c.strokeStyle=color;c.stroke()};
+    const dot=(r,color)=>{c.beginPath();c.arc(100,86,r,0,Math.PI*2);c.fillStyle=color;c.fill()};
+    line(101,87,x+1,y+1,a('#503320')+'59',1.6);line(100,86,x,y,a('#682712'),1.25);line(100,86,x,y,a('#DA9A58'),.45);dot(3.7,a('#78420D'));dot(2.6,a('#F2BE66'));c.restore();
+  }
   function drawMeter(canvas,value,label){
+    if(canvas?.ownerDocument?.documentElement?.dataset.meterShape==='rect')return drawRectMeter(canvas,value,label);
     if(!canvas)return;const c=canvas.getContext('2d');if(!c)return;
     const w=canvas.width,h=canvas.height,size=Math.min(w,h);if(size<=0)return;
     const s=get(),a=col=>tint(col,s),angle=(-148+116*Math.max(0,Math.min(1,Number(value)||0)))*Math.PI/180;
@@ -148,7 +185,7 @@
     for(const n of nodes){if(n===from)continue;const r=n.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,main=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);if(main<2)continue;const s=main+cross*3;if(s<score){score=s;best=n}}
     if(best){e.preventDefault();e.stopPropagation();best.focus();}
   }
-  const api={skins,modes,apply,applyMode,resolveMode,normalizeMode,normalizeSkin,drawMeter,get,metal,tint};
+  const api={skins,modes,apply,applyMode,resolveMode,normalizeMode,normalizeSkin,meterShape,rectPoint,drawMeter,get,metal,tint};
   root.RadioSkin=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root.document){
@@ -157,7 +194,7 @@
     if(button)button.addEventListener('click',()=>apply(skins[(skins.indexOf(get())+1)%skins.length].id));
     if(palette)palette.addEventListener('change',()=>apply(palette.value));
     if(layout)layout.addEventListener('change',()=>applyMode(layout.value));
-    root.addEventListener('resize',()=>{if(modePref==='auto')applyMode('auto',false)});
+    root.addEventListener('resize',()=>applyMode(modePref,false));
     root.matchMedia?.('(pointer: coarse)').addEventListener?.('change',()=>{if(modePref==='auto')applyMode('auto',false)});
     d.addEventListener('keydown',tvKeys,true);
   }
