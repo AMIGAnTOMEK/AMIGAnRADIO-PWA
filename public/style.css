@@ -709,3 +709,29 @@ body{height:100vh;height:100dvh;overflow:hidden}
 #settings .settingsFooter{border-top:1px solid #596164;background:var(--skin-panel)}
 :root[data-radio-skin] #settings .settingsDone{display:block;width:100%;margin:0;min-height:36px}
 :root[data-radio-mode="automotive"] #settings .settingsDone,:root[data-radio-mode="tv"] #settings .settingsDone{min-height:48px}
+
+/* Narrow-window correction: the player and EQ must contribute their full
+   intrinsic block height before the library starts. Never shrink a track
+   containing overflow:visible. Keep split desktop/landscape panes unchanged. */
+@media(max-width:699px) and (orientation:portrait),(max-width:559px){
+ :root[data-radio-skin] #deck{
+   grid-template-areas:"masthead" "playerpane" "library";
+   grid-template-columns:minmax(0,1fr);
+   grid-template-rows:max-content max-content minmax(230px,1fr);
+   overflow-y:auto;overflow-x:hidden;align-content:start;
+ }
+ :root[data-radio-skin][data-content-view="media"] #deck{
+   grid-template-rows:max-content max-content minmax(315px,1fr);
+ }
+ :root[data-radio-skin] #deck>.left{
+   grid-template-rows:max-content max-content;
+   min-height:max-content;max-height:none;overflow:visible;
+   align-content:start;
+ }
+ :root[data-radio-skin][data-content-view="radio"] #deck:has(#playlist[hidden]),
+ :root[data-radio-skin][data-content-view="media"] #deck:has(#mediaPanel[hidden]){
+   grid-template-areas:"masthead" "playerpane";
+   grid-template-rows:max-content max-content;
+ }
+ :root[data-radio-skin] #deck>.playlist{overflow:auto;min-height:0}
+}

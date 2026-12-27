@@ -97,3 +97,11 @@ test('Options backdrop geometry and fixed close footer',()=>{
  assert.ok(html.includes('class="settingsHeader"'));assert.ok(html.includes('class="settingsScroll"'));
  assert.ok(html.includes('class="settingsFooter"><button class="settingsDone"'));
 });
+
+test('narrow deck reserves the intrinsic player and EQ height before the library',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../public/style.css'),'utf8');
+ const fix=css.slice(css.indexOf('/* Narrow-window correction:'));
+ assert.ok(fix.includes('grid-template-rows:max-content max-content minmax(230px,1fr)'));
+ assert.ok(fix.includes('grid-template-rows:max-content max-content minmax(315px,1fr)'));
+ assert.ok(fix.includes('min-height:max-content;max-height:none;overflow:visible'));
+});

@@ -13,3 +13,6 @@ Replaced the legacy round web knob with native HiFiVolume style: 24 horizontal g
 
 ## Native 2.0 ergonomic fixes (27.12.2026)
 Port of native commits 34a7adedae6e5819a5af3aa2b52bdbbdf73650fd, 5920f7e1a3bf59e9498a99670ccf168a218d2700 and 54532f883ecbddec315ec266e149fcfe528d4ba0: direct tap and absolute horizontal drag on the volume segment track, 1% resolution, ±5% retained; Automotive radio list 80 CSS px rows, 64 px picons, 24 px text, 48 px favorite hit area and 28 px star, broadcaster selector 20 px and 48 px minimum height (native select popup geometry depends on browser). Media rows, Standard and TV list sizes unchanged. Options close on a complete outside pointer gesture, top X and fixed bottom Close remain visible while only content scrolls. No test/build/publication run. Existing PUBLISH_VERSION remains unchanged.
+
+## Narrow browser correction
+User screenshot (27.12): narrow window showed the EQ underneath the station list because the deck's middle grid track could shrink while its child overflow was visible. Reserve intrinsic player+EQ height and scroll the outer deck; apply to single-column narrow layouts (including landscape below 560 px), leave split panes unchanged. Direct file:// is not a valid installation/test origin: use localhost HTTP or HTTPS. Source fix only; not visually verified or built.
