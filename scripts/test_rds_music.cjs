@@ -447,12 +447,12 @@ test('0.1.93 large broadcaster groups never use Worker routes',()=>{
  for(const row of entries){const x=sandbox.broadcasterSource({name:row.name,url:row.url});assert.equal(x.type,'orb-rmf',row.name);assert.equal(x.alias,row.alias);assert.equal(x.orbId,row.orbId);assert.equal(sandbox.workerId082(row),null);assert.notEqual(sandbox.broadcasterSource({...row,url:'https://example.test/other'})?.type,'orb-rmf');}
  });
 
-test('0.1.95 film chart programme marker is not a track; progressive age remains bounded',()=>{
+test('0.1.95 film chart programme marker is not a track; timestamp does not alter display',()=>{
  const now=Date.parse('2026-12-10T13:40:00Z');
  const x=sandbox.broadcasterSource({name:'RMF - Lista Przebojów Muzyki Filmowej RMF Classic',url:'https://rs103-krk.rmfstream.pl/rmf_top3'});
  const j={alias:x.alias,stationId:x.orbId,updated:now/1000-60,title:'Lista Przebojów Muzyki Filmowej - ZLPMF11'};
  assert.equal(sandbox.parseBroadcaster(x,j,now).kind,'programme');assert.equal(sandbox.parseBroadcaster(x,{...j,title:'ZLPMF11 - Lista Przebojów Muzyki Filmowej'},now).title,'Lista Przebojów Muzyki Filmowej');assert.equal(sandbox.parseBroadcaster(x,{...j,title:'Lumière - Lorien Testard'},now).kind,undefined);
- assert.equal(sandbox.parseBroadcaster(x,{...j,updated:now/1000-601},now).title,j.title);
+ assert.equal(sandbox.parseBroadcaster(x,{...j,updated:now/1000-601},now).title,'Lista Przebojów Muzyki Filmowej');
  const p=sandbox.broadcasterSource({name:'RMF Rock progresywny',url:'https://rs103-krk.rmfstream.pl/rmf_rock_progresywny'});
  assert.equal(sandbox.parseBroadcaster(p,{alias:p.alias,stationId:p.orbId,updated:now/1000-601,title:'Duel With The Devil - Transatlantic'},now).title,'Duel With The Devil - Transatlantic');
 });
