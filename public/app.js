@@ -808,7 +808,7 @@ function parseTubaMusic(data){
  // First entry is the latest reported song; it may persist during speech/jingles.
  const entry=Array.isArray(data)?data[0]:null;
  const artist=cleanRds(entry?.artist_name),track=cleanRds(entry?.song_title);
- return artist&&track?artist+' – '+track:'';
+ return [artist,track].filter(Boolean).join(' – ');
 }
 function safeRevmaManifest(url,mount){
  try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.endsWith('.rcs.revma.com')&&u.pathname.startsWith('/'+mount+'/')&&/\.m3u8$/i.test(u.pathname);}catch{return false;}

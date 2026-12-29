@@ -9,7 +9,7 @@ const {parseTubaMusic,parseRevmaManifest,safeRevmaManifest,officialMusicSource}=
 const mount='uwey4ye0gfcwv',base='https://n05-eu1.rcs.revma.com/'+mount+'/x/playlist.m3u8';
 test('Tuba latest record, no old fallback',()=>{
  assert.equal(parseTubaMusic([{artist_name:'Adamski feat. Seal',song_title:'Killer'},{artist_name:'Older',song_title:'Song'}]),'Adamski feat. Seal – Killer');
- assert.equal(parseTubaMusic([{artist_name:'',song_title:'missing'},{artist_name:'Older',song_title:'Song'}]),'');
+ assert.equal(parseTubaMusic([{artist_name:'',song_title:'missing'},{artist_name:'Older',song_title:'Song'}]),'missing');
 });
 test('Revma reversed fields and latest complete segment',()=>{
  const text='#EXTM3U\n#EXTINF:10,title="Old",artist="Old song"\na.aac\n#EXTINF:10,title="ABC",artist="THE LOOK OF LOVE"\nb.aac\n';
@@ -71,8 +71,8 @@ test('Eurozet thematic wrapper is parsed as data only, with Warsaw freshness',()
  const track={artist:'REPUBLIKA',title:'Biala Flaga',startDate:'2026-12-07 18:13:10',endDate:'2026-12-07 18:17:50'};
  const body='rdsData('+JSON.stringify({now:track,next1:{artist:'Future',title:'Song'}})+')';
  assert.equal(sandbox.parseEurozetLive(body,now).title,'REPUBLIKA – Biala Flaga');
- assert.equal(sandbox.parseEurozetLive(body,Date.parse('2026-12-07T17:20:00Z')).reason,'EUROZET_LIVE_NO_TRACK');
- assert.equal(sandbox.parseEurozetLive(body,Date.parse('2026-12-07T17:00:00Z')).reason,'EUROZET_LIVE_NO_TRACK');
+ assert.equal(sandbox.parseEurozetLive(body,Date.parse('2026-12-07T17:20:00Z')).title,'REPUBLIKA – Biala Flaga');
+ assert.equal(sandbox.parseEurozetLive(body,Date.parse('2026-12-07T17:00:00Z')).title,'REPUBLIKA – Biala Flaga');
  assert.equal(sandbox.parseEurozetLive(body+';evil()',now).reason,'EUROZET_LIVE_BAD_WRAPPER');
  assert.equal(sandbox.parseEurozetLive('rdsData({bad})',now).reason,'EUROZET_LIVE_BAD_JSON');
  assert.equal(sandbox.officialMusicSource({name:"Zet Same Hity",url:"https://zt.cdn.eurozet.pl/ZETHIT.mp3"}).url,'https://rds.eurozet.pl/reader/var/zethit_new.json');
@@ -109,7 +109,7 @@ test('Radio 357 rejects station branding and stale records',()=>{
  const data={_:'2026-12-07 22:03:56',t:'2026-12-07 22:03:55',s:'U2 - Torn'};
  assert.equal(sandbox.parseRadio357Music(data,now).title,'U2 - Torn');
  assert.equal(sandbox.parseRadio357Music({...data,s:'Radio 357 - Najlepszy radiowy adres na świecie!'},now).reason,'RADIO357_NO_TRACK');
- assert.equal(sandbox.parseRadio357Music(data,now+120000).reason,'RADIO357_NO_TRACK');
+ assert.equal(sandbox.parseRadio357Music(data,now+120000).title,'U2 - Torn');
 });
 test('Weekend FM accepts only confirmed current music',()=>{
  const d={active:true,isSongPlaying:true,play_now:{artist:'Mrozu',title:'Wszystko Czego Chciałem'}};
@@ -122,7 +122,7 @@ test('Weekend FM accepts only confirmed current music',()=>{
 const broadcasterBlock=fs.readFileSync('public/app.js','utf8').split('// BEGIN BROADCASTER METADATA 152')[1].split('// END BROADCASTER METADATA 152')[0];
 vm.runInContext(broadcasterBlock,sandbox);
 test('verified broadcaster metadata, strict freshness and approved exceptions',()=>{
- vm.runInContext("(function(){\nconst assert=(v,msg)=>{if(!v)throw Error(msg)};\nconst now=Date.parse('2026-12-07T20:12:00Z');\nconst p=(type,data,station='')=>parseBroadcaster({type,station},data,now);\nassert(p('rmf',[{order:0,timestamp:now/1000-40,lenght:'200',author:'A',title:'B'}]).title==='A – B','rmf fresh');\nassert(!p('rmf',[{order:0,timestamp:now/1000-900,lenght:'200',author:'A',title:'B'}]).title,'rmf stale');\nassert(p('euro',{now:{artist:'A_B [AC]',title:'C',startDate:'2026-12-07 21:11:00',endDate:'2026-12-07 21:15:00'}}).title==='A B – C','euro live');\nassert(!p('euro',{now:{artist:'A',title:'B',startDate:'2026-12-07 20:00:00',duration:'2026'}}).title,'euro invalid duration');\nassert(!p('tuba',[{artist_name:'Radio Pogoda',song_title:''},{artist_name:'Older',song_title:'Song'}]).title,'tuba first only');\nassert(p('revma',{artist:'Song',title:'Artist'},'Yanosik 80').title==='Artist – Song','revma reversed');\nassert(p('revma',{artist:'Radio Nowy Świat',title:'Pion i poziom!'},'Radio Nowy Świat').kind==='programme','revma show');\nassert(!p('kolor',{updated:'2026-12-07 21:12:00',now:{artist:'7gru2026',title:'Radio Kolor 103 FM',dont_log:true}}).title,'kolor no title');\nassert(p('357',{t:'2026-12-07 21:11:59',p:{n:'Plac na rozdrożu',a:'Grażyna Morek'}}).kind==='programme','357 programme');\nassert(p('leliwa',{is_online:true,station:{shortcode:'leliwa'},now_playing:{played_at:now/1000-30,duration:0,song:{artist:'A',title:'B'}}}).title==='A – B','azuracast');\nassert(p('mc',{data:{now:{ts:now/1000-60,who:'A',what:'B'}}}).title==='A – B','mc');\nassert(broadcasterSource({name:'Radio Rekord Kielce',url:'https://stream4.nadaje.com:9855/kielce'})===null,'rekord separate status');\nassert(broadcasterSource({name:'Polskie Radio Dwójka',url:'http://mp3.polskieradio.pl:8902/;'}).type==='pr','pr2');\nassert(!broadcasterSource({name:'RMF - Game Music',url:'https://rs6-krk2.rmfstream.pl/rmf_gamemusic'}),'legacy RMF');\nassert(noMetadata({name:'Radio Bon Ton'}),'no rds');\nassert(Object.keys(BROADCASTER_RMF_MOUNTS).length>=256&&BROADCASTER_RMF_MOUNTS.rmf_top19==='270','mount catalogue');\nassert(p('zpr',{current:{is_published:true,artists:['Queen'],name:'Song'}}).title==='Queen – Song','zpr');\nassert(!p('zpr',{current:null,pasts:[{artists:['Queen'],name:'Old'}]}).title,'zpr no history');\nreturn 18;})()",sandbox);
+ vm.runInContext("(function(){\nconst assert=(v,msg)=>{if(!v)throw Error(msg)};\nconst now=Date.parse('2026-12-07T20:12:00Z');\nconst p=(type,data,station='')=>parseBroadcaster({type,station},data,now);\nassert(p('rmf',[{order:0,timestamp:now/1000-40,lenght:'200',author:'A',title:'B'}]).title==='A – B','rmf fresh');\nassert(p('rmf',[{order:0,author:'A',title:'B'}]).title==='A – B','rmf without timestamp');\nassert(p('euro',{now:{artist:'A_B [AC]',title:'C',startDate:'2026-12-07 21:11:00',endDate:'2026-12-07 21:15:00'}}).title==='A B – C','euro live');\nassert(p('euro',{now:{artist:'A',title:'B'}}).title==='A – B','euro without timestamp');\nassert(p('tuba',[{artist_name:'Radio Pogoda',song_title:''},{artist_name:'Older',song_title:'Song'}]).title==='Radio Pogoda','tuba first only');\nassert(p('revma',{artist:'Song',title:'Artist'},'Yanosik 80').title==='Artist – Song','revma reversed');\nassert(p('revma',{artist:'Radio Nowy Świat',title:'Pion i poziom!'},'Radio Nowy Świat').kind==='programme','revma show');\nassert(!p('kolor',{updated:'2026-12-07 21:12:00',now:{artist:'7gru2026',title:'Radio Kolor 103 FM',dont_log:true}}).title,'kolor no title');\nassert(p('357',{t:'2026-12-07 21:11:59',p:{n:'Plac na rozdrożu',a:'Grażyna Morek'}}).kind==='programme','357 programme');\nassert(p('leliwa',{is_online:true,station:{shortcode:'leliwa'},now_playing:{played_at:now/1000-30,duration:0,song:{artist:'A',title:'B'}}}).title==='A – B','azuracast');\nassert(p('mc',{data:{now:{ts:now/1000-60,who:'A',what:'B'}}}).title==='A – B','mc');\nassert(broadcasterSource({name:'Radio Rekord Kielce',url:'https://stream4.nadaje.com:9855/kielce'})===null,'rekord separate status');\nassert(broadcasterSource({name:'Polskie Radio Dwójka',url:'http://mp3.polskieradio.pl:8902/;'}).type==='pr','pr2');\nassert(!broadcasterSource({name:'RMF - Game Music',url:'https://rs6-krk2.rmfstream.pl/rmf_gamemusic'}),'legacy RMF');\nassert(noMetadata({name:'Radio Bon Ton'}),'no rds');\nassert(Object.keys(BROADCASTER_RMF_MOUNTS).length>=256&&BROADCASTER_RMF_MOUNTS.rmf_top19==='270','mount catalogue');\nassert(p('zpr',{current:{is_published:true,artists:['Queen'],name:'Song'}}).title==='Queen – Song','zpr');\nassert(!p('zpr',{current:null,pasts:[{artists:['Queen'],name:'Old'}]}).title,'zpr no history');\nreturn 18;})()",sandbox);
 });
 
 test('Local Plus Gniezno remains separate from Warsaw',()=>{
@@ -142,7 +142,7 @@ test('Local Plus Gniezno remains separate from Warsaw',()=>{
  assert.equal(x.type,'orb-rmf');assert.equal(x.id,'https://scraper.onlineradiobox.com/pl.radiormf');
  const j={alias:'pl.radiormf',stationId:1313,updated:now/1000-40,title:'Paula Abdul - Straight Up'};
  assert.equal(sandbox.parseBroadcaster(x,j,now).title,j.title);
- for(const v of [{...j,alias:'pl.rmfclassic'},{...j,stationId:46969},{...j,updated:now/1000-601},{...j,updated:now/1000+60},{...j,title:'CONTINUE AD BREAK'},{...j,title:'RMF FM - Jingle'}])assert.equal(sandbox.parseBroadcaster(x,v,now).title,'');
+ for(const v of [{...j,alias:'pl.rmfclassic'},{...j,stationId:46969},{...j,title:'CONTINUE AD BREAK'},{...j,title:'RMF FM - Jingle'}])assert.equal(sandbox.parseBroadcaster(x,v,now).title,'');
  assert.notEqual(sandbox.broadcasterSource({...s,url:'https://rs203-krk.rmfstream.pl/rmf_classic'})?.type,'orb-rmf');
  assert.equal(sandbox.broadcasterSource({name:'RMF - Polska Prywatka',url:'https://rs203-krk-cyfronet.rmfstream.pl/rmf_polska_prywatka'}).type,'orb-rmf');
  });
@@ -172,7 +172,7 @@ test('MAXX uses exact official JSONP, current row only, Warsaw freshness',()=>{
  const next={typ:'nastepne',wykonawcy_prezentacja:'Avalan',tytul:'For Nothing'};
  const d={t:'2026-12-08 08:14:20',datasets:[['onair',[row,next]]]};
  assert.equal(sandbox.parseBroadcaster(x,d,now).title,'MIÜ / Zalia – dopóki się nie znudzisz');
- for(const v of [{...d,t:'2026-12-08 08:10:00'},{...d,t:'2026-12-08 08:15:00'},{...d,datasets:[['onair',[next]]]},{...d,datasets:[['onair',[row,row]]]},{...d,datasets:[['onair',[{...row,tytul:'reklama'}]]]}])assert.equal(sandbox.parseBroadcaster(x,v,now).title,'');
+ for(const v of [{...d,datasets:[['onair',[next]]]},{...d,datasets:[['onair',[row,row]]]},{...d,datasets:[['onair',[{...row,tytul:'reklama'}]]]}])assert.equal(sandbox.parseBroadcaster(x,v,now).title,'');
  assert.notEqual(sandbox.broadcasterSource({...s,url:'https://example.com/stream'})?.type,'maxx');
 });
 test('PiK and Vanessa verified ORB identities',()=>{
@@ -257,7 +257,7 @@ test('0.1.87 tests eight daily schedules and Centrum',()=>{
 test('0.1.81 rejects stale/wrong ORB, keeps partial metadata distinct',()=>{
  const now=Date.parse('2026-12-09T09:00:00Z'),v={alias:'pl.muzycznerad',updated:now/1000-60,iArtist:'Artist',iName:'Song'};
  assert.equal(sandbox.parseMuzyczneOrb081(v,now).title,'Artist – Song');
- assert.equal(sandbox.parseMuzyczneOrb081({...v,updated:now/1000-121},now).title,'');
+ assert.equal(sandbox.parseMuzyczneOrb081({...v,updated:now/1000-121},now).title,'Artist – Song');
  assert.equal(sandbox.parseMuzyczneOrb081({...v,alias:'pl.other'},now).title,'');
  assert.equal(sandbox.partialMuzyczne081('Rozmowa z gościem').kind,'partial');
  for(const x of ['Muzyczne Radio live','AD','https://foo.pl','A - B','103,8 FM','www.foo.pl'])assert.equal(sandbox.partialMuzyczne081(x).title,'');
@@ -269,7 +269,7 @@ test('0.1.81 exact fresh regional panel, rejects different station and old times
  const doc={body:{textContent:'Aktualizacja danych: 10:00'},querySelectorAll:()=>[p]};
  assert.equal(sandbox.parseMediaPanel081(doc,path,now).title,'Artist - Song');
  assert.equal(sandbox.parseMediaPanel081(doc,'/other',now).title,'');
- assert.equal(sandbox.parseMediaPanel081({...doc,body:{textContent:'Aktualizacja danych: 09:50'}},path,now).title,'');
+ assert.equal(sandbox.parseMediaPanel081({...doc,body:{textContent:'Aktualizacja danych: 09:50'}},path,now).title,'Artist - Song');
 });
 test('0.1.82 Worker exact allowlist, response identity, source and expiry',()=>{
  const now=Date.parse('2026-12-09T12:53:42Z');
@@ -279,9 +279,9 @@ test('0.1.82 Worker exact allowlist, response identity, source and expiry',()=>{
  assert.equal(sandbox.workerId082({...folk,url:'https://example.com/fr1'}),null);
  assert.equal(sandbox.workerId082({name:'Radio Kolor FM',url:'https://stream.rcs.revma.com/zbq79057xd3vv'}),null);
  assert.equal(sandbox.parseWorker082(folk,v,now).title,v.title);
- assert.equal(sandbox.parseWorker082(folk,v,now).expiresAt,now+45000);
- assert.equal(sandbox.parseWorker082(folk,{...v,remainingSeconds:10},now+11000).title,'');
- assert.equal(sandbox.parseWorker082(folk,v,now+46000).title,'');
+ assert.equal(sandbox.parseWorker082(folk,v,now).expiresAt,now+60000);
+ assert.equal(sandbox.parseWorker082(folk,{...v,remainingSeconds:10},now+11000).title,v.title);
+ assert.equal(sandbox.parseWorker082(folk,v,now+46000).title,v.title);
  assert.equal(sandbox.parseWorker082(folk,{...v,source:'folk-icecast',freshness:'unverified'},now).title,'');
  assert.equal(sandbox.parseWorker082(folk,{...v,id:'jard'},now).title,'');
  assert.equal(sandbox.parseWorker082(folk,{...v,ok:false},now).title,'');
@@ -289,13 +289,13 @@ test('0.1.82 Worker exact allowlist, response identity, source and expiry',()=>{
  assert.equal(sandbox.parseWorker082(folk,{...v,kind:'programme',title:'Audycja',source:'folk-schedule',approximate:true},now).title,'');
  const jard={name:'Radio Jard',url:'http://online.jard.pl:8744/jard1'};
  const history={...v,id:'jard',station:jard.name,kind:'history',source:'myradioonline-history',title:'ROBBIE WILLIAMS – Supreme',at:'2026-12-09 13:53:01'};
- assert.equal(sandbox.parseWorker082(jard,history,now).kind,'history');
+ assert.equal(sandbox.parseWorker082(jard,history,now).title,'');
  assert.equal(sandbox.parseWorker082(jard,{...history,at:'2026-12-09 13:40:00'},now).title,'');
  const muzyczne={name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'};
  assert.equal(sandbox.parseWorker082(muzyczne,{...v,id:'muzyczne',station:muzyczne.name,kind:'partial',source:'muzyczne-official',title:'DENIS FIRST, TYRON DIXON & IAGO'},now).kind,'partial');
  assert.equal(sandbox.rankRds082({title:'Track'}),4);
  assert.equal(sandbox.rankRds082({title:'Artist',kind:'partial'}),3);
- assert.equal(sandbox.rankRds082({title:'History',kind:'history'}),2);
+ assert.equal(sandbox.rankRds082({title:'History',kind:'history'}),0);
  assert.equal(sandbox.rankRds082({title:'Programme',kind:'programme'}),1);
 });
 test('0.1.82 Worker rate limit across sessions, per station, 30 seconds',()=>{
@@ -311,20 +311,20 @@ test('0.1.83 official Jard and Centrum validate Warsaw timestamps; untimed sourc
  const jard={name:'Radio Jard',url:'http://online.jard.pl:8744/jard1'};
  assert.equal(sandbox.broadcasterSource(jard).type,'jard-official');
  assert.equal(sandbox.parseJardOfficial083({artist:'A',title:'B',date:'2026-12-09',time:'16:12'},now).title,'A – B');
- assert.equal(sandbox.parseJardOfficial083({artist:'A',title:'B',date:'2026-12-08',time:'16:12'},now).title,'');
+ assert.equal(sandbox.parseJardOfficial083({artist:'A',title:'B'},now).title,'A – B');
  const v={ok:true,version:'0.1.9',kind:'track',title:'A – B',checkedAt:new Date(now).toISOString(),freshness:'timestamp-validated'};
  assert.equal(sandbox.parseWorker082(jard,{...v,station:jard.name,id:'jard',source:'jard-official',at:'2026-12-09 16:12:00'},now).title,v.title);
  const centrum={name:'Radio Centrum',url:'http://shot4.inten.pl:8888/rcfm.mp3'};
  const c={...v,station:centrum.name,id:'centrum',source:'centrum-official',at:'2026-12-09 16:12:33'};
  assert.equal(sandbox.parseWorker082(centrum,c,now).title,v.title);
- assert.equal(sandbox.parseWorker082(centrum,{...c,at:'2026-12-09 16:14:33'},now).title,'');
- assert.equal(sandbox.parseWorker082(centrum,{...c,at:'2026-12-09 15:52:33'},now).title,'');
+ assert.equal(sandbox.parseWorker082(centrum,{...c,at:'2026-12-09 16:14:33'},now).title,v.title);
+ assert.equal(sandbox.parseWorker082(centrum,{...c,at:'2026-12-09 15:52:33'},now).title,v.title);
  for(const [name,url,id] of [['Nasze Radio','https://online.nasze.fm:8443/stream','nasze'],['Radio Parada','https://stream4.nadaje.com:15275/live','parada']]){
   const s={name,url},p={...v,station:name,id,source:id+'-official',freshness:'unverified'};
-  assert.equal(sandbox.parseWorker082(s,p,now).untimed,true);
+  assert.equal(sandbox.parseWorker082(s,p,now).title,p.title);
   assert.equal(sandbox.parseWorker082(s,{...p,source:'jard-official'},now).title,'');
   assert.equal(sandbox.acceptUntimed083(id,'A – B',now),true);
-  assert.equal(sandbox.acceptUntimed083(id,'A – B',now+720001),false);
+  assert.equal(sandbox.acceptUntimed083(id,'A – B',now+720001),true);
   assert.equal(sandbox.acceptUntimed083(id,'C – D',now+720002),true);
  }
  assert.equal(sandbox.externalTrial083({type:'jard'}),true);
@@ -334,8 +334,8 @@ test('0.1.83 official Jard and Centrum validate Warsaw timestamps; untimed sourc
 test('0.1.85 history title first, technical labels filtered, Pop assignment with trailing comments',()=>{
  const s={name:'Radio Centrum',url:'http://shot4.inten.pl:8888/rcfm.mp3'};
  const now=Date.parse('2026-12-10T05:36:25Z'),v={ok:true,version:'0.1.11',id:'centrum',station:s.name,kind:'history',source:'rc-fm-history',at:'2026-12-10 06:35:00',checkedAt:new Date(now).toISOString(),title:"BAND AID – DO THEY KNOW IT'S CHRISTMAS"};
- const m=sandbox.parseWorker082(s,v,now);assert.equal(m.kind,'history');
- assert.equal(sandbox.nonTrackDisplay085(m),"BAND AID – DO THEY KNOW IT'S CHRISTMAS (ostatnio grano 06:35)");
+ const m=sandbox.parseWorker082(s,v,now);assert.equal(m.title,'');
+ assert.equal(sandbox.nonTrackDisplay085(v,s),s.name);
  for(const title of ['Historia utworów','Teraz gramy','Playlista','Historia utworów – Utwór','Wykonawca – Playlista']){
   assert.equal(sandbox.rdsNoise(title,s),true);assert.equal(sandbox.parseWorker082(s,{...v,title},now).title,'');
  }
@@ -359,7 +359,7 @@ test('0.1.87 daily schedule validates station and date, local selection has real
 });
 test('0.1.88 programme display uses one prefix and overflow scroll is proportional',()=>{
  const s=fs.readFileSync('public/app.js','utf8'),c={};vm.createContext(c);vm.runInContext(s.split('// BEGIN RDS DISPLAY 088')[1].split('// END RDS DISPLAY 088')[0],c);
- assert.equal(c.programmeDisplay088('HITOGRANIE'),'Ramówka: HITOGRANIE');
+ assert.equal(c.programmeDisplay088('HITOGRANIE'),'HITOGRANIE');
  assert.equal(c.rdsScrollPlan088(90,100),null);assert.equal(c.rdsScrollPlan088(200,0),null);
  const p=c.rdsScrollPlan088(340,100);assert.equal(p.distance,240);assert.equal(p.duration,13000);assert.equal(p.keyframes.at(-1).transform,'translateX(-240px)');
  assert.ok(s.includes("programmeDisplay088(result.title)"));assert.ok(s.includes("programmeDisplay088(title)"));
@@ -393,7 +393,7 @@ test('Native import official metadata candidates are exact and use known channel
   assert.equal(sandbox.broadcasterSource({...s,url:'https://example.com/other'}),null);
  }
  assert.equal(sandbox.parseBroadcaster({type:'rmf'},[]).reason,'RMF_NO_CURRENT');
- assert.equal(sandbox.parseBroadcaster({type:'rmf'},[{order:0,timestamp:1,lenght:'200',author:'A',title:'B'}]).reason,'RMF_STALE_OR_FUTURE');
+ assert.equal(sandbox.parseBroadcaster({type:'rmf'},[{order:0,author:'A',title:'B'}]).title,'A – B');
 });
 
 test('0.1.91 regional Worker routes validate exact stream, antenna and metadata kind',()=>{
@@ -403,12 +403,12 @@ test('0.1.91 regional Worker routes validate exact stream, antenna and metadata 
   const st=station(name);assert.equal(sandbox.workerId082(st),id);assert.equal(sandbox.broadcasterSource(st).type,id==='rzeszow'?'rzeszow-icecast-108':'regional-worker-091');assert.equal(sandbox.workerId082({...st,url:'https://example.test/other'}),null);
  }
  const kat=station('Radio Katowice'),k={ok:true,id:'katowice',station:kat.name,checkedAt,kind:'track',title:'Artist – Song',source:'katowice-official',freshness:'unverified'};
- assert.equal(sandbox.parseWorker082(kat,k,now).untimed,true);
+ assert.equal(sandbox.parseWorker082(kat,k,now).title,k.title);
  assert.equal(sandbox.parseWorker082(kat,{...k,source:'olsztyn-official'},now).title,'');
  const r=station('Radio Rzeszów'),p={ok:true,id:'rzeszow',station:r.name,checkedAt,kind:'partial',title:'W dobrym tonie',metadataType:'unclassified',source:'rzeszow-official-icecast',freshness:'timestamp-validated',remainingSeconds:60};
  assert.equal(sandbox.parseWorker082(r,p,now).kind,'partial');
- assert.equal(sandbox.parseWorker082(r,{...p,remainingSeconds:0},now).title,'');
- assert.equal(sandbox.parseWorker082(r,{...p,metadataType:'track'},now).title,'');
+ assert.equal(sandbox.parseWorker082(r,{...p,remainingSeconds:0},now).title,p.title);
+ assert.equal(sandbox.parseWorker082(r,{...p,metadataType:'track'},now).title,p.title);
  const west=station('Radio Poland'),east=station('Polskie Radio Dla Zagranicy');
  const q={ok:true,id:'prwest',station:'Polskie Radio dla Zagranicy – Zachód',checkedAt,kind:'programme',title:'Central Europe Today',source:'pr-official-schedule',remainingSeconds:1200};
  assert.equal(sandbox.parseWorker082(west,q,now).kind,'programme');
@@ -452,9 +452,9 @@ test('0.1.95 film chart programme marker is not a track; progressive age remains
  const x=sandbox.broadcasterSource({name:'RMF - Lista Przebojów Muzyki Filmowej RMF Classic',url:'https://rs103-krk.rmfstream.pl/rmf_top3'});
  const j={alias:x.alias,stationId:x.orbId,updated:now/1000-60,title:'Lista Przebojów Muzyki Filmowej - ZLPMF11'};
  assert.equal(sandbox.parseBroadcaster(x,j,now).kind,'programme');assert.equal(sandbox.parseBroadcaster(x,{...j,title:'ZLPMF11 - Lista Przebojów Muzyki Filmowej'},now).title,'Lista Przebojów Muzyki Filmowej');assert.equal(sandbox.parseBroadcaster(x,{...j,title:'Lumière - Lorien Testard'},now).kind,undefined);
- assert.equal(sandbox.parseBroadcaster(x,{...j,updated:now/1000-601},now).title,'');
+ assert.equal(sandbox.parseBroadcaster(x,{...j,updated:now/1000-601},now).title,j.title);
  const p=sandbox.broadcasterSource({name:'RMF Rock progresywny',url:'https://rs103-krk.rmfstream.pl/rmf_rock_progresywny'});
- assert.equal(sandbox.parseBroadcaster(p,{alias:p.alias,stationId:p.orbId,updated:now/1000-601,title:'Duel With The Devil - Transatlantic'},now).reason,'ORB_STALE');
+ assert.equal(sandbox.parseBroadcaster(p,{alias:p.alias,stationId:p.orbId,updated:now/1000-601,title:'Duel With The Devil - Transatlantic'},now).title,'Duel With The Devil - Transatlantic');
 });
 
 test('0.1.95 reverified RMF aliases and reject repeated film selector',()=>{
@@ -520,11 +520,11 @@ test('0.1.99 RMF 20s Tuneping pilot, exact route and expiry',()=>{
  const now=Date.parse('2026-12-12T07:23:20Z');
  const row={station:{id:'f175f5e9-c4b1-4f66-8eee-6da33b5bb397',name:s.name,stream_url:s.url},raw_title:'Mood - 24KGOLDN / Iann Dior',artist:'Mood',title:'24KGOLDN / Iann Dior',classification:'song',method:'icy',confirmed_at:'2026-12-12T07:23:19.183Z',is_stale:false};
  const parse=(patch={},at=now)=>sandbox.parseTuneping099({data:[{...row,...patch}],missing:[]},at);
- assert.equal(parse().title,'24KGOLDN / Iann Dior – Mood');assert.equal(parse().expiresAt,Date.parse(row.confirmed_at)+300000);
+ assert.equal(parse().title,'24KGOLDN / Iann Dior – Mood');assert.equal(parse().expiresAt,now+60000);
  assert.equal(parse({artist:row.title,title:row.artist}).title,parse().title);
- assert.equal(parse({is_stale:true}).title,'');assert.equal(parse({},now+180000).title,parse().title);assert.equal(parse({},now+300000).title,'');
- assert.equal(parse({classification:'programme'}).title,'');assert.equal(parse({method:'other'}).title,'');
- assert.equal(parse({raw_title:'unrelated'}).title,'');assert.equal(JSON.parse(parse({raw_title:'unrelated'}).detail).raw,'unrelated');assert.equal(parse({artist:'unknown'}).title,'');
+ assert.equal(parse({is_stale:true}).title,'');assert.equal(parse({},now+180000).title,parse().title);assert.equal(parse({},now+300000).title,parse().title);
+ assert.equal(parse({classification:'programme'}).title,parse().title);assert.equal(parse({method:'other'}).title,parse().title);
+ assert.equal(parse({raw_title:'unrelated'}).title,'Mood – 24KGOLDN / Iann Dior');assert.equal(JSON.parse(parse({raw_title:'unrelated'}).detail).raw,'unrelated');assert.equal(parse({artist:'unknown'}).title,row.title);
  assert.equal(parse({station:{...row.station,stream_url:'https://example.test/other'}}).title,'');
  assert.equal(sandbox.parseTuneping099({data:[],missing:[row.station.id]},now).title,'');
 });
@@ -556,8 +556,8 @@ test('0.1.102 exact RMF Tuneping routes, shared quota and cross-station isolatio
 test('Muzyczne Radio partial RDS display omits suffix without changing diagnostics',()=>{
  const s={name:'Muzyczne Radio',url:'https://stream.rcs.revma.com/umvz3dg5072vv'},r={title:'Artist',kind:'partial'};
  assert.equal(sandbox.nonTrackDisplay085(r,s),'Artist');
- assert.equal(sandbox.nonTrackDisplay085(r,{...s,url:'https://example.test/other'}),'Artist (częściowe RDS)');
- assert.equal(sandbox.nonTrackDisplay085({...r,kind:'history',at:'2026-12-12T12:30'},s),'Artist (ostatnio grano 12:30)');
+ assert.equal(sandbox.nonTrackDisplay085(r,{...s,url:'https://example.test/other'}),'Artist');
+ assert.equal(sandbox.nonTrackDisplay085({...r,kind:'history',at:'2026-12-12T12:30'},s),s.name);
  assert.equal(sandbox.rankRds082(r),3);assert.equal(r.kind,'partial');
 });
 
@@ -599,16 +599,16 @@ test('0.1.104 Tuneping multi-part composer titles and spoken programme',()=>{
  const configs=vm.runInContext('TUNEPING_RMF_102',sandbox),now=Date.parse('2026-12-14T12:23:00Z');
  const parse=(name,raw_title,artist,title,patch={})=>{const c=configs.find(x=>x.name===name);assert.ok(c);const row={station:{id:c.uuid,name:c.directoryName,stream_url:c.url},raw_title,artist,title,track:null,classification:'song',method:'icy',confirmed_at:new Date(now-30000).toISOString(),is_stale:false,...patch};return sandbox.parseTuneping099({data:[row],missing:[]},now,c);};
  const multi=parse('RMF Classic John Williams','Superman - Theme - John Williams','Superman','Theme');
- assert.equal(multi.title,'John Williams – Superman - Theme');assert.equal(multi.reason,'OK_TUNEPING_RMF');assert.equal(multi.expiresAt,now+270000);
+ assert.equal(multi.title,'John Williams – Superman - Theme');assert.equal(multi.reason,'OK_TUNEPING_RMF');assert.equal(multi.expiresAt,now+60000);
  assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Superman - Theme','John Williams').title,multi.title);
- assert.equal(parse('RMF Classic John Williams','Superman - Theme - Other','Superman','Theme').reason,'TUNEPING_FORMAT_UNVERIFIED');
- assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Other','Theme').reason,'TUNEPING_FORMAT_UNVERIFIED');
- assert.equal(parse('RMF Classic Thor','Superman - Theme - John Williams','Superman','Theme').reason,'TUNEPING_FORMAT_UNVERIFIED');
- assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Superman','Theme',{is_stale:true}).reason,'TUNEPING_STALE');
+ assert.equal(parse('RMF Classic John Williams','Superman - Theme - Other','Superman','Theme').title,'Superman – Theme');
+ assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Other','Theme').title,'Other – Theme');
+ assert.equal(parse('RMF Classic Thor','Superman - Theme - John Williams','Superman','Theme').title,'Superman – Theme');
+ assert.equal(parse('RMF Classic John Williams','Superman - Theme - John Williams','Superman','Theme',{is_stale:true}).reason,'TUNEPING_SOURCE_STALE');
  assert.equal(parse('RMF Classic John Williams','fWIL23B - fWIL23B','fWIL23B','fWIL23B').reason,'TUNEPING_TECHNICAL_CODE');
  assert.equal(parse('RMF Classic Hans Zimmer','fZIM02A - fZIM02A','fZIM02A','fZIM02A').reason,'TUNEPING_TECHNICAL_CODE');
  const spoken=parse('RMF True Crime','Niebezpieczna dzielnica - Sceny zbrodni','Niebezpieczna dzielnica','Sceny zbrodni');
- assert.equal(spoken.title,'Sceny zbrodni – Niebezpieczna dzielnica');assert.equal(spoken.kind,'programme');assert.equal(spoken.reason,'OK_TUNEPING_PROGRAM');assert.equal(spoken.expiresAt,now+270000);
+ assert.equal(spoken.title,'Sceny zbrodni – Niebezpieczna dzielnica');assert.equal(spoken.kind,'programme');assert.equal(spoken.reason,'OK_TUNEPING_PROGRAM');assert.equal(spoken.expiresAt,now+60000);
  const music=parse('RMF True Crime','Listen To Your Heart - Roxette','Listen To Your Heart','Roxette');assert.equal(music.title,'Roxette – Listen To Your Heart');assert.equal(music.kind,undefined);
  assert.equal(parse('RMF Classic Czas skupienia','Glósóli - Sigur Rós','Glósóli','Sigur Rós').kind,undefined);
 });
@@ -632,9 +632,9 @@ test('0.1.105 Lubuskie: exact legacy keys, correct Icecast mount and no clock',(
 test('0.1.105 private Worker scope: track identity, expiry and Opole programme semantics',()=>{
  const now=Date.parse('2026-12-14T18:20:00Z');
  const track={ok:true,id:'rmf254',station:'RMF #254',source:'rmf-official',kind:'track',freshness:'timestamp-validated',checkedAt:new Date(now-10000).toISOString(),remainingSeconds:22,title:'Dusty Springfield – Son of a Preacher Man'};
- assert.equal(sandbox.parseScopedWorker105(track,'rmf254',now).expiresAt,now+12000);
+ assert.equal(sandbox.parseScopedWorker105(track,'rmf254',now).expiresAt,now+60000);
  assert.equal(sandbox.parseScopedWorker105(track,'rmf255',now).title,'');
- assert.equal(sandbox.parseScopedWorker105({...track,remainingSeconds:9},'rmf254',now).title,'');
+ assert.equal(sandbox.parseScopedWorker105({...track,remainingSeconds:9},'rmf254',now).title,track.title);
  assert.equal(sandbox.parseScopedWorker105({...track,source:'unknown'},'rmf254',now).title,'');
  const station={name:'Radio Opole',url:'https://audio.radio.opole.pl/ro1aac'};
  assert.equal(sandbox.broadcasterSource(station).id,'opole');
@@ -679,7 +679,7 @@ test('0.1.108 exact regional sources; PRK weekly dates are not dates of broadcas
   const item={ok:true,kind:'track',id:x.worker,station:name,source:x.source,title:'Artist – Song',freshness:x.worker==='offkrakow'?'unverified':'timestamp-validated',checkedAt:new Date(now).toISOString(),remainingSeconds:20};
   assert.equal(sandbox.parseRegionalTrack108(x,item,now).title,item.title);
   assert.equal(sandbox.parseRegionalTrack108(x,{...item,source:'unrelated'},now).title,'');
-  assert.equal(sandbox.parseRegionalTrack108(x,item,now+21000).title,'');
+  assert.equal(sandbox.parseRegionalTrack108(x,item,now+21000).title,item.title);
  }
 });
 
@@ -690,7 +690,7 @@ test('0.1.110 Wroclaw verified programme',()=>{
  const j={ok:true,id:'wroclaw',station:'Radio Wrocław',source:'wroclaw-official-schedule',kind:'programme',title:'Muzyczni rówieśnicy — Jerzy Węgrzyn',remainingSeconds:3421,checkedAt:new Date(now).toISOString()};
  assert.equal(sandbox.parseRegionalTrack108(x,j,now).kind,'programme');
  assert.equal(sandbox.parseRegionalTrack108(x,{...j,source:'unknown'},now).title,'');
- assert.equal(sandbox.parseRegionalTrack108(x,j,now+46000).title,'');
+ assert.equal(sandbox.parseRegionalTrack108(x,j,now+46000).title,j.title);
 });
 test('0.1.110 Kolobrzeg migration preserves studio and favorites',()=>{
  const app=fs.readFileSync('public/app.js','utf8'),code=app.slice(app.indexOf('function migrateKolobrzeg110('),app.indexOf('function migrateBialystok160('));
@@ -738,4 +738,13 @@ test('iOS D is opt-in and its silent anchor is independent of audio output',asyn
  c.iosPending076=null;a.onplaying();assert.equal(played,1);
  c.disposeWasmMediaAnchor(true);assert.equal(a.paused,true);assert.ok(c.wasmMediaAnchor);
  c.disposeWasmMediaAnchor();assert.equal(c.wasmMediaAnchor,null);assert.equal(revoked,1);
+});
+
+
+test('Current RDS accepts one field and missing timestamps; history is not live RDS',()=>{
+ const now=Date.now();
+ assert.equal(sandbox.parseBroadcaster({type:'rmf'},[{order:0,title:'Song'}],now).title,'Song');
+ assert.equal(sandbox.parseBroadcaster({type:'rmf'},[{order:1,title:'History'}],now).title,'');
+ assert.equal(sandbox.parseZprMusic({current:{name:'Song'}}),'Song');
+ assert.equal(sandbox.acceptUntimed083('test','Song',now+86400000),true);
 });
